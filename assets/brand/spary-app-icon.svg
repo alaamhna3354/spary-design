@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Spary app icon draft</title>
+  <rect width="512" height="512" rx="116" fill="#111c20"/>
+  <g transform="translate(106 106) scale(3)" fill="#d9ff65">
+    <path d="M86 14H38C24.745 14 14 24.745 14 38S24.745 62 38 62H39.8L49.4 46H38C33.582 46 30 42.418 30 38S33.582 30 38 30H76.4Z"/>
+    <path d="M86 14H38C24.745 14 14 24.745 14 38S24.745 62 38 62H39.8L49.4 46H38C33.582 46 30 42.418 30 38S33.582 30 38 30H76.4Z" transform="rotate(180 50 50)"/>
+  </g>
+</svg>

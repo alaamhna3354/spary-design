@@ -1,0 +1,767 @@
+/* MER-04 — merchant inventory surface.
+   Mobile-first, tuned to Spary Design Tokens and approved visual rhythm.
+   Operate mode: dense enough to scan, spacious enough for comfortable 48px touch targets. */
+
+.merchant-parts-header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  min-height:64px;
+  padding:10px 16px;
+  background:var(--sp-color-surface);
+  border-bottom:1px solid var(--sp-color-line);
+  display:grid;
+  grid-template-columns:44px 1fr 44px;
+  align-items:center;
+  direction:rtl;
+}
+.merchant-parts-header__back,.merchant-parts-header__balance{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+}
+.merchant-parts-header__back{
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-surface);
+  color:var(--sp-color-text);
+  transition:transform .15s ease;
+}
+.merchant-parts-header__back:active{
+  transform:scale(0.96);
+}
+.merchant-parts-header__title{
+  text-align:center;
+  line-height:1.25;
+}
+.merchant-parts-header__title h1{
+  font-size:18px;
+  font-weight:700;
+  color:var(--sp-color-text);
+  margin:0;
+}
+.merchant-parts-page{
+  padding:16px 16px 40px;
+  background:var(--sp-color-paper);
+  min-height:calc(100dvh - 64px);
+}
+
+/* Top Hero Banner matching Customer / Home Spary Style */
+.merchant-parts-intro{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:16px;
+  padding:20px;
+  border-radius:var(--sp-radius-hero);
+  background:var(--sp-color-brand-charcoal);
+  color:var(--sp-color-hero-text);
+  box-shadow:0 14px 28px -18px rgba(17,28,32,0.4);
+}
+.merchant-parts-intro:after{
+  content:'';
+  position:absolute;
+  width:160px;
+  height:160px;
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:50%;
+  left:-40px;
+  bottom:-70px;
+  box-shadow:0 0 0 24px rgba(255,255,255,0.04),0 0 0 48px rgba(255,255,255,0.02);
+  pointer-events:none;
+}
+.merchant-parts-intro>div,.merchant-parts-add{
+  position:relative;
+  z-index:1;
+}
+.merchant-parts-intro h2{
+  font-size:22px;
+  line-height:1.35;
+  font-weight:700;
+  margin:0;
+}
+.merchant-parts-intro h2 em{
+  font-style:normal;
+  color:var(--sp-color-signal-lime);
+}
+.merchant-parts-intro p{
+  max-width:230px;
+  color:var(--sp-color-hero-muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-top:6px;
+  margin-bottom:0;
+}
+.merchant-parts-add{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:48px;
+  padding:0 18px;
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-signal-lime);
+  color:var(--sp-color-signal-ink);
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+  border:none;
+  box-shadow:0 8px 16px -8px rgba(0,0,0,0.3);
+  cursor:pointer;
+  transition:transform .15s ease;
+}
+.merchant-parts-add:active{
+  transform:scale(0.97);
+}
+
+/* Plan card styled like premium loyalty/wallet widget */
+.merchant-parts-plan{
+  position:relative;
+  overflow:hidden;
+  padding:16px;
+  border-radius:var(--sp-radius-panel);
+  background:var(--sp-color-surface);
+  color:var(--sp-color-text);
+  border:1px solid var(--sp-color-line);
+  box-shadow:var(--sp-elevation-card);
+  margin-bottom:14px;
+}
+.merchant-parts-plan__head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:13px;
+  font-weight:600;
+}
+.merchant-parts-plan__head span{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--sp-color-good);
+  font-weight:700;
+}
+.merchant-parts-plan__head b{
+  font-size:12px;
+  font-weight:500;
+  color:var(--sp-color-muted);
+  white-space:nowrap;
+}
+.merchant-parts-plan__meter{
+  margin-top:14px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:var(--sp-color-muted);
+  font-size:12px;
+}
+.merchant-parts-plan__meter strong{
+  color:var(--sp-color-text);
+  font-size:16px;
+  font-weight:700;
+}
+.merchant-parts-plan__meter i{
+  position:absolute;
+  right:0;
+  left:0;
+  bottom:-10px;
+  height:6px;
+  background:var(--sp-color-soft-surface);
+  border-radius:var(--sp-radius-full);
+  overflow:hidden;
+}
+.merchant-parts-plan__meter i:after{
+  content:'';
+  display:block;
+  width:calc(var(--meter) * 100%);
+  height:100%;
+  background:var(--sp-color-good);
+  border-radius:inherit;
+  transition:width .4s ease;
+}
+.merchant-parts-plan__link{
+  position:relative;
+  z-index:1;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-top:18px;
+  color:var(--sp-color-brand-charcoal);
+  background:none;
+  border:none;
+  padding:0;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.merchant-parts-plan__link:hover{
+  color:var(--sp-color-good);
+}
+.merchant-parts-plan.is-review .merchant-parts-plan__head span,.merchant-parts-plan.is-expired .merchant-parts-plan__head span{
+  color:var(--sp-color-warm);
+}
+.merchant-parts-plan.is-review .merchant-parts-plan__meter i:after,.merchant-parts-plan.is-expired .merchant-parts-plan__meter i:after{
+  background:var(--sp-color-warm);
+}
+
+/* Request Part Name Callout */
+.merchant-parts-name-request{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+  padding:14px 16px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-lg);
+  background:var(--sp-color-surface);
+  box-shadow:var(--sp-elevation-card);
+}
+.merchant-parts-name-request__icon{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-soft-surface);
+  color:var(--sp-color-good);
+}
+.merchant-parts-name-request div{
+  min-width:0;
+  flex:1;
+}
+.merchant-parts-name-request b{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  color:var(--sp-color-text);
+}
+.merchant-parts-name-request small{
+  display:block;
+  color:var(--sp-color-muted);
+  font-size:11px;
+  line-height:1.5;
+  margin-top:3px;
+}
+.merchant-parts-name-request button{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  color:var(--sp-color-muted);
+  background:none;
+  border:none;
+  cursor:pointer;
+  border-radius:var(--sp-radius-md);
+}
+.merchant-parts-name-request button:active{
+  background:var(--sp-color-soft-surface);
+}
+
+/* Directory Section */
+.merchant-parts-directory{
+  padding-top:4px;
+}
+.merchant-parts-directory__head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+.merchant-parts-directory h2{
+  font-size:20px;
+  line-height:1.35;
+  font-weight:700;
+  margin:0;
+}
+.merchant-parts-directory h2 em{
+  font-style:normal;
+  color:var(--sp-color-good);
+}
+.merchant-parts-count{
+  display:inline-flex;
+  align-items:baseline;
+  gap:5px;
+  padding:4px 12px;
+  background:var(--sp-color-soft-surface);
+  border-radius:var(--sp-radius-full);
+  color:var(--sp-color-muted);
+  font-size:12px;
+  font-weight:600;
+}
+.merchant-parts-count b{
+  font-weight:700;
+  font-size:16px;
+  color:var(--sp-color-good);
+  font-family:var(--sp-font-family-numeric);
+}
+
+/* Search & Sort Tools */
+.merchant-parts-tools{
+  display:grid;
+  grid-template-columns:1fr 114px;
+  gap:8px;
+  margin-bottom:12px;
+}
+.merchant-parts-search{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  min-height:48px;
+  padding:4px 14px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-surface);
+  color:var(--sp-color-muted);
+  transition:border-color .2s,box-shadow .2s;
+}
+.merchant-parts-search:focus-within{
+  border-color:var(--sp-color-brand-charcoal);
+  box-shadow:0 0 0 3px rgba(17,28,32,0.1);
+}
+.merchant-parts-search input{
+  width:100%;
+  min-width:0;
+  height:40px;
+  border:0;
+  outline:0;
+  background:none;
+  color:var(--sp-color-text);
+  font-size:13px;
+  font-family:inherit;
+}
+.merchant-parts-search input::placeholder{
+  color:var(--sp-color-muted);
+  font-size:12px;
+}
+.merchant-parts-tools select{
+  min-width:0;
+  min-height:48px;
+  padding:6px 10px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-surface);
+  font-size:12px;
+  color:var(--sp-color-text);
+  font-family:inherit;
+  font-weight:600;
+}
+
+/* Status Filter Tabs */
+.merchant-parts-filters{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:6px;
+  scrollbar-width:none;
+}
+.merchant-parts-filters::-webkit-scrollbar{
+  display:none;
+}
+.merchant-parts-filters button{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:42px;
+  padding:6px 14px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-full);
+  background:var(--sp-color-surface);
+  color:var(--sp-color-muted);
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.merchant-parts-filters button[aria-selected=true]{
+  border-color:var(--sp-color-brand-charcoal);
+  background:var(--sp-color-brand-charcoal);
+  color:var(--sp-color-hero-text);
+}
+.merchant-parts-filters small{
+  min-width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
+  border-radius:var(--sp-radius-full);
+  background:var(--sp-color-soft-surface);
+  color:var(--sp-color-muted);
+  font-size:11px;
+  font-weight:700;
+}
+.merchant-parts-filters button[aria-selected=true] small{
+  background:var(--sp-color-signal-lime);
+  color:var(--sp-color-signal-ink);
+}
+
+/* Parts List & Cards - Restyled like CUS products */
+.merchant-parts-list{
+  display:grid;
+  gap:12px;
+  margin-top:14px;
+}
+.merchant-part-card{
+  overflow:hidden;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-lg);
+  background:var(--sp-color-surface);
+  box-shadow:var(--sp-elevation-card);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.merchant-part-card__open{
+  display:flex;
+  align-items:stretch;
+  gap:14px;
+  width:100%;
+  padding:14px;
+  text-align:right;
+  background:none;
+  border:none;
+  cursor:pointer;
+  direction:rtl;
+}
+.merchant-part-card__media{
+  position:relative;
+  width:96px;
+  height:96px;
+  flex:none;
+  overflow:hidden;
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-soft-surface);
+}
+.merchant-part-card__media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.merchant-part-card__featured{
+  position:absolute;
+  right:6px;
+  bottom:6px;
+  padding:3px 7px;
+  border-radius:var(--sp-radius-sm);
+  background:var(--sp-color-brand-charcoal);
+  color:var(--sp-color-signal-lime);
+  font-size:10px;
+  font-weight:700;
+  font-style:normal;
+}
+
+.merchant-part-card__copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-width:0;
+  flex:1;
+}
+.merchant-part-card__topline{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.merchant-part-status,.merchant-part-agency{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:24px;
+  padding:3px 8px;
+  border-radius:var(--sp-radius-sm);
+  font-size:10px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.merchant-part-status--good{
+  background:#e7f2ec;
+  color:var(--sp-color-good);
+}
+.merchant-part-status--neutral{
+  background:var(--sp-color-soft-surface);
+  color:var(--sp-color-muted);
+}
+.merchant-part-status--warm{
+  background:#fff1df;
+  color:var(--sp-color-warm);
+}
+.merchant-part-status--info{
+  background:#e8f1f5;
+  color:#42687a;
+}
+.merchant-part-agency{
+  background:color-mix(in srgb,var(--sp-color-good) 12%,var(--sp-color-soft-surface));
+  color:var(--sp-color-good);
+  font-weight:700;
+}
+
+.merchant-part-card__copy>strong{
+  display:block;
+  margin-top:6px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.45;
+  color:var(--sp-color-text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.merchant-part-card__copy>small{
+  display:block;
+  margin-top:2px;
+  color:var(--sp-color-muted);
+  font-size:12px;
+  line-height:1.5;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.merchant-part-meta{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px;
+  margin-top:8px;
+  direction:rtl;
+}
+.merchant-part-meta b{
+  font:700 17px/1 var(--sp-font-family-numeric);
+  color:var(--sp-color-brand-charcoal);
+  direction:ltr;
+  white-space:nowrap;
+}
+.merchant-part-meta span{
+  min-width:0;
+  color:var(--sp-color-muted);
+  font-size:11px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Card Actions Footer */
+.merchant-part-card__footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 14px;
+  background:var(--sp-color-soft-surface);
+  border-top:1px solid var(--sp-color-line);
+  color:var(--sp-color-muted);
+  font-size:11px;
+}
+.merchant-part-card__footer>span{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+.merchant-part-card__footer>div{
+  display:flex;
+  gap:6px;
+}
+.merchant-part-action{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:38px;
+  padding:4px 12px;
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-surface);
+  color:var(--sp-color-text);
+  font-size:11px;
+  font-weight:600;
+  border:1px solid var(--sp-color-line);
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.merchant-part-action--edit{
+  background:var(--sp-color-brand-charcoal);
+  color:var(--sp-color-hero-text);
+  border-color:var(--sp-color-brand-charcoal);
+}
+.merchant-part-action:active{
+  transform:scale(0.97);
+}
+
+/* Empty & Runtime States */
+.merchant-parts-empty,.merchant-parts-state{
+  margin-top:18px;
+  padding:36px 20px 32px;
+  text-align:center;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-xl);
+  background:var(--sp-color-surface);
+  box-shadow:var(--sp-elevation-card);
+}
+.merchant-parts-empty>span,.merchant-parts-state>span{
+  width:68px;
+  height:68px;
+  display:grid;
+  place-items:center;
+  margin:0 auto 16px;
+  border-radius:var(--sp-radius-panel);
+  background:var(--sp-color-soft-surface);
+  color:var(--sp-color-muted);
+}
+.merchant-parts-empty h2,.merchant-parts-state h2{
+  font-size:18px;
+  font-weight:700;
+  margin:0;
+  color:var(--sp-color-text);
+}
+.merchant-parts-empty p,.merchant-parts-state p{
+  max-width:270px;
+  margin:8px auto 20px;
+  color:var(--sp-color-muted);
+  font-size:13px;
+  line-height:1.7;
+}
+.merchant-parts-empty .primary,.merchant-parts-state .primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:48px;
+  padding:0 20px;
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-brand-charcoal);
+  color:var(--sp-color-hero-text);
+  font-size:13px;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+}
+
+.merchant-parts-state--error{border-color:#e6bcb5;background:#fffaf8}.merchant-parts-state--error>span{background:#fff0ed;color:var(--sp-color-error)}
+.merchant-parts-state--permission{border-color:#d9e4e3}.merchant-parts-state--permission>span{background:#e8f1f5;color:#42687a}
+.merchant-parts-state--subscription{border-color:#edd9bc}.merchant-parts-state--subscription>span{background:#fff1df;color:var(--sp-color-warm)}
+
+.merchant-parts-runtime--offline{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:16px;
+  padding:12px 14px;
+  border:1px solid #edd9bc;
+  border-radius:var(--sp-radius-lg);
+  background:#fff8ed;
+  color:var(--sp-color-warm);
+}
+.merchant-parts-runtime--offline>span{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:40px;
+  height:40px;
+  border-radius:var(--sp-radius-md);
+  background:#fff1df;
+}
+.merchant-parts-runtime--offline div{
+  flex:1;
+  min-width:0;
+}
+.merchant-parts-runtime--offline b{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+}
+.merchant-parts-runtime--offline p{
+  margin-top:2px;
+  color:#856340;
+  font-size:11px;
+  line-height:1.5;
+}
+.merchant-parts-runtime--offline button{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:44px;
+  padding:0 12px;
+  border:none;
+  background:none;
+  color:var(--sp-color-warm);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.merchant-parts-loading{
+  margin-top:18px;
+  padding:18px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-xl);
+  background:var(--sp-color-surface);
+}
+.merchant-parts-loading__intro{
+  display:flex;
+  gap:10px;
+  margin-bottom:16px;
+}
+.merchant-parts-loading__intro i{
+  height:16px;
+  border-radius:var(--sp-radius-sm);
+  background:var(--sp-color-soft-surface);
+  flex:1;
+}
+.merchant-parts-loading__intro i:first-child{flex:1.5}.merchant-parts-loading__intro i:last-child{flex:.6}
+.merchant-parts-loading__row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:12px 0;
+  border-top:1px solid var(--sp-color-line);
+}
+.merchant-parts-loading__row>i{
+  width:84px;
+  height:84px;
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-soft-surface);
+  flex:none;
+}
+.merchant-parts-loading__row span{
+  flex:1;
+  display:grid;
+  gap:10px;
+}
+.merchant-parts-loading__row b,.merchant-parts-loading__row small,.merchant-parts-loading__row em{
+  display:block;
+  height:12px;
+  border-radius:var(--sp-radius-sm);
+  background:var(--sp-color-soft-surface);
+}
+.merchant-parts-loading__row small{width:70%}.merchant-parts-loading__row em{width:40%}
+.merchant-parts-loading p{
+  margin-top:16px;
+  color:var(--sp-color-muted);
+  font-size:12px;
+  text-align:center;
+}
+.merchant-parts-loading__row>*{
+  animation:merchant-parts-shimmer 1.2s ease-in-out infinite alternate;
+}
+@keyframes merchant-parts-shimmer{
+  from{opacity:.55}
+  to{opacity:1}
+}
+
+@media(max-width:360px){
+  .merchant-parts-page{padding-inline:12px}
+  .merchant-parts-intro{padding:16px}
+  .merchant-parts-intro h2{font-size:19px}
+  .merchant-parts-tools{grid-template-columns:1fr 94px}
+  .merchant-part-card__media{width:80px;height:80px}
+  .merchant-part-action{min-height:36px;padding-inline:8px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .merchant-parts-intro:after{display:none}
+  .merchant-parts-loading__row>*{animation:none}
+}

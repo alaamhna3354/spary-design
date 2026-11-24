@@ -1,0 +1,99 @@
+.page-catalog {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.page-catalog__kicker {
+  display: block;
+  color: var(--muted);
+  font: 700 9px/1.4 Arial, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.page-catalog h2 {
+  margin: 7px 0 12px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.page-catalog h2 em {
+  padding-inline: 5px;
+  border-radius: 6px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-style: normal;
+}
+
+.page-catalog__field {
+  display: grid;
+  gap: 6px;
+}
+
+.page-catalog__field > span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.page-catalog select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 10px/1.5 "Noto Kufi Arabic", Tahoma, sans-serif;
+}
+
+.page-catalog__open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 8px;
+  border-radius: 11px;
+  background: var(--brand);
+  color: var(--hero-text);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.page-catalog__open:hover,
+.page-catalog__open:focus-visible {
+  background: color-mix(in srgb, var(--brand) 88%, var(--signal));
+}
+
+.page-catalog__status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+@media (max-width: 720px) {
+  .page-catalog {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top-color: #ffffff24;
+  }
+
+  .page-catalog__kicker,
+  .page-catalog h2,
+  .page-catalog__status {
+    color: var(--hero-muted);
+  }
+
+  .page-catalog h2 { display: none; }
+
+  .page-catalog select {
+    border-color: #ffffff24;
+    background: var(--paper);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-catalog__open { transition: none; }
+}

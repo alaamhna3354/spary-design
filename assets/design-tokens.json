@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/json",
+  "name": "spary-design-tokens",
+  "version": "1.0.0",
+  "source": "DESIGN.md and the approved index.html prototype",
+  "colors": {
+    "brandCharcoal": "#111c20",
+    "signalLime": "#d9ff65",
+    "signalInk": "#172015",
+    "paper": "#f5f6f0",
+    "surface": "#ffffff",
+    "softSurface": "#edf0e7",
+    "line": "#e0e5db",
+    "text": "#19252a",
+    "muted": "#657075",
+    "heroText": "#f4f7ef",
+    "heroMuted": "#bcc8c7",
+    "canvas": "#e8ece4",
+    "good": "#2d6650",
+    "warm": "#8c5626",
+    "error": "#b34332"
+  },
+  "typography": {
+    "fontFamilyArabic": "Noto Kufi Arabic",
+    "display": { "size": 38, "weight": 600, "lineHeight": 1.08 },
+    "headline": { "size": 24, "weight": 600, "lineHeight": 1.25 },
+    "title": { "size": 17, "weight": 600, "lineHeight": 1.35 },
+    "body": { "size": 15, "weight": 400, "lineHeight": 1.55 },
+    "label": { "size": 12, "weight": 500, "lineHeight": 1.4 },
+    "numeric": { "size": 23, "weight": 700, "feature": "tabular-nums", "direction": "ltr" }
+  },
+  "spacing": {
+    "compactGutter": 12,
+    "pageGutter": 16,
+    "controlGap": 8,
+    "cardGap": 10,
+    "sectionTop": 23
+  },
+  "radii": {
+    "sm": 10,
+    "md": 14,
+    "lg": 18,
+    "xl": 22,
+    "panel": 24,
+    "dock": 25,
+    "feature": 28,
+    "hero": 30,
+    "full": 9999
+  },
+  "controls": {
+    "flutterMin": 48,
+    "iosMin": 44,
+    "focusRing": "3px solid #56849a"
+  },
+  "mapping": {
+    "webPrefix": "--sp-",
+    "flutterPrefix": "Spary",
+    "direction": "Use logical layout properties; default RTL, explicit LTR for numeric and English content."
+  }
+}

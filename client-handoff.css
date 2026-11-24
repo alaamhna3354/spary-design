@@ -1,0 +1,106 @@
+/* Responsive client handoff shell.
+   The phone frame belongs to this review package, not to the Flutter product UI. */
+
+body.client-handoff {
+  min-width: 0;
+  min-height: 100dvh;
+  background: var(--canvas);
+}
+
+.handoff-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+}
+
+.client-handoff .device {
+  width: 412px;
+  height: min(900px, calc(100dvh - 64px));
+  min-height: 0;
+  border: 7px solid var(--ink);
+  border-radius: 46px;
+  background: var(--paper);
+  box-shadow: 0 30px 70px -24px #13282666, 0 2px 4px #13282622;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+.client-handoff .app {
+  height: 100%;
+  background: var(--paper);
+}
+
+.client-handoff .screen {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: 122px;
+}
+
+.client-handoff .screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* Keep unfinished account surfaces out of this handoff phase. */
+.client-handoff [data-action="orders"],
+.client-handoff [data-action="notifications"],
+.client-handoff [data-action="addresses"],
+.client-handoff [data-action="join"] {
+  display: none !important;
+}
+
+/* Show the cart affordance as a phase-one visual, without opening the unfinished flow. */
+.client-handoff .icon-btn[data-action="cart"],
+.client-handoff .surface-top-action[data-action="cart"] {
+  pointer-events: none;
+  cursor: default;
+}
+
+.client-handoff .track {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  body.client-handoff {
+    background: var(--paper);
+  }
+
+  .handoff-shell {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .client-handoff .device {
+    width: min(480px, 100vw);
+    height: 100dvh;
+    min-height: 540px;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .client-handoff .screen {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-handoff *,
+  .client-handoff *::before,
+  .client-handoff *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Auth screens fill the phone surface; they do not reserve space for the dock. */
+.client-handoff .app.auth-mode .screen {
+  padding-bottom: 0;
+}
