@@ -44,21 +44,6 @@ body.client-handoff {
   display: none;
 }
 
-/* Keep unfinished account surfaces out of this handoff phase. */
-.client-handoff [data-action="orders"],
-.client-handoff [data-action="notifications"],
-.client-handoff [data-action="addresses"],
-.client-handoff [data-action="join"] {
-  display: none !important;
-}
-
-/* Show the cart affordance as a phase-one visual, without opening the unfinished flow. */
-.client-handoff .icon-btn[data-action="cart"],
-.client-handoff .surface-top-action[data-action="cart"] {
-  pointer-events: none;
-  cursor: default;
-}
-
 .client-handoff .track {
   display: none !important;
 }

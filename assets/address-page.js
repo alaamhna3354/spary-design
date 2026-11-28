@@ -59,12 +59,33 @@
       <symbol id="address-i-retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.2-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.2 4.9L20 16M20 20v-4h-4"/></symbol>
     </svg>`;
 
-  const topbar = (title = 'عناوين التوصيل', back = 'back-account') => `
-    <header class="address-topbar">
-      <button class="address-icon-button" type="button" data-action="${back}" aria-label="رجوع">${icons.back}</button>
-      <h1 class="address-topbar__title">${title}</h1>
-      <span class="address-icon-button--plain" aria-hidden="true"></span>
+  const heroCopy = mode => {
+    if (mode === 'form') return { lead: 'عنوانك،', emphasis: 'واضح.', copy: 'أدخل التفاصيل التي يحتاجها مندوب التوصيل، والموقع على الخريطة اختياري.' };
+    if (mode === 'checkout') return { lead: 'التوصيل،', emphasis: 'على عنوانك.', copy: 'اختَر عنوانًا واحدًا قبل مراجعة الطلب.' };
+    if (mode === 'guest') return { lead: 'عناوينك،', emphasis: 'بأمان.', copy: 'سجّل دخولك حتى تحفظ عناوين التوصيل وتستخدمها في طلباتك.' };
+    if (mode === 'loading') return { lead: 'نجيب آخر', emphasis: 'عناوينك.', copy: 'لحظات ونرتّبها قدامك.' };
+    if (mode === 'error') return { lead: 'عناوينك،', emphasis: 'موجودة.', copy: 'صار عطل مؤقت، جرّب مرة ثانية حتى نحدّث القائمة.' };
+    if (mode === 'empty') return { lead: 'خلّي الوصول،', emphasis: 'أسهل.', copy: 'أضف عنوانك الأول حتى يصير إتمام الطلب أسرع.' };
+    return { lead: 'عناوينك،', emphasis: 'مرتّبة.', copy: 'احفظ أكثر من عنوان لتكمل طلبك بسرعة.' };
+  };
+  const heroContext = mode => {
+    if (mode === 'guest') return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.user}</span><span class="surface-page-context__copy"><small>وصول آمن</small><b>سجّل دخولك لحفظ العناوين</b></span></div>`;
+    if (mode === 'loading') return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.pin}</span><span class="surface-page-context__copy"><small>الحالة</small><b>عم نحمّل عناوين التوصيل</b></span></div>`;
+    if (mode === 'error') return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.alert}</span><span class="surface-page-context__copy"><small>الحالة</small><b>آخر نسخة موثوقة ظاهرة</b></span><span class="address-context-status address-context-status--warning">تحتاج تحديث</span></div>`;
+    if (mode === 'form') return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.plus}</span><span class="surface-page-context__copy"><small>خطوة العنوان</small><b>أدخل تفاصيل الوصول</b></span><span class="address-context-status">الموقع اختياري</span></div>`;
+    if (mode === 'checkout') return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.pin}</span><span class="surface-page-context__copy"><small>اختيار للطلب</small><b>حدّد عنوانًا قبل التأكيد</b></span><span class="address-context-status">مطلوب</span></div>`;
+    if (mode === 'empty') return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.pin}</span><span class="surface-page-context__copy"><small>حساب الزبون</small><b>ما في عناوين محفوظة بعد</b></span><span class="address-context-status">ابدأ الآن</span></div>`;
+    return `<div class="surface-page-context surface-page-context--static address-page-context"><span class="surface-page-context__icon">${icons.home}</span><span class="surface-page-context__copy"><small>حساب الزبون</small><b>العناوين محفوظة لحسابك</b></span><span class="address-context-status">مؤمّن</span></div>`;
+  };
+  const topbar = (title = 'عناوين التوصيل', back = 'back-account', mode = 'list') => {
+    const copy = heroCopy(mode);
+    const backLabel = back === 'return-checkout' ? 'العودة لمراجعة الطلب' : back === 'list' ? 'العودة إلى العناوين' : 'العودة إلى حسابي';
+    return `<header class="surface-page-hero surface-page-hero--generic address-page-hero address-page-hero--${mode}">
+      <div class="surface-page-top"><button class="surface-top-action address-hero-action" type="button" data-action="${back}" aria-label="${backLabel}">${icons.back}</button><div class="surface-page-brand surface-page-brand--page-title"><span class="surface-page-brand__icon">${icons.pin}</span><span>${esc(title)}</span></div><span class="surface-top-action surface-top-action--static address-hero-spacer" aria-hidden="true"></span></div>
+      <div class="surface-page-copy"><h1>${copy.lead} <em>${copy.emphasis}</em></h1><p>${copy.copy}</p></div>
+      ${heroContext(mode)}
     </header>`;
+  };
 
   const notice = (copy, tone = '') => `<div class="address-notice ${tone ? `address-notice--${tone}` : ''}" role="${tone === 'error' ? 'alert' : 'status'}">${tone === 'error' ? icons.alert : tone === 'success' ? icons.check : icons.pin}<span>${copy}</span></div>`;
 
@@ -105,7 +126,7 @@
     return `<button class="address-primary" type="button" data-action="return-checkout">${icons.check} المتابعة إلى مراجعة الطلب</button>`;
   };
 
-  const listView = () => `${topbar('عناوين التوصيل', state.checkout ? 'return-checkout' : 'back-account')}
+  const listView = () => `${topbar('عناوين التوصيل', state.checkout ? 'return-checkout' : 'back-account', state.checkout ? 'checkout' : 'list')}
     <main class="address-content">
       <section class="address-intro" aria-labelledby="address-title">
         <div><h1 id="address-title">وين تحب يوصل طلبك؟</h1><p>${state.checkout ? 'اختر عنوانًا واحدًا قبل مراجعة الطلب.' : 'احفظ أكثر من عنوان لتكمل طلبك بسرعة.'}</p></div>
@@ -119,7 +140,7 @@
       ${notice('الموقع على الخريطة اختياري. أدخل المحافظة والمنطقة والعنوان التفصيلي لتتابع.')}
     </main>${state.deleteId ? deleteDialog() : ''}`;
 
-  const emptyView = () => `${topbar('عناوين التوصيل', state.checkout ? 'cancel-checkout' : 'back-account')}
+  const emptyView = () => `${topbar('عناوين التوصيل', state.checkout ? 'cancel-checkout' : 'back-account', 'empty')}
     <main class="address-state">
       <span class="address-state__icon">${icons.pin}</span>
       <h1>لسّه ما أضفت عنوان</h1>
@@ -128,13 +149,13 @@
       <button class="address-secondary" type="button" data-action="${state.checkout ? 'cancel-checkout' : 'back-account'}">${state.checkout ? 'العودة لمراجعة الطلب' : 'العودة إلى حسابي'}</button>
     </main>`;
 
-  const loadingView = () => `${topbar()}
+  const loadingView = () => `${topbar('عناوين التوصيل', 'back-account', 'loading')}
     <main class="address-content" aria-busy="true" aria-label="جارٍ تحميل العناوين">
       <section class="address-intro"><div><div class="address-skeleton__line address-skeleton__line--long"></div><div class="address-skeleton__line"></div></div></section>
       <div class="address-skeleton"><div class="address-skeleton__block"></div><div class="address-skeleton__block"></div><div class="address-skeleton__line address-skeleton__line--short"></div></div>
     </main>`;
 
-  const errorView = () => `${topbar()}
+  const errorView = () => `${topbar('عناوين التوصيل', 'back-account', 'error')}
     <main class="address-state">
       <span class="address-state__icon address-state__icon--error">${icons.alert}</span>
       <h1>ما قدرنا نجيب العناوين</h1>
@@ -143,7 +164,7 @@
       <button class="address-secondary" type="button" data-action="back-account">العودة إلى حسابي</button>
     </main>`;
 
-  const guestView = () => `${topbar()}
+  const guestView = () => `${topbar('عناوين التوصيل', 'back-account', 'guest')}
     <main class="address-state">
       <span class="address-state__icon">${icons.user}</span>
       <h1>سجّل دخولك لحفظ العناوين</h1>
@@ -158,7 +179,7 @@
     const values = editing || state.formDraft || { label: '', governorate: 'عمّان', area: '', details: '' };
     const fieldsDisabled = state.isSaving;
     const saveDisabled = state.isSaving || state.view === 'disabled';
-    return `${topbar(editing ? 'تعديل العنوان' : 'إضافة عنوان', 'list')}
+    return `${topbar(editing ? 'تعديل العنوان' : 'إضافة عنوان', 'list', 'form')}
       <main class="address-content">
         <section class="address-form-heading" aria-labelledby="address-form-title">
           <h1 id="address-form-title">${editing ? 'عدّل تفاصيل العنوان' : 'ضيف عنوانك بالتفصيل'}</h1>

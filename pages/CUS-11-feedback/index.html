@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — التقييم والشكوى</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/customer-feedback-page.css?v=20261128b">
+  <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة التقييم والشكوى">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">CUS-11 / FEEDBACK</span>
+      <h1 id="surface-title">احكِ لنا<br>عن التجربة.</h1>
+      <p>مسار ما بعد التسليم: قيّم كل تاجر بعد استلام الطلب، وإذا بقيت مشكلة ابدأ من صاحب المحل ثم ارفعها للإدارة عند الحاجة.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>بعد التسليم</strong><span>التقييم يفتح فقط بعد أن تسجّل شركة التوصيل حالة التسليم أو رفض الاستلام.</span></li>
+        <li><strong>تاجر لا مورّد</strong><span>التقييم موجّه للتاجر صاحب القطعة؛ لا يظهر تقييم للمورّد في الإصدار الأول.</span></li>
+        <li><strong>نشر فوري</strong><span>التقييم العام بالنجوم يُنشر فورًا، والتاجر لا يرد من داخل التطبيق.</span></li>
+        <li><strong>الشكوى</strong><span>إرسال شكوى من الطلب إلى دعم Spary، مع عرض حالة الشكوى ورد الدعم داخل السياق نفسه.</span></li>
+        <li><strong>الحدود</strong><span>لا محادثة داخل التطبيق ولا وعد بمدة ردّ؛ التحديث يصل عبر القنوات المعتمدة.</span></li>
+        <li><strong>التنفيذ</strong><span>RTL، تمرير داخلي بلا scrollbar مرئي، وحالات الضيف والفراغ والتحميل والخطأ والانقطاع.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../CUS-07-orders/index.html?state=delivered">تفاصيل الطلب</a>
+        <a href="../CUS-10-returns/index.html?state=default&amp;item=1">الإرجاع</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-11">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">التقييم والشكوى</a>
+        <a href="?state=rating&amp;merchant=nash">نموذج التقييم</a>
+        <a href="?state=rated&amp;merchant=nash">تم نشر التقييم</a>
+        <a href="?state=complaint&amp;merchant=nash">بدء الشكوى</a>
+        <a href="?state=escalate&amp;merchant=nash">رفع للإدارة</a>
+        <a href="?state=submitted&amp;merchant=nash">تم إرسال الشكوى</a>
+        <a href="?state=responded&amp;merchant=nash">رد دعم Spary</a>
+        <a href="?state=faq">الأسئلة الشائعة</a>
+        <a href="?state=guest">ضيف / دخول</a>
+        <a href="?state=empty">لا يوجد طلب</a>
+        <a href="?state=not-eligible">غير مؤهل</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ</a>
+        <a href="?state=offline">دون اتصال</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device feedback-preview-device">
+        <div id="feedback-app" class="feedback-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/customer-feedback-page.js?v=20261128b"></script>
+</body>
+</html>

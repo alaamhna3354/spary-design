@@ -40,7 +40,7 @@ function revealTrust(){
 // Services (SVC-1/3/4/5/7): a hi-vis roadside card in the safety-vest colour, barrier stripes on top and a road
 // at its foot; the service types are dark tiles, then providers in the chosen governorate with a WhatsApp button.
 // Services are adverts only: contact, no booking or payment (SVC-1/5). No distance is claimed (SVC-4, SRCH-11).
-const ROAD_TYPES=[['ونش','truck','ونش وسحب سيارات'],['بنشر','wrench','بنشر وإطارات وبلانص'],['بطارية','battery','بطاريات وتشغيل على الطريق'],['كهربائي','bolt','كهربائي سيارات']];
+const ROAD_TYPES=[['ونش','tow','ونش وسحب سيارات'],['بنشر','wrench','بنشر وإطارات وبلانص'],['بطارية','battery','بطاريات وتشغيل على الطريق'],['كهربائي','bolt','كهربائي سيارات']];
 function roadsideCard(){return `<div class="hivis"><div class="hivis-head"><span class="hivis-eyebrow">${ic('truck',15)}خدمات الطريق والسيارة</span><h2>وقفت؟ <em>إلها حل.</em></h2><p>ونش، بنشر، أو تشغيل بطارية. تواصل مباشرة مع صاحب الخدمة.</p></div><div class="hivis-types">${ROAD_TYPES.map(([n,i,type])=>`<button data-action="service-type" data-value="${type}"><span class="hivis-ico">${ic(i,22)}</span><b>${n}</b><small>${type}</small></button>`).join('')}</div><div class="hivis-more"><span>وكمان كراج، تكييف، غسيل ومفاتيح…</span><button data-action="services">كل الخدمات${ic('chev',14)}</button></div><div class="hivis-road" aria-hidden="true"><i class="hivis-truck">${TOW_SVG}</i></div></div>`;}
 // Nearby providers as a route (owner: the list still looked classic and off-brand). The road at the foot of the
 // roadside card carries on downward as the brand's dashed "connection" line; each provider is a stop on it with its
@@ -98,6 +98,9 @@ function shareProduct(id){
 
 // A side-view tow truck for the road under the roadside card: signal body, amber beacon, hook and spinning wheels.
 const TOW_SVG='<svg class="tow" viewBox="0 0 80 44" aria-hidden="true"><path class="tow-boom" d="M17 21 7 8"/><path class="tow-hook" d="M7 8v6.5a2.6 2.6 0 1 1-2.6-2.6"/><rect class="tow-body" x="10" y="20" width="36" height="9" rx="2.5"/><path class="tow-body" d="M46 29V15a3 3 0 0 1 3-3h10.5a4 4 0 0 1 3.5 2.1l5.7 10.2a3 3 0 0 1 .3 1.4V29z"/><path class="tow-win" d="M51 15h8.6l4.7 8.4H51z"/><rect class="tow-beacon" x="51" y="8.5" width="9" height="3.2" rx="1.6"/><rect class="tow-chassis" x="8" y="28" width="64" height="4" rx="2"/><g class="tow-wheel"><circle cx="21" cy="34" r="7"/><path d="M21 28.6v10.8M15.6 34h10.8"/><circle class="tow-hub" cx="21" cy="34" r="2.2"/></g><g class="tow-wheel"><circle cx="60" cy="34" r="7"/><path d="M60 28.6v10.8M54.6 34h10.8"/><circle class="tow-hub" cx="60" cy="34" r="2.2"/></g></svg>';
+// Reuse the road illustration in compact service contexts instead of drawing a second truck icon.
+const towIcon=(size=22)=>{const width=size+9;return TOW_SVG.replace('class="tow"',`class="tow tow-icon" style="width:${width}px;height:${Math.round(width*44/80)}px"`);};
+const serviceIcon=(name,size=20)=>name==='tow'?towIcon(size):ic(name,size);
 
 // Shop by category: a bento of part families. Brakes, lights and suspension lead with product cut-outs; the other six
 // are real photographs (Unsplash licence, ids in HOME-HANDOFF) in one grade, as a zig-zag of wide and square tiles.
@@ -413,7 +416,7 @@ function applyReviewMode(mode,quiet=false){
   return true;
 }
 function renderRoles(){const box=$('#roles');if(!box)return;box.innerHTML=`<span class="roles-kicker">شخصية المعاينة</span><h2 class="roles-title">راجع التجربة <em>كـ</em></h2><div class="roles-list" role="group" aria-label="راجع التجربة كـ">${ROLES.map(([id,t,i,d])=>`<button type="button" data-role="${id}" aria-pressed="${role===id}"><span class="role-ico">${ic(i,18)}</span><span class="role-copy"><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`;}
-function demoOrder(){const a=L.find(l=>l.id===1),b=L.find(l=>l.tr==='saleem'&&l.n!=='pads_f')||L[1];return {id:1042,items:[a.id,b.id],gov:'عمّان',total:lp(a)+lp(b),status:'shipping',demo:true};}
+function demoOrder(){const a=L.find(l=>l.id===1),b=L.find(l=>l.tr==='saleem'&&l.n!=='pads_f')||L[1];return {id:1042,items:[a.id,b.id],gov:'عمّان',total:lp(a)+lp(b),status:'pending',demo:true};}
 function setRole(r,quiet){
   const aliases={merchant:'customer-merchant'};r=aliases[r]||r;
   role=ROLES.some(x=>x[0]===r)?r:'guest';
@@ -433,14 +436,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('#roles [data-rol
 
 // The customer's order on its way (ORD-15): the brand's connection line from the merchant to the door, four stops,
 // the current one lit. No delivery time is promised; payment stays on delivery (ORD-3).
-const TRACK=[['معلّق','clock'],['مؤكَّد','check'],['قيد التوصيل','truck'],['تمّ التسليم','home']];
-const ORDER_STATUS={pending:'معلّق · بانتظار تأكيد التجار',confirmed:'مؤكَّد',shipping:'قيد التوصيل',delivered:'تمّ التسليم'};
+const TRACK=[['أُرسل الطلب','box'],['تأكيد التجار','check'],['قيد التوصيل','truck'],['تمّ التسليم','home']];
+const ORDER_STATUS={pending:'معلّق · بانتظار تأكيد التجار',confirmed:'مؤكّد',shipping:'قيد التوصيل',delivered:'تمّ التسليم'};
 const countAr=(n,one,two,many)=>n===1?one:n===2?two:`${n} ${many}`;
 function orderTrack(){
   if(!S.logged||S.mode==='store')return '';
   const o=S.orders.find(o=>!o.cancelled&&o.status&&o.status!=='delivered');if(!o)return '';
-  const step={pending:0,confirmed:1,shipping:2}[o.status]??0,items=o.items.map(id=>L.find(l=>l.id===id)),traders=new Set(items.map(l=>l.tr)).size;
-  return `<section class="track" aria-labelledby="track-title"><div class="track-top"><span class="track-kicker">${ic('box',14)}طلبك رقم <b class="num">${o.id}</b></span><span class="track-parts" aria-hidden="true">${items.slice(0,3).map(l=>`<img src="${photo(l)}" alt="">`).join('')}</span></div><h2 id="track-title">${step===2?'قطعك <em>بالطريق</em> إلك.':step===1?'طلبك <em>تأكّد</em>.':'التجار <em>عم يأكّدوا</em> قطعك.'}</h2><p>${countAr(items.length,'قطعة وحدة','قطعتين','قطع')} من ${countAr(traders,'تاجر واحد','تاجرين','تجار')} · الدفع عند الاستلام</p><ol class="track-line" style="--step:${step}">${TRACK.map(([t,i],k)=>`<li class="${k<step?'done':k===step?'now':''}"><span class="track-dot">${ic(i,14)}</span><small>${t}</small></li>`).join('')}</ol><button class="track-go" data-action="orders">تابع طلبك${ic('chev',15)}</button></section>`;
+  const step={pending:1,confirmed:2,shipping:3}[o.status]??1,items=o.items.map(id=>L.find(l=>l.id===id)),traders=new Set(items.map(l=>l.tr)).size;
+  return `<section class="track" aria-labelledby="track-title"><div class="track-top"><span class="track-kicker">${ic('box',14)}طلبك رقم <b class="num">${o.id}</b></span><span class="track-parts" aria-hidden="true">${items.slice(0,3).map(l=>`<img src="${photo(l)}" alt="">`).join('')}</span></div><h2 id="track-title">${o.status==='shipping'?'قطعك <em>بالطريق</em> إلك.':o.status==='confirmed'?'طلبك <em>تأكّد</em>.':'التجار <em>عم يأكّدوا</em> قطعك.'}</h2><p>${countAr(items.length,'قطعة وحدة','قطعتين','قطع')} من ${countAr(traders,'تاجر واحد','تاجرين','تجار')} · الدفع عند الاستلام</p><ol class="track-line" style="--step:${step}">${TRACK.map(([t,i],k)=>`<li class="${k<step?'done':k===step?'now':''}"><span class="track-dot">${ic(i,14)}</span><small>${t}</small></li>`).join('')}</ol><button class="track-go" data-action="orders">تابع طلبك${ic('chev',15)}</button></section>`;
 }
 
 // Capacity switch (ACC-7): every multi-role home exposes the accepted modes

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — عناوين التوصيل</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/page-shells.css">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/address-page.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة عناوين التوصيل">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SH-06 / DELIVERY ADDRESSES</span>
+      <h1 id="surface-title">عناوين<br>التوصيل</h1>
+      <p>مساحة الزبون لحفظ العنوان واختياره للطلب دون تحويل الموقع الاختياري إلى شرط لإتمام الشراء.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الدخول</strong><span>من «حسابي» أو أثناء إتمام الطلب؛ الضيف يرى بوابة دخول قبل أي بيانات خاصة.</span></li>
+        <li><strong>العنوان</strong><span>المحافظة والمنطقة والعنوان التفصيلي مطلوبة؛ تحديد الموقع على الخريطة اختياري.</span></li>
+        <li><strong>الأمان</strong><span>تأكيد واضح قبل الحذف، ولا تظهر بيانات العنوان للتاجر.</span></li>
+        <li><strong>المعاينة</strong><span>كل البيانات الظاهرة تجريبية محلية ولا تمثل عقدًا مع شركة توصيل أو مزود خرائط.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../../guest.html?screen=account&amp;state=logged&amp;frame=1">حسابي</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة SH-06">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">القائمة</a>
+        <a href="?state=checkout">اختيار للطلب</a>
+        <a href="?state=form">إضافة عنوان</a>
+        <a href="?state=edit">تعديل عنوان</a>
+        <a href="?state=empty">فارغ</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ/انقطاع</a>
+        <a href="?state=guest">يتطلب دخولًا</a>
+        <a href="?state=location-denied">رفض الموقع</a>
+        <a href="?state=disabled">حفظ معطّل</a>
+        <a href="?state=delete">تأكيد الحذف</a>
+        <a href="?state=success">نجاح الحفظ</a>
+        <a href="?state=save-error">فشل الحفظ</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device address-preview-device">
+        <div id="addresses-app" class="addresses-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/shopping-flow.js?v=20261116"></script>
+  <script src="../../assets/address-page.js?v=20261116-cart-flow"></script>
+</body>
+</html>

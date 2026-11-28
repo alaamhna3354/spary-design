@@ -241,3 +241,196 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 .checkout-privacy-note svg,.checkout-merchant__delivery.is-free{color:var(--checkout-brand)}
 .checkout-delivery-note{border-color:var(--checkout-line);grid-template-columns:34px minmax(0,1fr)}
 .checkout-delivery-note strong{grid-column:2;font-size:12px;color:var(--checkout-muted)}
+
+/* Step 3 is a confirmation journey, not a generic centered state panel. */
+.checkout-confirmation {
+  padding: 16px 16px max(38px, env(safe-area-inset-bottom));
+  color: var(--checkout-text);
+}
+.checkout-confirmation__hero {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 22px;
+  background: var(--checkout-brand);
+  color: #f5f6f0;
+  box-shadow: 0 17px 30px -23px #102820a8;
+}
+.checkout-confirmation__mark {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--checkout-signal);
+  color: var(--checkout-signal-ink);
+  box-shadow: 0 10px 20px -14px #d9ff65b8;
+  animation: checkout-confirmation-pop .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.checkout-confirmation__hero h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+.checkout-confirmation__hero p {
+  margin: 6px 0 0;
+  color: #d2ddd6;
+  font-size: 11px;
+  line-height: 1.85;
+}
+.checkout-confirmation__money,
+.checkout-confirmation__status { margin-top: 22px; }
+.checkout-confirmation__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 12px;
+}
+.checkout-confirmation__section-head h3 {
+  margin: 0;
+  color: var(--checkout-text);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+.checkout-confirmation__section-head p {
+  margin: 3px 0 0;
+  color: var(--checkout-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.checkout-confirmation__section-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--checkout-soft);
+  color: var(--checkout-brand);
+}
+.checkout-confirmation__total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--checkout-brand);
+  color: #f5f6f0;
+}
+.checkout-confirmation__total > span {
+  color: #d4e0d8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.checkout-confirmation__total strong {
+  color: var(--checkout-signal);
+  font: 800 25px/1.2 Arial, sans-serif;
+  letter-spacing: -.35px;
+  white-space: nowrap;
+}
+.checkout-confirmation__total strong small {
+  color: #d9ff65;
+  font: 700 11px/1.4 "Noto Kufi Arabic", Tahoma, sans-serif;
+}
+.checkout-confirmation__total em {
+  grid-column: 1 / -1;
+  color: #aebdb4;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.65;
+}
+.checkout-confirmation__breakdown {
+  margin-top: 10px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--checkout-line);
+}
+.checkout-confirmation__breakdown > div {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--checkout-line);
+  color: var(--checkout-muted);
+  font-size: 12px;
+}
+.checkout-confirmation__breakdown strong {
+  color: var(--checkout-text);
+  font: 700 13px/1.4 Arial, sans-serif;
+  white-space: nowrap;
+}
+.checkout-confirmation__money .journey-price-note {
+  margin-top: 12px;
+  border: 1px solid #cbd9ae;
+  background: #edf4df;
+  color: #2f4328;
+}
+.checkout-confirmation__money .journey-price-note svg { color: #58752a; }
+.checkout-confirmation__status {
+  padding-top: 20px;
+  border-top: 1px solid var(--checkout-line);
+}
+.checkout-confirmation__status-list { border-top: 1px solid var(--checkout-line); }
+.checkout-confirmation__status-item {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--checkout-line);
+}
+.checkout-confirmation__status-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e7f1db;
+  color: #527035;
+}
+.checkout-confirmation__status-icon--cash { background: #e7eef0; color: #3c6470; }
+.checkout-confirmation__status-item div { min-width: 0; }
+.checkout-confirmation__status-item small {
+  color: var(--checkout-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.checkout-confirmation__status-item b {
+  display: block;
+  margin-top: 2px;
+  color: var(--checkout-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.checkout-confirmation__status-item p {
+  margin: 3px 0 0;
+  color: var(--checkout-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+.checkout-confirmation__actions { margin-top: 22px; }
+.checkout-confirmation__actions .checkout-primary { margin-top: 0; }
+.checkout-confirmation__actions .checkout-secondary { margin-top: 8px; }
+
+@keyframes checkout-confirmation-pop {
+  from { opacity: 0; transform: scale(.82) rotate(-7deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@media (max-width: 360px) {
+  .checkout-confirmation { padding-inline: 12px; }
+  .checkout-confirmation__hero { grid-template-columns: 50px minmax(0, 1fr); gap: 11px; padding: 17px 14px; }
+  .checkout-confirmation__mark { width: 48px; height: 48px; border-radius: 15px; }
+  .checkout-confirmation__hero h2 { font-size: 17px; }
+  .checkout-confirmation__total strong { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-confirmation__mark { animation: none; }
+}

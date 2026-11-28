@@ -13,7 +13,6 @@
     { id: 'CUS-06', title: 'إتمام الطلب', path: 'pages/CUS-06-checkout/index.html' },
     { id: 'CUS-07', title: 'انتظار تأكيد التجار / طلباتي', path: 'pages/CUS-07-orders/index.html' },
     { id: 'CUS-08', title: 'اختيار بديل أو إلغاء', path: 'pages/CUS-08-alternative/index.html' },
-    { id: 'CUS-09', title: 'تفاصيل الطلب والتتبع', path: 'pages/CUS-09-order-detail/index.html' },
     { id: 'CUS-10', title: 'إرجاع قطعة واسترداد المبلغ', path: 'pages/CUS-10-returns/index.html' },
     { id: 'CUS-11', title: 'التقييم والشكوى', path: 'pages/CUS-11-feedback/index.html' },
     { id: 'CUS-12', title: 'دليل الخدمات وتفاصيلها', path: 'pages/CUS-12-services/index.html' },

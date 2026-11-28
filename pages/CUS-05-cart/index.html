@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — السلة</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/cart-page.css?v=20261116-cart-flow">
+  <link rel="stylesheet" href="../../assets/workflow-cart-page.css?v=20261116-cart-flow">
+  <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة السلة للزبون والتاجر">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">CUS-05 / CART SURFACES</span>
+      <h1 id="surface-title">السلة<br>امتداد للرئيسية.</h1>
+      <p>نفس هيدر Spary من Home و«متجري»، ومعاينة مركّزة لمحتوى السلة. الناف السفلية مكوّن عام من Shell التطبيق ولا نكررها داخل كرت المعاينة.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الزبون فقط</strong><span>السلة تعرض شراء القطع من أكثر من تاجر، من دون تبويب دور غير موجود في الحساب.</span></li>
+        <li><strong>التاجر فقط</strong><span>«عربة التوريد» تعرض أصناف الجملة حسب المورّد، مع الحد الأدنى وشرائح السعر.</span></li>
+        <li><strong>الدوران</strong><span>يظهر مفتاح «أتسوّق لنفسي / متجري» فقط للحساب الذي يملك الدورين.</span></li>
+        <li><strong>الحدود</strong><span>أجرة توصيل الزبون تُستكمل مع العنوان، والدفع والتسليم بين التاجر والمورّد خارج المنصة.</span></li>
+        <li><strong>الحماية</strong><span>سلة التوريد لا تُرسم للزبون غير المصرّح له، وأسعار الموردين لا تظهر في تجربة الشراء.</span></li>
+        <li><strong>التنفيذ</strong><span>RTL، Safe Area، عناصر لمس لا تقل عن 48 logical px، والتحكم بالكميات يحتفظ بسياق المجموعة.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../../guest.html">Home المعتمد</a>
+      </nav>
+      <nav class="merchant-state-nav cart-preview-nav" aria-label="حالات معاينة CUS-05">
+        <span>حساب الزبون فقط</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?account=customer&amp;role=customer&amp;state=default"><i aria-hidden="true">●</i><span><b>سلة الزبون</b><small>من Home إلى الطلب</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?account=customer&amp;role=customer&amp;state=guest"><i aria-hidden="true">↗</i><span><b>ضيف</b><small>بوابة إكمال الطلب</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?account=customer&amp;role=customer&amp;state=empty"><i aria-hidden="true">＋</i><span><b>فارغة</b><small>ارجع للتصفح</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?account=customer&amp;role=customer&amp;state=error"><i aria-hidden="true">!</i><span><b>تعذّر التحميل</b><small>آخر نسخة موثوقة</small></span></a>
+        <span>حساب التاجر فقط</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?account=merchant&amp;role=merchant&amp;state=default"><i aria-hidden="true">▣</i><span><b>عربة التوريد</b><small>من «متجري» للمورّدين</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?account=merchant&amp;role=merchant&amp;state=validation"><i aria-hidden="true">!</i><span><b>حد أدنى</b><small>تحتاج تعديل الكمية</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?account=merchant&amp;role=merchant&amp;state=offline"><i aria-hidden="true">↯</i><span><b>دون اتصال</b><small>قراءة فقط</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?account=merchant&amp;role=merchant&amp;state=permission"><i aria-hidden="true">⌁</i><span><b>بلا صلاحية</b><small>لا بيانات مورد</small></span></a>
+        <span>حساب يملك الدورين</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?account=dual&amp;role=customer&amp;state=default"><i aria-hidden="true">↔</i><span><b>أتسوّق لنفسي</b><small>التبويبان ظاهران</small></span></a>
+        <a class="merchant-state-card merchant-state-card--default" href="?account=dual&amp;role=merchant&amp;state=default"><i aria-hidden="true">↔</i><span><b>متجري</b><small>التبويبان ظاهران</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device cart-preview-device">
+        <div id="cart-app" class="cart-app cart-app--workflow"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/shopping-flow.js?v=20261116"></script>
+  <script src="../../assets/cart-page.js?v=20261116-cart-flow"></script>
+</body>
+</html>

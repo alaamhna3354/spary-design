@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — بديل أو إلغاء</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/customer-alternative-page.css?v=20261128b">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة اختيار بديل أو إلغاء الطلب">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">CUS-08 / ORDER DECISION</span>
+      <h1 id="surface-title">بديل أو إلغاء<br>القرار إلك.</h1>
+      <p>امتداد مباشر من طلباتي: قطعة واحدة تعذّر تأكيدها، فنوضح السبب ونترك للزبون قرارًا واضحًا: بديل متوفر أو إلغاء كامل.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>القطعة المتأثرة</strong><span>نعرض القطعة التي تعذّر تأكيدها وسبب التعذر فقط.</span></li>
+        <li><strong>مهلة الساعة</strong><span>المؤقت يوضح وقت الاختيار من إشعار الخادم؛ لا نختار بديلًا ولا نلغي تلقائيًا من الواجهة.</span></li>
+        <li><strong>البديل</strong><span>كل تاجر بديل يعرض المنطقة، التوفّر، السعر، وفرق السعر عن العرض الأصلي.</span></li>
+        <li><strong>الموافقة</strong><span>بعد الاختيار نعرض فرق السعر ونطلب اعتمادًا صريحًا قبل إعادة الجزء للتأكيد.</span></li>
+        <li><strong>الإلغاء</strong><span>الإلغاء قرار كامل للطلب مع خطوة تأكيد واضحة؛ عدم الاختيار بعد ساعة يعالج كإلغاء من المصدر.</span></li>
+        <li><strong>التنفيذ</strong><span>RTL، تمرير داخلي بلا scrollbar مرئي، وحالات guest/loading/error/offline/expired/submitted/cancelled.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../CUS-07-orders/index.html?state=default">الطلب السابق</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-08">
+        <span>حالات المعاينة</span>
+        <a href="?state=default&amp;reason=declined">رفض التاجر</a>
+        <a href="?state=default&amp;reason=expired">انتهت مهلة الرد</a>
+        <a href="?state=selected">بديل محدد</a>
+        <a href="?state=review">مراجعة السعر</a>
+        <a href="?state=submitted">أُرسل للتأكيد</a>
+        <a href="?state=cancelled">أُلغي الطلب</a>
+        <a href="?state=expired">انتهت ساعة الاختيار</a>
+        <a href="?state=guest">ضيف / دخول</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ</a>
+        <a href="?state=offline">دون اتصال</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device alternative-preview-device">
+        <div id="alternative-app" class="alternative-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/customer-alternative-page.js?v=20261112a"></script>
+</body>
+</html>

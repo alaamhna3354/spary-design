@@ -27,7 +27,7 @@
     <symbol id="notification-i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
     <symbol id="notification-i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
     <symbol id="notification-i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
-    <symbol id="notification-i-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a2 2 0 1 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.2a2 2 0 1 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A2 2 0 0 0 4.5 12v-.1a2 2 0 1 1 0-4h.2a2 2 0 0 0 1.4-3.4l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A2 2 0 0 0 12.3 3h.1a2 2 0 1 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A2 2 0 0 0 21.2 11v.1a2 2 0 1 1 0 4H21a2 2 0 0 0-1.6-.1Z" transform="scale(.86) translate(1.9 1.9)"/></symbol>
+    <symbol id="notification-i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></symbol>
     <symbol id="notification-i-check" viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5"/></symbol>
     <symbol id="notification-i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3L12 4Z"/><path d="M12 9v4M12 17h.01"/></symbol>
     <symbol id="notification-i-retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.2-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.2 4.9L20 16M20 20v-4h-4"/></symbol>
@@ -59,6 +59,13 @@
     prefs: { push: true, browser: true, sms: true, orders: true, offers: true, account: true }
   };
 
+  const roleLabel = role === 'merchant'
+    ? 'مساحة التاجر'
+    : role === 'supplier'
+      ? 'مساحة المورّد'
+      : role === 'provider'
+        ? 'مساحة مزود الخدمة'
+        : 'حساب الزبون';
   const roleCopy = role === 'merchant'
     ? 'إشعارات متجرك ونشاطك'
     : role === 'supplier'
@@ -67,11 +74,37 @@
         ? 'إشعارات إعلانات خدماتك واشتراكك'
         : 'تحديثات طلباتك وما يهمك على Spary.';
   const unreadCount = () => state.notifications.filter(item => item.unread).length;
-  const topbar = (title = 'الإشعارات', mode = 'list') => `<header class="notification-topbar">
-    <button class="notification-icon-button notification-topbar__back" type="button" data-action="${mode === 'settings' ? 'list' : 'back'}" aria-label="${mode === 'settings' ? 'العودة إلى الإشعارات' : 'رجوع'}">${icons.back}</button>
-    <h1 class="notification-topbar__title">${title}</h1>
-    <span class="notification-topbar__spacer" aria-hidden="true"></span>
-  </header>`;
+  const heroCopy = mode => {
+    if (mode === 'settings') return { heading: 'تحكّم بالوصول،', emphasis: 'براحتك.', copy: 'اختَر القنوات وأنواع التحديثات التي تناسبك.' };
+    if (state.view === 'guest') return { heading: 'إشعاراتك،', emphasis: 'بأمان.', copy: 'سجّل دخولك لتشوف التحديثات المرتبطة بحسابك.' };
+    if (state.view === 'loading') return { heading: 'نجيب آخر', emphasis: 'تحديثاتك.', copy: 'لحظات ونرجعلك بآخر ما صار.' };
+    if (state.view === 'offline') return { heading: 'آخر تحديثاتك،', emphasis: 'معك.', copy: 'الاتصال غير متاح، فخلّينا آخر نسخة موثوقة ظاهرة.' };
+    if (state.view === 'error') return { heading: 'تحديثاتك،', emphasis: 'موجودة.', copy: 'صار عطل مؤقت، لكن آخر نسخة موثوقة ما زالت معك.' };
+    return { heading: 'كل جديد،', emphasis: 'واضح.', copy: roleCopy };
+  };
+  const heroContext = mode => {
+    if (mode === 'settings') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.settings}</span><span class="surface-page-context__copy"><small>تفضيلات الإشعارات</small><b>القنوات والأنواع قابلة للتعديل</b></span><span class="notification-context-status">تفضيلاتك</span></div>`;
+    if (state.view === 'guest') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.user}</span><span class="surface-page-context__copy"><small>وصول آمن</small><b>سجّل دخولك لتشوف إشعاراتك</b></span></div>`;
+    if (state.view === 'loading') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>الحالة</small><b>عم نحمّل آخر التحديثات</b></span></div>`;
+    const unread = unreadCount();
+    const isProblem = state.view === 'offline' || state.view === 'error';
+    const status = state.view === 'offline' ? 'غير متصل' : state.view === 'error' ? 'آخر نسخة' : unread ? 'جديد' : 'محدّث';
+    return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>${esc(roleLabel)}</small><b>${unread ? `${unread} إشعار غير مقروء` : 'ما في إشعارات غير مقروءة'}</b></span><span class="notification-context-status${isProblem ? ' notification-context-status--warning' : ''}">${status}</span></div>`;
+  };
+  const topbar = (title = 'الإشعارات', mode = 'list') => {
+    const copy = heroCopy(mode);
+    const backAction = mode === 'settings' ? 'list' : 'back';
+    const rightAction = mode === 'settings'
+      ? `<button class="surface-top-action surface-top-action--static notification-hero-action" type="button" data-action="list" aria-label="العودة إلى الإشعارات">${icons.bell}</button>`
+      : state.view === 'guest' || state.view === 'loading'
+        ? `<span class="surface-top-action surface-top-action--static notification-hero-action" aria-hidden="true">${icons.bell}</span>`
+        : `<button class="surface-top-action surface-top-action--accent notification-hero-action" type="button" data-action="settings" aria-label="إعدادات الإشعارات">${icons.settings}</button>`;
+    return `<header class="surface-page-hero surface-page-hero--generic notification-page-hero">
+      <div class="surface-page-top"><button class="surface-top-action notification-hero-action" type="button" data-action="${backAction}" aria-label="${mode === 'settings' ? 'العودة إلى الإشعارات' : 'رجوع'}">${icons.back}</button><div class="surface-page-brand surface-page-brand--page-title"><span class="surface-page-brand__icon">${icons.bell}</span><span>${esc(title)}</span></div>${rightAction}</div>
+      <div class="surface-page-copy"><h1>${esc(copy.heading)} <em>${esc(copy.emphasis)}</em></h1><p>${esc(copy.copy)}</p></div>
+      ${heroContext(mode)}
+    </header>`;
+  };
   const notice = (copy, tone = '') => `<div class="notification-notice ${tone ? `notification-notice--${tone}` : ''}" role="${tone === 'error' ? 'alert' : 'status'}">${tone === 'error' ? icons.alert : tone === 'success' ? icons.check : icons.bell}<span>${copy}</span></div>`;
   const filtered = () => state.category === 'all' ? state.notifications : state.notifications.filter(item => item.type === state.category);
   const filterTabs = () => [['all', 'الكل'], ['orders', 'الطلبات'], ['offers', 'العروض'], ['account', 'الحساب']].map(([id, label]) => `<button class="notification-filter" type="button" data-action="filter" data-value="${id}" aria-pressed="${state.category === id}">${label}</button>`).join('');
@@ -85,7 +118,7 @@
     const rows = filtered();
     const unread = unreadCount();
     return `${topbar()}<main class="notification-content">
-      <section class="notification-intro" aria-labelledby="notifications-title"><div><h1 id="notifications-title">كل جديد، واضح قدامك</h1><p>${roleCopy}</p></div><span class="notification-count" aria-label="${unread} غير مقروء">${unread} جديد</span></section>
+      <section class="notification-intro" aria-labelledby="notifications-title"><div><h1 id="notifications-title">آخر التحديثات</h1><p>اضغط على أي إشعار لتمييزه كمقروء.</p></div><span class="notification-count" aria-label="${unread} غير مقروء">${unread} جديد</span></section>
       ${state.notice ? notice(state.notice, 'success') : ''}
       <div class="notification-toolbar"><div class="notification-filters" role="group" aria-label="تصفية الإشعارات">${filterTabs()}</div><button class="notification-mark-all" type="button" data-action="mark-all" ${unread ? '' : 'disabled'}>قراءة الكل</button></div>
       ${rows.length ? `<p class="notification-day">آخر التحديثات</p><section class="notification-list" aria-label="قائمة الإشعارات">${rows.map(notificationRow).join('')}</section>` : emptyInline}

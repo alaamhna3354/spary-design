@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — طلباتي</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
+  <link rel="stylesheet" href="../../assets/page-shells.css?v=20261124-orders">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261124-orders">
+  <link rel="stylesheet" href="../../assets/orders-page.css?v=20261128d">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/customer-orders-page.css?v=20261128d">
+  <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلباتي وانتظار تأكيد التجار">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">CUS-07 / ORDER CYCLE</span>
+      <h1 id="surface-title">طلباتي<br>كل ردّ إله أثر.</h1>
+      <p>امتداد مباشر من إتمام الطلب: نعرض الطلب الواحد كحالة حية، ونفصل ردّ كل تاجر عن الحالة العامة بدون وعود غير معتمدة.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الطلب الواحد</strong><span>3 قطع من تاجرين، مع حالة كل قطعة ومجموع الطلب والدفع عند الاستلام.</span></li>
+        <li><strong>مهلة التاجر</strong><span>15 دقيقة ضمن أوقات العمل التي تحددها الإدارة؛ لا نحتسب الإغلاق أو العطل.</span></li>
+        <li><strong>الخطوة التالية</strong><span>لا يُرسل الطلب للتوصيل قبل تأكيد جميع الأجزاء واعتماد أي إجمالي محدّث.</span></li>
+        <li><strong>النطاق</strong><span>نفصل حالة التسليم عن التحصيل، وتظهر تفاصيل الطلب المالية داخل هذه الشاشة، بينما ينتقل الإرجاع والشكوى إلى CUS-10 وCUS-11.</span></li>
+        <li><strong>التنفيذ</strong><span>RTL، Safe Area، تمرير عمودي بلا scrollbar مرئي، حالات الدخول والفراغ والتحميل والخطأ والانقطاع.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../CUS-06-checkout/index.html?state=success">إتمام الطلب</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-07">
+        <span class="legal-state-nav__label">حالات المعاينة</span>
+        <a href="?state=default">معلّق</a>
+        <a href="?state=outside-hours">خارج الدوام</a>
+        <a href="?state=confirmed">مؤكّد</a>
+        <a href="?state=shipping">قيد التوصيل</a>
+        <a href="?state=delivered">تمّ التسليم</a>
+        <a href="?state=collected">تم تأكيد التحصيل</a>
+        <a href="?state=part-cancelled">إلغاء جزئي</a>
+        <a href="?state=cancelled">ملغى</a>
+        <a href="?state=guest">ضيف</a>
+        <a href="?state=empty">فارغ</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ</a>
+        <a href="?state=offline">دون اتصال</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device orders-preview-device">
+        <div id="orders-app" class="orders-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/shopping-flow.js?v=20261116"></script>
+  <script src="../../assets/customer-orders-page.js?v=20261116-cart-flow"></script>
+</body>
+</html>
