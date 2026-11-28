@@ -18,7 +18,7 @@
   const safe = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
-  const format = value => Number(value).toFixed(2);
+  const format = value => Number(value).toFixed(3);
   const product = id => L.find(item => item.id === id);
   const productTitle = item => nm(item.n).name;
   const productPrice = item => lp(item);
@@ -31,6 +31,7 @@
     const item = product(entry.id);
     return sum + (item ? productPrice(item) * entry.qty : 0);
   }, 0);
+  const deliveryShare = 2.750;
   const cartGroups = (() => {
     const grouped = new Map();
     cartItems.forEach(entry => {
@@ -77,8 +78,8 @@
         </div>
       </div>
       <div class="checkout-topbar__copy">
-        <h1>${confirm ? 'طلبك صار جاهز.' : 'كمّل طلبك.'}</h1>
-        <p>${confirm ? 'احتفظنا بتفاصيل الطلب داخل المعاينة لتكمل من المكان الصحيح.' : 'عنوان واضح، مراجعة سريعة، ودفع عند الاستلام.'}</p>
+        <h1>${confirm ? 'تم حفظ طلبك.' : 'كمّل طلبك.'}</h1>
+        <p>${confirm ? 'ملخص واضح لما تم حفظه وما سيحدث بعده.' : 'عنوان واضح، مراجعة سريعة، ودفع عند الاستلام.'}</p>
         <span class="checkout-topbar__context">طلب واحد · ${totalUnits} قطع · ${cartGroups.length} متاجر</span>
       </div>
       ${progress(confirm ? 'confirm' : 'address')}
@@ -140,7 +141,7 @@
                 return `<div class="checkout-item">
                   <img src="${productImage(item)}" alt="${safe(productTitle(item))}">
                   <div class="checkout-item__copy"><b>${safe(productTitle(item))}</b><small>${safe(item.cars)}</small><span>الكمية: <strong dir="ltr">${entry.qty}</strong></span></div>
-                  <strong class="checkout-item__price" dir="ltr">${format(productPrice(item) * entry.qty)} <small>د.أ</small></strong>
+                  <strong class="checkout-item__price" dir="ltr"><small>السعر النهائي</small>${format(productPrice(item) * entry.qty)} <small>د.أ</small></strong>
                 </div>`;
               }).join('')}
             </div>
@@ -163,17 +164,36 @@
     </section>`;
   }
 
+  function fitmentNotice() {
+    return `<div class="journey-fitment-alert" role="note">${icon('alert', 16)}<div><b>بيانات الملاءمة غير كافية</b><span>راجع بيانات السيارة أو أكّد الملاءمة قبل تثبيت الطلب. لا نعتبر السعر تأكيدًا للتوافق.</span></div></div>`;
+  }
+
   function summary(readonly = false, selected = state !== 'address') {
     const locked = readonly || !selected;
+    const deliveryLabel = selected ? `${format(deliveryShare)} د.أ` : 'عند تحديد العنوان';
+    const codLabel = selected ? `${format(cartTotal + deliveryShare)} د.أ` : 'بانتظار العنوان';
+    const freeStoreNames = cartGroups.filter(([storeId, entries]) => {
+      const store = TR[storeId];
+      const storeTotal = entries.reduce((sum, entry) => {
+        const item = product(entry.id);
+        return sum + (item ? productPrice(item) * entry.qty : 0);
+      }, 0);
+      return store?.free && storeTotal >= store.free;
+    }).map(([storeId]) => TR[storeId].name);
+    const freeShippingMessage = freeStoreNames.length
+      ? `التوصيل مجاني من ${freeStoreNames.join(' و')}.`
+      : 'لم يتحقق الحد المجاني ضمن السلة الحالية؛ رسوم التوصيل الظاهرة أعلاه هي المبلغ المعتمد في المعاينة.';
     return `<section class="checkout-summary" aria-labelledby="checkout-summary-title">
       <div class="checkout-summary__head"><h2 id="checkout-summary-title">ملخص المبلغ</h2><span>بالدينار الأردني</span></div>
-      <div class="checkout-summary__rows">
-        <div><span>المجموع الفرعي</span><strong dir="ltr">${format(cartTotal)} د.أ</strong></div>
-        <div><span>التوصيل</span><b>${selected ? 'حسب المنطقة' : 'اختَر عنوانًا أولًا'}</b></div>
-        <div class="is-total"><span>المبلغ المتوقع عند الاستلام</span><strong dir="ltr">${format(cartTotal)} <small>د.أ + التوصيل</small></strong></div>
+      <div class="journey-price-breakdown checkout-summary__rows">
+        <div class="journey-price-row"><span>إجمالي أسعار القطع</span><strong dir="ltr">${format(cartTotal)} د.أ</strong></div>
+        <div class="journey-price-row"><span>رسوم التوصيل</span><b dir="ltr">${deliveryLabel}</b></div>
+        <div class="journey-price-row journey-price-row--total"><span>إجمالي الدفع عند الاستلام<small>الإجمالي الذي يرسله النظام للتسليم</small></span><strong dir="ltr">${codLabel}</strong></div>
       </div>
-      <p class="checkout-summary__note">${icon('info', 16)}لا يُرسل الطلب للتوصيل إلا بعد تأكيد جميع التجار. إذا تغيّر عرض، نرجع لك لاعتماد الإجمالي.</p>
+      ${selected ? `<p class="journey-free-shipping">${icon('truck', 16)}<span><b>حالة التوصيل المجاني</b>${freeShippingMessage}</span></p>` : ''}
+      <p class="checkout-summary__note">${icon('info', 16)}لا يُرسل الطلب للتوصيل إلا بعد تأكيد جميع التجار. إذا تغيّر عرض، نرجع لك لاعتماد الإجمالي النهائي.</p>
       <button class="checkout-primary" type="button" data-action="confirm" ${locked ? 'disabled' : ''}>${icon(locked ? 'shield' : 'check', 17)}${locked ? (readonly ? 'المتابعة متوقفة دون اتصال' : 'اختَر عنوانًا للمتابعة') : 'أكّد الطلب'}</button>
+      <button class="checkout-secondary" type="button" data-action="cart">تعديل السلة</button>
     </section>`;
   }
 
@@ -189,8 +209,7 @@
       <section class="checkout-intro"><div><h2>مراجعة أخيرة قبل الإرسال</h2><p>كل جزء من طلبك واضح قبل ما يوصل للتجار.</p></div><span>${totalUnits} قطع</span></section>
       ${addressSection(selected)}
       ${deliverySection()}
-      ${reviewSection()}
-      ${paymentSection()}
+      ${fitmentNotice()}
       ${summary(state === 'offline', selected)}
     </main>`;
   }
@@ -207,7 +226,54 @@
   }
 
   function successSurface() {
-    return `${topbar()}<main class="checkout-state checkout-state--success" role="status"><span class="checkout-state__icon">${icon('check', 30)}</span><h2>تم تجهيز طلب المعاينة</h2><p>الخطوة التالية هي متابعة تأكيد التجار. هذه المعاينة لا ترسل طلبًا خارجيًا.</p><div class="checkout-success__summary"><span>المبلغ المتوقع</span><strong dir="ltr">${format(cartTotal)} <small>د.أ + التوصيل</small></strong><span>طريقة الدفع</span><b>عند الاستلام</b></div><button class="checkout-primary" type="button" data-action="orders">${icon('chev', 17)}شوف حالة الطلب</button><button class="checkout-secondary" type="button" data-action="cart">العودة للسلة</button></main>`;
+    return `${topbar()}<main class="checkout-confirmation" role="status">
+      <section class="checkout-confirmation__hero" aria-labelledby="confirmation-title">
+        <span class="checkout-confirmation__mark">${icon('check', 28)}</span>
+        <div>
+          <h2 id="confirmation-title">تم حفظ طلبك للمتابعة</h2>
+          <p>المعاينة لا ترسل طلبًا خارجيًا بعد. ستتابع حالة تأكيد التجار والتوصيل من داخل Spary.</p>
+        </div>
+      </section>
+
+      <section class="checkout-confirmation__money" aria-labelledby="confirmation-money-title">
+        <header class="checkout-confirmation__section-head">
+          <div><h3 id="confirmation-money-title">المبلغ المعتمد في المعاينة</h3><p>بالدينار الأردني · الدفع عند الاستلام</p></div>
+          <span class="checkout-confirmation__section-icon">${icon('cash', 17)}</span>
+        </header>
+        <div class="checkout-confirmation__total">
+          <span>إجمالي الدفع عند الاستلام</span>
+          <strong dir="ltr">${format(cartTotal + deliveryShare)} <small>د.أ</small></strong>
+          <em>الإجمالي الذي يرسله النظام للتسليم</em>
+        </div>
+        <div class="checkout-confirmation__breakdown">
+          <div><span>إجمالي أسعار القطع</span><strong dir="ltr">${format(cartTotal)} د.أ</strong></div>
+          <div><span>رسوم التوصيل</span><strong dir="ltr">${format(deliveryShare)} د.أ</strong></div>
+        </div>
+        <p class="journey-price-note">${icon('info', 16)}تُحصّل شركة التوصيل المبلغ عند التسليم، وليس داخل تطبيق Spary.</p>
+      </section>
+
+      <section class="checkout-confirmation__status" aria-labelledby="confirmation-status-title">
+        <header class="checkout-confirmation__section-head">
+          <div><h3 id="confirmation-status-title">ماذا يحدث بعد ذلك؟</h3><p>حالة تسليم الطلب منفصلة عن حالة التحصيل المالي.</p></div>
+          <span class="checkout-confirmation__section-icon">${icon('truck', 17)}</span>
+        </header>
+        <div class="checkout-confirmation__status-list">
+          <div class="checkout-confirmation__status-item">
+            <span class="checkout-confirmation__status-icon">${icon('store', 17)}</span>
+            <div><small>تسليم الطلب</small><b>بانتظار تأكيد التجار</b><p>بعد اعتماد كل قطعة، ننسّق الشحن عبر شركات التوصيل الموجودة داخل Spary.</p></div>
+          </div>
+          <div class="checkout-confirmation__status-item">
+            <span class="checkout-confirmation__status-icon checkout-confirmation__status-icon--cash">${icon('cash', 17)}</span>
+            <div><small>تأكيد التحصيل</small><b>يتم عند التسليم</b><p>تُحدّث حالة التحصيل بعد استلام شركة التوصيل للمبلغ.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="checkout-confirmation__actions">
+        <button class="checkout-primary" type="button" data-action="orders">شوف حالة الطلب</button>
+        <button class="checkout-secondary" type="button" data-action="cart">العودة للسلة</button>
+      </div>
+    </main>`;
   }
 
   function render() {

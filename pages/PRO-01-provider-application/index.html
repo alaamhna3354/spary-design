@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — طلب صفة مزود خدمة</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/provider-pages.css?v=20261112-pro">
+  <link rel="stylesheet" href="../../assets/provider-pages-refresh.css?v=20261112-pro-refresh">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلب صفة مزود خدمة">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">PRO-01 / SERVICE PROVIDER APPLICATION</span>
+      <h1 id="surface-title">صفة<br>مزود الخدمة</h1>
+      <p>مسار خفيف يضيف صفة مزود الخدمة إلى حساب الزبون نفسه، ثم يجهّزه لإنشاء إعلان يظهر لاحقًا داخل دليل الخدمات.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>حساب واحد</strong><span>يبدأ المستخدم كزبون، ولا ينشئ حسابًا جديدًا عند إضافة صفة مزود الخدمة.</span></li>
+        <li><strong>بلا أوراق</strong><span>المطلوب صورة المحل، المعلومات، نوع الخدمة، الموقع، والنص الحر؛ لا ننسخ مستندات التاجر أو المورد.</span></li>
+        <li><strong>ثلاث خطوات</strong><span>بيانات المزود، الخدمة والموقع، ثم مراجعة المعلومات قبل حفظ الطلب.</span></li>
+        <li><strong>الظهور</strong><span>حفظ الصفة لا يجعل الإعلان ظاهرًا تلقائيًا؛ ظهور الإعلانات مرتبط بالاشتراك الفعّال.</span></li>
+        <li><strong>الامتداد</strong><span>بعد الحفظ ينتقل المستخدم إلى مساحة المزود أو إلى محرر أول إعلان.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الشاشة">
+        <a href="../CUS-12-services/index.html">دليل الخدمات</a>
+        <a href="../PRO-02-provider-space/index.html">مساحة المزود</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة PRO-01">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">بيانات المزود</a>
+        <a href="?step=2">الخدمة والموقع</a>
+        <a href="?step=3">المراجعة</a>
+        <a href="?state=submitted">تم الحفظ</a>
+        <a href="?state=active">الصفة جاهزة</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=offline">انقطاع</a>
+        <a href="?state=error">خطأ</a>
+        <a href="?state=guest">يتطلب دخولًا</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device provider-application-preview-device">
+        <div id="provider-application-app" class="provider-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/provider-application-page.js?v=20261112-pro01"></script>
+</body>
+</html>

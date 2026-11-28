@@ -9,13 +9,8 @@
   let cancelOpen = false;
   const app = document.querySelector('#alternative-app');
 
-  const affectedItem = { id: 1, originalPrice: 12.5, merchant: 'nash' };
-  const confirmedItems = [
-    { id: 2, price: 26.5 },
-    { id: 13, price: 11.0 },
-  ];
+  const affectedItem = { id: 1, originalPrice: 12.5 };
   const merchants = {
-    nash: { name: 'مركز النشامى لقطع الكوري', area: 'عمّان — رأس العين' },
     saleem: { name: 'قطع غيار أبو سليم', area: 'عمّان — ماركا', price: 11.0, delta: -1.5, fit: 'مطابقة لسيارتك' },
     amanah: { name: 'الأمانة لقطع السيارات', area: 'عمّان — طبربور', price: 14.0, delta: 1.5, fit: 'مطابقة لسيارتك' },
   };
@@ -26,9 +21,7 @@
   const product = id => L.find(item => item.id === id);
   const productTitle = item => nm(item.n).name;
   const productImage = item => item.pic ? `../../assets/${item.pic}` : img(nm(item.n).img, item.bg, item.id);
-  const originalTotal = affectedItem.originalPrice + confirmedItems.reduce((sum, item) => sum + item.price, 0);
   const selectedMerchant = () => selectedId ? merchants[selectedId] : null;
-  const updatedTotal = () => selectedMerchant() ? originalTotal + selectedMerchant().delta : originalTotal;
 
   const updateUrl = nextState => {
     const next = new URL(location.href);
@@ -48,9 +41,9 @@
 
   function topbar() {
     const privateState = ['guest', 'empty', 'loading', 'error'].includes(state);
-    const heading = state === 'guest' ? 'قرارك محفوظ بحسابك.' : state === 'loading' ? 'نحافظ على سياق طلبك.' : state === 'error' ? 'نرجّع لك الخيارات.' : state === 'expired' ? 'انتهت المهلة.' : state === 'cancelled' ? 'كل شي واضح.' : state === 'submitted' ? 'رجعنا نطلب التأكيد.' : state === 'review' ? 'آخر مراجعة قبل الإرسال.' : state === 'selected' ? 'راجِع البديل قبل ما نكمل.' : 'قرار صغير قبل ما نكمل.';
-    const copy = state === 'guest' ? 'سجّل دخولك حتى نشوف طلبك بأمان.' : state === 'loading' ? 'نتحقق من ردّ التاجر والمهلة قبل ما نعرض قرارًا جديدًا.' : state === 'error' ? 'صار عطل مؤقت؛ نرجّع آخر حالة موثوقة بدون ما نغيّر الطلب.' : state === 'expired' ? 'ما وصلنا اختيارًا ضمن ساعة الإشعار.' : state === 'cancelled' ? 'ألغينا الطلب كاملًا كما طلبت.' : state === 'submitted' ? 'البديل صار بانتظار ردّ التاجر من جديد.' : state === 'review' ? 'تأكد من السعر والتاجر قبل إعادة الجزء للتأكيد.' : state === 'selected' ? 'اخترت تاجرًا بديلًا؛ بقي اعتماد الإجمالي الجديد.' : 'اختَر بديلًا مناسبًا أو ألغِ الطلب كاملًا.';
-    const context = privateState ? 'الدخول مطلوب' : '<b dir="ltr">طلب 1042</b> · 3 قطع · عمّان';
+    const heading = state === 'guest' ? 'قرارك محفوظ بحسابك.' : state === 'loading' ? 'نحافظ على سياق طلبك.' : state === 'error' ? 'نرجّع لك الخيارات.' : state === 'expired' ? 'انتهت المهلة.' : state === 'cancelled' ? 'كل شي واضح.' : state === 'submitted' ? 'رجعنا نطلب التأكيد.' : state === 'review' ? 'تأكيد البديل.' : state === 'selected' ? 'راجع البديل والسعر.' : 'بديل أو إلغاء';
+    const copy = state === 'guest' ? 'سجّل دخولك حتى نعرض لك خيارات هذه القطعة.' : state === 'loading' ? 'نتحقق من ردّ التاجر والمهلة.' : state === 'error' ? 'صار عطل مؤقت؛ جرّب مرة ثانية.' : state === 'expired' ? 'ما وصلنا اختيارًا ضمن المهلة.' : state === 'cancelled' ? 'ألغينا الطلب كاملًا كما طلبت.' : state === 'submitted' ? 'البديل بانتظار ردّ التاجر من جديد.' : state === 'review' ? 'راجع التاجر وفرق السعر قبل الإرسال.' : state === 'selected' ? 'بقيت مراجعة السعر قبل الإرسال.' : 'اختَر تاجرًا بديلًا للقطعة أو ألغِ الطلب كاملًا.';
+    const context = privateState ? 'الدخول مطلوب' : '<b dir="ltr">طلب 1042</b> · قطعة واحدة بحاجة لقرار';
     const isTerminal = state === 'cancelled' || state === 'expired';
     const statusTone = isTerminal ? 'error' : ['submitted', 'review'].includes(state) ? 'good' : 'pending';
     const statusIcon = isTerminal ? 'x' : ['submitted', 'selected', 'review'].includes(state) ? 'check' : 'clock';
@@ -61,7 +54,6 @@
         <div class="alternative-topbar__brand" aria-label="Spary">${LOCKUP}</div>
         <div class="alternative-topbar__actions">
           <button class="alternative-topbar__action" type="button" data-action="back" aria-label="رجوع">${icon('back', 20)}</button>
-          <button class="alternative-topbar__action alternative-topbar__notification" type="button" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${icon('bell', 19)}<span>3</span></button>
         </div>
       </div>
       <div class="alternative-topbar__copy"><h1>${heading}</h1><p>${copy}</p><span class="alternative-topbar__context">${context}</span>${status}</div>
@@ -69,9 +61,10 @@
   }
 
   function reasonCopy() {
+    if (state === 'expired') return { title: 'انتهت مهلة الاختيار', copy: 'ما وصلنا قرارًا ضمن المهلة، وأُغلق هذا المسار.', icon: 'clock' };
     return reason === 'expired'
       ? { title: 'انتهت مهلة ردّ التاجر', copy: 'ما وصلنا تأكيد ضمن مهلة التاجر، لذلك هذا الجزء بحاجة لاختيارك.', icon: 'clock' }
-      : { title: 'التاجر ما قدر يؤكّد القطعة', copy: 'اعتذر التاجر عن التوفّر. الأجزاء المؤكدة من طلبك ما زالت محفوظة.', icon: 'alert' };
+      : { title: 'التاجر ما قدر يؤكّد القطعة', copy: 'اعتذر التاجر عن التوفّر. اختَر بديلًا أو ألغِ الطلب.', icon: 'alert' };
   }
 
   function countdown() {
@@ -86,10 +79,10 @@
       <div class="alternative-issue__head"><span class="alternative-issue__icon">${icon(meta.icon, 19)}</span><div><h2 id="issue-title">${meta.title}</h2><p>${meta.copy}</p></div></div>
       <div class="alternative-item">
         <img src="${productImage(product(affectedItem.id))}" alt="${safe(productTitle(product(affectedItem.id)))}">
-        <div class="alternative-item__copy"><b>${safe(productTitle(product(affectedItem.id)))}</b><small>تويوتا كورولا · 2010–2013</small><span>من ${safe(merchants.nash.name)}</span></div>
+        <div class="alternative-item__copy"><b>${safe(productTitle(product(affectedItem.id)))}</b><small>تويوتا كورولا · 2010–2013</small></div>
         <strong dir="ltr">${format(affectedItem.originalPrice)} <small>د.أ</small></strong>
       </div>
-      <div class="alternative-window">${icon('clock', 18)}<div><b>ساعة واحدة من وقت الإشعار</b><small>اختيارك يبقي الطلب مفتوحًا؛ ما منختار بديلًا عنك.</small></div>${countdown()}</div>
+      <div class="alternative-window">${icon('clock', 18)}<div><b>مهلة الاختيار</b><small>اختَر بديلًا أو ألغِ الطلب قبل انتهائها.</small></div>${countdown()}</div>
     </section>`;
   }
 
@@ -106,22 +99,13 @@
   function choicesPanel() {
     if (state === 'expired') return `<section class="alternative-expired" role="status"><span>${icon('clock', 22)}</span><div><b>انتهت ساعة الاختيار</b><p>أُلغي الطلب كاملًا لأننا ما استلمنا اختيارًا ضمن المهلة. إذا لسه بدك القطعة، ابدأ طلبًا جديدًا.</p></div></section>`;
     if (state === 'cancelled') return '';
-    return `<section class="alternative-choices" aria-labelledby="choices-title"><div class="alternative-section-head"><div><h2 id="choices-title">اختَر تاجرًا بديلًا</h2><p>اختر واحدًا فقط؛ الأجزاء الثانية ما بتتغيّر.</p></div><span class="alternative-count">${selectedId ? '1 محدد' : '2 خيارات'}</span></div><div class="alternative-options">${alternativeCard('saleem')}${alternativeCard('amanah')}</div></section>`;
-  }
-
-  function confirmedSummary() {
-    const lines = confirmedItems.map(entry => {
-      const item = product(entry.id);
-      return `<div><span>${safe(productTitle(item))}</span><b dir="ltr">${format(entry.price)} <small>د.أ</small></b></div>`;
-    }).join('');
-    const replacement = selectedMerchant() ? `<div class="is-replacement"><span>${safe(productTitle(product(affectedItem.id)))} <em>بديل</em></span><b dir="ltr">${format(selectedMerchant().price)} <small>د.أ</small></b></div>` : `<div class="is-pending"><span>${safe(productTitle(product(affectedItem.id)))} <em>بانتظار اختيارك</em></span><b dir="ltr">${format(affectedItem.originalPrice)} <small>د.أ</small></b></div>`;
-    return `<section class="alternative-summary" aria-labelledby="summary-title"><div class="alternative-section-head"><div><h2 id="summary-title">ملخّص الطلب</h2></div><span class="alternative-summary__count">3 قطع</span></div><div class="alternative-summary__lines">${lines}${replacement}</div><div class="alternative-total"><span>الإجمالي المتوقع <small>قبل التوصيل</small></span><b dir="ltr">${format(updatedTotal())} <small>د.أ</small></b></div><div class="alternative-payment">${icon('cash', 15)}<span><b>الدفع عند الاستلام</b> · التوصيل حسب المنطقة</span></div></section>`;
+    return `<section class="alternative-choices" aria-labelledby="choices-title"><div class="alternative-section-head"><div><h2 id="choices-title">اختَر تاجرًا بديلًا</h2><p>نفس القطعة، ومتوفرة الآن عند هؤلاء التجار.</p></div></div><div class="alternative-options">${alternativeCard('saleem')}${alternativeCard('amanah')}</div></section>`;
   }
 
   function reviewPanel() {
     const merchant = selectedMerchant();
     if (!merchant) return '';
-    return `<section class="alternative-review" aria-labelledby="review-title"><div class="alternative-review__head"><span>${icon('swap', 20)}</span><div><h2 id="review-title">راجع التغيير قبل اعتماده</h2><p>سنعيد الجزء للتاجر البديل للتأكيد. ما منبدأ التوصيل قبل اكتمال كل الأجزاء.</p></div></div><div class="alternative-review__change"><div><small>السعر السابق</small><b dir="ltr">${format(affectedItem.originalPrice)} د.أ</b></div><span>${icon('chev', 16)}</span><div><small>السعر الجديد</small><b dir="ltr">${format(merchant.price)} د.أ</b></div><em class="${merchant.delta < 0 ? 'is-saving' : 'is-more'}">${merchant.delta < 0 ? 'وفرنا' : 'الفرق'} ${format(Math.abs(merchant.delta))} د.أ</em></div><div class="alternative-review__merchant">${icon('store', 16)}<span><b>${safe(merchant.name)}</b><small>${safe(merchant.area)} · ${merchant.fit}</small></span></div></section>`;
+    return `<section class="alternative-review" aria-labelledby="review-title"><div class="alternative-review__head"><span>${icon('swap', 20)}</span><div><h2 id="review-title">راجع التغيير قبل اعتماده</h2><p>سنعيد القطعة للتاجر البديل للتأكيد.</p></div></div><div class="alternative-review__change"><div><small>السعر السابق</small><b dir="ltr">${format(affectedItem.originalPrice)} د.أ</b></div><span>${icon('chev', 16)}</span><div><small>السعر الجديد</small><b dir="ltr">${format(merchant.price)} د.أ</b></div><em class="${merchant.delta < 0 ? 'is-saving' : 'is-more'}">${merchant.delta < 0 ? 'وفرنا' : 'الفرق'} ${format(Math.abs(merchant.delta))} د.أ</em></div><div class="alternative-review__merchant">${icon('store', 16)}<span><b>${safe(merchant.name)}</b><small>${safe(merchant.area)} · ${merchant.fit}</small></span></div></section>`;
   }
 
   function cancelPanel() {
@@ -130,18 +114,18 @@
   }
 
   function actions() {
-    if (state === 'cancelled' || state === 'expired' || state === 'submitted') return `<div class="alternative-actions"><button type="button" class="alternative-primary" data-action="orders">عرض حالة الطلب ${icon('chev', 16)}</button><button type="button" class="alternative-secondary" data-action="home">ارجع للتسوّق</button></div>`;
+    if (state === 'cancelled' || state === 'expired' || state === 'submitted') return `<div class="alternative-actions"><button type="button" class="alternative-primary" data-action="orders">العودة إلى طلباتي ${icon('chev', 16)}</button><button type="button" class="alternative-secondary" data-action="home">ارجع للتسوّق</button></div>`;
     if (state === 'offline') return `<div class="alternative-actions"><button type="button" class="alternative-primary" data-action="retry">إعادة الاتصال والمحاولة ${icon('ret', 16)}</button></div>`;
     if (state === 'review') return `<div class="alternative-actions"><button type="button" class="alternative-primary" data-action="approve">اعتمد التغيير وأعد الطلب للتأكيد ${icon('chev', 16)}</button><button type="button" class="alternative-secondary" data-action="back-choices">رجوع لاختيار تاجر</button></div>`;
     const disabled = !selectedId || state === 'default' && false;
-    return `<div class="alternative-actions"><button type="button" class="alternative-primary ${disabled ? 'is-disabled' : ''}" data-action="review" ${disabled ? 'aria-disabled="true"' : ''}>راجع الإجمالي الجديد ${icon('chev', 16)}</button><button type="button" class="alternative-secondary" data-action="cancel">إلغاء الطلب كاملًا</button></div>`;
+    return `<div class="alternative-actions"><button type="button" class="alternative-primary ${disabled ? 'is-disabled' : ''}" data-action="review" ${disabled ? 'disabled aria-disabled="true"' : ''}>راجع فرق السعر ${icon('chev', 16)}</button><button type="button" class="alternative-secondary" data-action="cancel">إلغاء الطلب كاملًا</button></div>`;
   }
 
   function mainContent() {
     if (state === 'cancelled') return `${topbar()}<main class="alternative-main"><section class="alternative-terminal alternative-terminal--cancelled" role="status"><span>${icon('x', 30)}</span><h2>أُلغي الطلب كاملًا</h2><p>حفظنا القرار، وما رح يطلع أي جزء للتوصيل. تقدر تبدأ طلبًا جديدًا بأي وقت.</p></section>${actions()}</main>`;
     if (state === 'submitted') return `${topbar()}<main class="alternative-main"><section class="alternative-terminal alternative-terminal--submitted" role="status"><span>${icon('check', 30)}</span><h2>أرسلنا البديل للتأكيد</h2><p>قطعنا التوصيل مؤقتًا حتى يردّ التاجر البديل. بتشوف النتيجة ضمن حالة الطلب بعد وصول الرد.</p></section>${actions()}</main>`;
-    if (state === 'expired') return `${topbar()}<main class="alternative-main"><section class="alternative-inline-alert alternative-inline-alert--error">${icon('alert', 15)}<span><b>ما منقدر نرجّع الاختيار.</b> انتهت مهلة الساعة من المصدر.</span></section>${issuePanel()}${choicesPanel()}${actions()}</main>`;
-    return `${topbar()}<main class="alternative-main">${state === 'offline' ? `<div class="alternative-inline-alert">${icon('globe', 15)}<span><b>نسخة محفوظة للقراءة فقط.</b> ما منرسل قرارًا جديدًا قبل عودة الاتصال.</span></div>` : ''}${issuePanel()}${state === 'review' ? reviewPanel() : choicesPanel()}${confirmedSummary()}${cancelPanel()}${actions()}</main>`;
+    if (state === 'expired') return `${topbar()}<main class="alternative-main">${issuePanel()}${choicesPanel()}${actions()}</main>`;
+    return `${topbar()}<main class="alternative-main">${state === 'offline' ? `<div class="alternative-inline-alert">${icon('globe', 15)}<span><b>نسخة محفوظة للقراءة فقط.</b> ما منرسل قرارًا جديدًا قبل عودة الاتصال.</span></div>` : ''}${issuePanel()}${state === 'review' ? reviewPanel() : choicesPanel()}${cancelPanel()}${actions()}</main>`;
   }
 
   function statePanel(kind) {
@@ -167,7 +151,6 @@
     if (action === 'orders') go('../CUS-07-orders/index.html?state=default');
     if (action === 'home') go('../../index.html');
     if (action === 'login') go('../SH-02-auth/index.html?from=alternative');
-    if (action === 'notifications') go('../SH-07-notifications/index.html');
     if (action === 'select' && state !== 'offline') { selectedId = target.dataset.merchant; setState('selected'); }
     if (action === 'review' && selectedId && state !== 'offline') setState('review');
     if (action === 'back-choices') setState('selected');

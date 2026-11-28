@@ -2,59 +2,138 @@
 <html lang="ar" dir="rtl" data-palette="volt">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111c20">
-  <meta name="description" content="Spary — نسخة مراجعة المرحلة الأولى للضيف والزبون">
-  <title>Spary — المرحلة الأولى</title>
+  <meta name="description" content="Spary — مركز مراجعة صفحات الزبون والضيف">
+  <title>Spary — مركز مراجعة الزبون</title>
   <link rel="stylesheet" href="assets/design-tokens.css">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/home-sections.css">
-  <link rel="stylesheet" href="assets/home.css">
-  <link rel="stylesheet" href="assets/navigation-dock.css">
-  <link rel="stylesheet" href="assets/page-shells.css">
-  <link rel="stylesheet" href="assets/offers-page.css">
-  <link rel="stylesheet" href="assets/products-page.css">
-  <link rel="stylesheet" href="assets/detail-page.css">
-  <link rel="stylesheet" href="assets/unified-surface-shell.css">
-  <link rel="stylesheet" href="assets/typography.css">
-  <link rel="stylesheet" href="client-handoff.css">
+  <link rel="stylesheet" href="review.css">
 </head>
-<body class="client-handoff">
-  <main class="handoff-shell" aria-label="معاينة Spary — المرحلة الأولى">
-    <div class="device" id="device">
-      <div id="app" class="app">
-        <div id="screen" class="screen"></div>
-        <nav id="dock" class="dock" aria-label="التنقل الرئيسي"></nav>
-        <div id="toast" class="toast" role="status" hidden></div>
+<body>
+  <main class="review-shell">
+    <header class="review-hero">
+      <a class="review-brand" href="guest.html">spary</a>
+      <p class="review-kicker">CLIENT HANDOFF · CUSTOMER EXPANSION</p>
+      <h1>مركز مراجعة <em>الزبون.</em></h1>
+      <p class="review-lead">من هنا يقدر العميل يراجع النسخة المعتمدة للضيف، ثم ينتقل إلى كل صفحات الزبون المسجّل والحالات التي لا تظهر تلقائيًا من دون طلب فعلي.</p>
+      <div class="review-actions">
+        <a class="review-button" href="guest.html">ابدأ من تجربة الضيف</a>
       </div>
-    </div>
+      <div class="review-notice"><b>مهم</b><span>الصفحات التالية معاينات محلية مستقلة. لا تحتاج وجود تاجر فعلي؛ افتح الصفحة ثم استخدم روابط «حالات المعاينة» الموجودة بجانب الهاتف لمراجعة الحالات المختلفة.</span></div>
+    </header>
+
+    <section class="review-section" aria-labelledby="guest-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">GUEST SURFACE</span>
+          <h2 id="guest-title">مسار الضيف</h2>
+        </div>
+        <p>ابدأ من النسخة المعتمدة للضيف، ثم افتح صفحات الزبون المسجّل من الأقسام التالية.</p>
+      </div>
+      <nav class="review-path" aria-label="مسار الضيف">
+        <a href="guest.html"><b>01 · GUEST</b><span>النسخة المعتمدة</span></a>
+      </nav>
+    </section>
+
+    <section class="review-section" aria-labelledby="account-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">ACCOUNT SURFACES</span>
+          <h2 id="account-title">حساب الزبون</h2>
+        </div>
+        <p>صفحات الحساب المسجّل التي لا يمكن الوصول إلى تفاصيلها من حالة الضيف وحدها.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="guest.html?screen=account&amp;state=logged&amp;frame=1">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">SH-05</span><h3>حسابي كزبون مسجّل</h3><p>المساحة الشخصية وروابط الحساب الأساسية.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/SH-07-notifications/index.html?state=default&amp;role=customer">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">SH-07</span><h3>الإشعارات</h3><p>تحديثات الطلب والتحكم بقنوات الإشعار.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/SH-08-my-car/index.html?state=default">
+          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">SH-08</span><h3>سيارتي</h3><p>السيارة المفضلة ومطابقة القطع والعروض.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/SH-06-addresses/index.html?state=default">
+          <span class="review-card__number">04</span><span class="review-card__copy"><span class="review-card__id">SH-06</span><h3>عناوين التوصيل</h3><p>إدارة العناوين واختيار عنوان الطلب.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="applications-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">ACTIVITY APPLICATIONS</span>
+          <h2 id="applications-title">تقديم طلب فتح نشاط</h2>
+        </div>
+        <p>مسارات تقديم الطلب التي يصل إليها الزبون من «افتح نشاطك على Spary» داخل حسابه.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="pages/MER-01-merchant-application/index.html?state=default">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-01</span><h3>طلب فتح نشاط تاجر</h3><p>تقديم بيانات المتجر لبدء نشاط بيع القطع.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/SUP-01-supplier-application/index.html?state=default">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">SUP-01</span><h3>طلب الانضمام كمورّد</h3><p>إرسال بيانات المورد ومعلومات النشاط للمراجعة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/PRO-01-provider-application/index.html?state=default">
+          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">PRO-01</span><h3>طلب الانضمام كمزوّد خدمة</h3><p>تقديم بيانات خدمة السيارات للظهور ضمن الخدمات.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="purchase-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">PURCHASE JOURNEY</span>
+          <h2 id="purchase-title">دورة الشراء</h2>
+        </div>
+        <p>السلة ثم العنوان والمراجعة والمبلغ والتأكيد النهائي، مع حالات الضيف والتحميل والخطأ.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="pages/CUS-05-cart/index.html?account=customer&amp;role=customer&amp;state=default">
+          <span class="review-card__number">05</span><span class="review-card__copy"><span class="review-card__id">CUS-05</span><h3>السلة</h3><p>القطع مجمّعة حسب التاجر، والملخص المالي والتوصيل.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/CUS-06-checkout/index.html?state=default">
+          <span class="review-card__number">06</span><span class="review-card__copy"><span class="review-card__id">CUS-06</span><h3>إتمام الطلب</h3><p>العنوان، مراجعة القطع، مراجعة المبلغ، والتأكيد النهائي.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="after-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">AFTER ORDER</span>
+          <h2 id="after-title">ما بعد إنشاء الطلب</h2>
+        </div>
+        <p>هذه الصفحات تملك حالات جاهزة للمراجعة، لذلك لا ننتظر رد تاجر حقيقي أو طلبًا فعليًا.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="pages/CUS-07-orders/index.html?state=default">
+          <span class="review-card__number">07</span><span class="review-card__copy"><span class="review-card__id">CUS-07</span><h3>طلباتي</h3><p>حالات الطلب، الإلغاء، والتفاصيل المالية داخل نافذة مستقلة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/CUS-08-alternative/index.html?state=default&amp;reason=declined">
+          <span class="review-card__number">08</span><span class="review-card__copy"><span class="review-card__id">CUS-08</span><h3>بديل أو إلغاء قطعة</h3><p>قرار الزبون عندما لا يؤكد التاجر توفر القطعة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/CUS-10-returns/index.html?state=default&amp;item=1">
+          <span class="review-card__number">09</span><span class="review-card__copy"><span class="review-card__id">CUS-10</span><h3>الإرجاع والاسترداد</h3><p>إرجاع قطعة واحدة، متابعة الاستلام، ورد القيمة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="pages/CUS-11-feedback/index.html?state=default">
+          <span class="review-card__number">10</span><span class="review-card__copy"><span class="review-card__id">CUS-11</span><h3>التقييم والشكوى</h3><p>تقييم التاجر، إرسال الشكوى، ورد دعم Spary.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="review-footer">
+      <span>المعاينات محلية ولا ترسل طلبات أو إشعارات فعلية.</span>
+      <a href="guest.html">العودة إلى النسخة المعتمدة</a>
+    </footer>
   </main>
-
-  <dialog id="sheet" aria-labelledby="sheet-title">
-    <div class="sheet-inner">
-      <div class="sheet-top">
-        <h2 id="sheet-title"></h2>
-        <button class="icon-btn" id="sheet-close" aria-label="إغلاق"></button>
-      </div>
-      <div id="sheet-body"></div>
-    </div>
-  </dialog>
-
-  <script src="handoff-guard.js"></script>
-  <script src="assets/catalog.js"></script>
-  <script src="assets/identity.js"></script>
-  <script src="assets/whatsapp.js"></script>
-  <script src="assets/role-context.js"></script>
-  <script src="assets/home-sections.js"></script>
-  <script src="assets/products-page.js"></script>
-  <script src="assets/merchant-parts-page.js"></script>
-  <script src="assets/merchant-part-editor-page.js"></script>
-  <script src="assets/merchant-name-request-page.js"></script>
-  <script src="assets/merchant-orders-page.js"></script>
-  <script src="assets/merchant-subscription-page.js"></script>
-  <script src="assets/cart-page.js"></script>
-  <script src="assets/shopping-flow.js"></script>
-  <script src="assets/app.js"></script>
-  <script src="assets/type-scale.js"></script>
+  <script>
+    document.querySelectorAll('a[href]').forEach((link) => {
+      if (!link.getAttribute('href').startsWith('#')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    });
+  </script>
 </body>
 </html>

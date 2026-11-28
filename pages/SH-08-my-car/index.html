@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — سيارتي</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/page-shells.css">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/my-car-page.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة سيارتي">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SH-08 / MY CAR</span>
+      <h1 id="surface-title">سيارتي</h1>
+      <p>مساحة الزبون لتعيين السيارة المفضّلة مرة واحدة، ثم استخدامها لمطابقة القطع والعروض في كامل التطبيق.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الدخول</strong><span>تظهر من «حسابي» تحت «طلباتي» للزبون المسجّل فقط؛ الضيف يرى بوابة الدخول دون بيانات مركبة.</span></li>
+        <li><strong>التعيين</strong><span>نفس التسلسل الموجود في الرئيسية: الصانع، ثم الموديل، ثم سنة الصنع، مع إمكانية تغيير الاختيار لاحقًا.</span></li>
+        <li><strong>الخصوصية</strong><span>السيارة تفضيل بحث للحساب ولا تعرض أي موقع أو بيانات اتصال للتاجر.</span></li>
+        <li><strong>المعاينة</strong><span>الحفظ تجريبي محلي في المتصفح؛ الحالة الفعلية في التطبيق تعتمد على مصدر الحساب.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../../guest.html?screen=account&amp;state=logged&amp;frame=1">حسابي</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة SH-08">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">سيارة محفوظة</a>
+        <a href="?state=empty">بدون سيارة</a>
+        <a href="?state=guest">ضيف</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ بالحفظ</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device my-car-preview-device">
+        <div id="my-car-app" class="my-car-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/my-car-page.js"></script>
+</body>
+</html>

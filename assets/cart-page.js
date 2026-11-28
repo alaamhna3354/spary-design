@@ -59,7 +59,7 @@
   const safe = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
-  const format = value => Number(value).toFixed(2);
+  const format = value => Number(value).toFixed(3);
   const product = id => merchantGroups.flatMap(group => group.items).find(entry => entry.id === id)?.product || L.find(item => item.id === id);
   const productImage = item => item.pic
     ? `${assetBase}${item.pic}`
@@ -145,7 +145,8 @@
   }
 
   function itemBadges(item) {
-    return `<div class="cart-item__badges"><span>${item.cond === 'new' ? 'جديدة' : 'مستعملة'}</span><span>${item.auth === 'agency' ? 'قطعة وكالة' : 'قطعة تاجر'}</span></div>`;
+    const mediaTag = (kind, label, iconName) => `<span class="media-tag media-tag--${kind}">${icon(iconName, 11)}<span>${label}</span></span>`;
+    return `<div class="cart-item__badges">${mediaTag(item.cond === 'new' ? 'new' : 'used', item.cond === 'new' ? 'جديدة' : 'مستعملة', item.cond === 'new' ? 'sparkle' : 'ret')}${mediaTag(item.auth === 'agency' ? 'agency' : 'trader', item.auth === 'agency' ? 'وكالة' : 'تاجر', item.auth === 'agency' ? 'shield' : 'store')}${item.special ? mediaTag('special', 'شحن خاص', 'truck') : ''}</div>`;
   }
 
   function customerItem(entry, readonly = false) {
@@ -158,14 +159,13 @@
         ${itemBadges(item)}
         <h3>${safe(productTitle(item))}</h3>
         <p>${safe(item.cars)}</p>
-        <span class="cart-item__oem" dir="ltr">OEM ${safe(item.oem || 'غير متوفر للمستعملة')}</span>
         <div class="cart-item__footer">
           <div class="cart-qty" aria-label="كمية ${safe(productTitle(item))}">
             <button type="button" data-action="qty" data-id="${item.id}" data-delta="1" ${readonly ? 'disabled' : ''} aria-label="زيادة الكمية">${icon('plus', 15)}</button>
             <b dir="ltr">${entry.qty}</b>
             <button type="button" data-action="qty" data-id="${item.id}" data-delta="-1" ${readonly || entry.qty <= 1 ? 'disabled' : ''} aria-label="إنقاص الكمية">${icon('minus', 15)}</button>
           </div>
-          <strong class="cart-item__price"><small class="cart-item__price-label">إجمالي الصنف</small><span dir="ltr">${format(lineTotal)} <em>د.أ</em></span></strong>
+          <strong class="cart-item__price"><small class="cart-item__price-label">السعر النهائي</small><span dir="ltr">${format(lineTotal)} <em>د.أ</em></span></strong>
         </div>
       </div>
       <button class="cart-item__remove" type="button" data-action="remove" data-id="${item.id}" ${readonly ? 'disabled' : ''} aria-label="إزالة ${safe(productTitle(item))}">${icon('trash', 17)}</button>
@@ -178,9 +178,9 @@
     const remaining = Math.max(0, store.free - sum);
     const progress = Math.min(100, Math.round((sum / store.free) * 100));
     return `<div class="cart-delivery cart-delivery--free">
-      <div class="cart-delivery__head"><span>${icon('truck', 16)}<b>توصيل مجاني من هذا المتجر</b></span><strong dir="ltr">${remaining ? `باقي ${format(remaining)} د.أ` : 'متحقق'}</strong></div>
+      <div class="cart-delivery__head"><span>${icon('truck', 16)}<b>توصيل مجاني من هذا المتجر</b></span></div>
       <div class="cart-delivery__track" role="progressbar" aria-label="التقدم نحو التوصيل المجاني" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>
-      <small>${remaining ? `أضف ${format(remaining)} د.أ من هذا المتجر ليصبح التوصيل مجانيًا.` : 'التوصيل عن قطع هذا المتجر مجاني ضمن هذا الطلب.'}</small>
+      <small>${remaining ? `أضف <strong class="cart-delivery__remaining" dir="ltr">${format(remaining)} د.أ</strong> من هذا المتجر ليصبح التوصيل مجانيًا.` : 'التوصيل عن قطع هذا المتجر مجاني ضمن هذا الطلب.'}</small>
     </div>`;
   }
 
@@ -194,7 +194,6 @@
       <header class="cart-party__header">
         <span class="cart-party__icon">${icon('store', 21)}</span>
         <div><h2 id="customer-store-${storeId}">${safe(store.name)}</h2><p>${safe(store.area)} · ${store.rating} ★</p></div>
-        <span class="cart-party__count">${itemCount(entries)} قطع</span>
       </header>
       <div class="cart-party__items">${entries.map(entry => customerItem(entry, readonly)).join('')}</div>
       ${deliveryNote(storeId, sum)}
@@ -208,14 +207,14 @@
     const guest = state === 'guest';
     return `<section class="cart-summary" aria-labelledby="customer-summary-title">
       <div class="cart-summary__head"><h2 id="customer-summary-title">ملخّص السلة</h2><span>${groups} متاجر · طلب واحد</span></div>
-      <div class="cart-summary__rows">
-        <div><span>المجموع الفرعي</span><strong dir="ltr">${format(total)} د.أ</strong></div>
-        <div><span>التوصيل</span><b>يُحسب بعد تحديد العنوان</b></div>
-        <div class="is-total"><span>الإجمالي قبل التوصيل</span><strong dir="ltr">${format(total)} د.أ</strong></div>
+      <div class="journey-price-breakdown cart-summary__rows" aria-label="تفاصيل المبلغ">
+        <div class="journey-price-row"><span>إجمالي أسعار القطع</span><strong dir="ltr">${format(total)} د.أ</strong></div>
+        <div class="journey-price-row"><span>رسوم التوصيل</span><b>عند تحديد العنوان</b></div>
       </div>
+      <p class="journey-price-note">${icon('info', 16)}السعر النهائي لكل قطعة ظاهر على بطاقتها. إذا تحقق التوصيل المجاني من أحد المتاجر، سيظهر ذلك ضمن قسم المتجر.</p>
       <p class="cart-payment-note">${icon('cash', 17)}الدفع عند الاستلام. كل تاجر يؤكد توفر الجزء الخاص فيه قبل إرسال الطلب للتوصيل.</p>
       ${state === 'offline' ? `<div class="cart-state-note cart-state-note--offline">${icon('info', 16)}السلة المحفوظة متاحة للقراءة فقط حتى يرجع الاتصال.</div>` : ''}
-      <button class="cart-primary-action" type="button" data-action="primary" ${readonly ? 'disabled' : ''}>${icon(guest ? 'user' : 'chev', 17)}${guest ? 'سجّل دخولك وأكمل الطلب' : 'أكمل الطلب'}</button>
+      <button class="cart-primary-action" type="button" data-action="primary" ${readonly ? 'disabled' : ''}>${guest ? icon('user', 17) : ''}${guest ? 'سجّل دخولك وأكمل الطلب' : 'أكمل الطلب'}</button>
     </section>`;
   }
 
@@ -318,7 +317,7 @@
       : state === 'offline'
         ? `<div class="cart-inline-alert cart-inline-alert--offline">${icon('info', 17)}آخر نسخة موثوقة معروضة؛ التعديل والمتابعة مقفلان مؤقتًا.</div>`
         : '';
-    return `<main class="cart-main cart-main--customer">${stateBanner}<section class="cart-section-intro"><div><h2>قطعك مرتّبة حسب التاجر</h2><p>طلب واحد، وكل جزء واضح لمين رايح.</p></div><span>${customerGroups().length} متاجر</span></section><div class="cart-parties">${customerGroups().map(([storeId, entries]) => customerGroup(storeId, entries, readonly)).join('')}</div>${customerSummary(readonly)}</main>`;
+    return `<main class="cart-main cart-main--customer">${stateBanner}<section class="cart-section-intro"><div><h2>قطعك مرتّبة حسب التاجر</h2><p>طلب واحد، وكل جزء واضح لمين رايح.</p></div></section><div class="cart-parties">${customerGroups().map(([storeId, entries]) => customerGroup(storeId, entries, readonly)).join('')}</div>${customerSummary(readonly)}</main>`;
   }
 
   function merchantSurface() {

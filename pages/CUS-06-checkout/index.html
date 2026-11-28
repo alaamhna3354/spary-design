@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — إتمام الطلب</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/checkout-page.css?v=20261116-cart-flow">
+  <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة إتمام الطلب">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">CUS-06 / CHECKOUT</span>
+      <h1 id="surface-title">إتمام الطلب<br>بدون مفاجآت.</h1>
+      <p>امتداد مباشر من سلة CUS-05: نثبت العنوان، نراجع القطع والتجار، ثم نوضح الدفع عند الاستلام قبل تأكيد الطلب.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>العنوان</strong><span>اختيار عنوان واحد محفوظ، مع إبقاء الموقع الاختياري خارج شرط إتمام الطلب.</span></li>
+        <li><strong>المراجعة</strong><span>طلب واحد مجمّع حسب التاجر، مع القطع والكميات ومجموع كل متجر.</span></li>
+        <li><strong>التوصيل</strong><span>أجرة واحدة منفصلة حسب المنطقة ونقاط الاستلام؛ لا نثبت رقمًا غير معتمد.</span></li>
+        <li><strong>الدفع</strong><span>الدفع عند الاستلام فقط؛ المنصة لا تستلم قيمة القطع داخل التطبيق.</span></li>
+        <li><strong>الحماية</strong><span>العنوان التفصيلي يصل لشركة التوصيل، ولا يظهر للتجار.</span></li>
+        <li><strong>التنفيذ</strong><span>RTL، Safe Area، تمرير داخلي، حالات guest/loading/error/offline/success، ولا ناف سفلي مكرر داخل المعاينة.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../CUS-05-cart/index.html?account=customer&amp;role=customer&amp;state=default">السلة السابقة</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-06">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">جاهز للتأكيد</a>
+        <a href="?state=address">بدون عنوان</a>
+        <a href="?state=guest">ضيف / دخول</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ / إعادة المحاولة</a>
+        <a href="?state=offline">دون اتصال</a>
+        <a href="?state=empty">سلة فارغة</a>
+        <a href="?state=success">نجاح المعاينة</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device checkout-preview-device">
+        <div id="checkout-app" class="checkout-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/shopping-flow.js?v=20261116"></script>
+  <script src="../../assets/checkout-page.js?v=20261116-cart-flow"></script>
+</body>
+</html>

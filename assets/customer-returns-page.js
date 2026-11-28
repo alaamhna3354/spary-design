@@ -23,7 +23,7 @@
   const app = document.querySelector('#returns-app');
 
   const safe = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const format = value => Number(value).toFixed(2);
+  const format = value => Number(value).toFixed(3);
   const icon = (name, size = 20) => ic(name, size);
   const product = id => L.find(item => item.id === id);
   const productTitle = item => nm(item.n).name;
@@ -31,7 +31,6 @@
   const priceOf = entry => lp(product(entry.id));
   const selectedEntry = () => orderItems.find(entry => entry.id === selectedId) || orderItems[0];
   const selectedProduct = () => product(selectedEntry().id);
-  const total = orderItems.reduce((sum, entry) => sum + priceOf(entry), 0);
 
   const updateUrl = nextState => {
     const next = new URL(location.href);
@@ -56,7 +55,7 @@
       requested: { label: 'طلب إرجاع', hint: 'بانتظار استلام القطعة', tone: 'requested', icon: 'ret' },
       returning: { label: 'قيد الاستلام', hint: 'مع شركة التوصيل', tone: 'shipping', icon: 'truck' },
       'merchant-received': { label: 'عادت للتاجر', hint: 'بانتظار ردّ المبلغ', tone: 'merchant', icon: 'store' },
-      refunded: { label: 'رُدّ المبلغ', hint: 'اكتمل مسار الإرجاع', tone: 'refunded', icon: 'check' },
+      refunded: { label: 'تأكّد رد ثمن القطعة', hint: 'اكتمل مسار الإرجاع', tone: 'refunded', icon: 'check' },
       expired: { label: 'انتهت المهلة', hint: 'لا يمكن بدء إرجاع جديد', tone: 'expired', icon: 'clock' },
       unavailable: { label: 'غير مؤهلة', hint: 'راجع سبب عدم الأهلية', tone: 'error', icon: 'alert' },
       offline: { label: 'آخر حالة محفوظة', hint: 'طلب إرجاع', tone: 'offline', icon: 'globe' },
@@ -65,7 +64,7 @@
   }
 
   function deadline(item) {
-    return item.cond === 'used' ? '٣ أيام مبدئيًا' : '٣ أيام';
+    return item.cond === 'used' ? '٣ أيام مبدئيًا للمستعمل' : '٣ أيام للجديد';
   }
 
   function itemReturnStatus(entry) {
@@ -82,7 +81,7 @@
       requested: { label: 'طلب إرجاع', tone: 'requested', icon: 'ret' },
       returning: { label: 'قيد الاستلام', tone: 'shipping', icon: 'truck' },
       'merchant-received': { label: 'عادت للتاجر', tone: 'merchant', icon: 'store' },
-      refunded: { label: 'رُدّ المبلغ', tone: 'refunded', icon: 'check' },
+      refunded: { label: 'تأكّد رد ثمن القطعة', tone: 'refunded', icon: 'check' },
       expired: { label: 'انتهت المهلة', tone: 'expired', icon: 'clock' },
       unavailable: { label: 'غير مؤهلة', tone: 'error', icon: 'alert' },
     };
@@ -94,16 +93,9 @@
     const meta = statusMeta();
     const heading = state === 'guest' ? 'رجّعها بأمان.' : state === 'empty' ? 'ما في قطعة.' : state === 'loading' ? 'نجيب حالة الإرجاع.' : state === 'error' ? 'نرجّع لك الصورة.' : state === 'refunded' ? 'خلصت العملية.' : state === 'expired' || state === 'unavailable' ? 'كل شي واضح.' : 'إرجاع القطعة خطوة واضحة.';
     const copy = state === 'guest' ? 'سجّل دخولك حتى نشوف طلباتك بعد التسليم.' : state === 'empty' ? 'الإرجاع يبدأ من قطعة تم تسليمها ضمن طلبك.' : state === 'loading' ? 'نحدّث حالة القطعة من المصدر بدون قرار محلي.' : state === 'error' ? 'صار عطل مؤقت؛ بتضل آخر حالة موثوقة محفوظة.' : state === 'refunded' ? 'نوضح لك أين انتهى الإرجاع ومَن نفّذ ردّ المبلغ.' : state === 'expired' || state === 'unavailable' ? 'نعرض سبب توقف الإرجاع بدون وعد جديد.' : 'الإرجاع مرتبط بالقطعة، مو بالطلب كاملًا.';
-    const context = state === 'guest' ? 'الدخول مطلوب' : state === 'empty' ? 'ما في قطعة' : state === 'loading' ? 'تحديث الإرجاع' : state === 'error' ? 'آخر حالة محفوظة' : `<b dir="ltr">طلب 1042</b> · 3 قطع · تمّ التسليم`;
+    const context = state === 'guest' ? 'الدخول مطلوب' : state === 'empty' ? 'ما في قطعة' : state === 'loading' ? 'تحديث الإرجاع' : state === 'error' ? 'آخر حالة محفوظة' : `<b dir="ltr">طلب 1042</b> · تمّ التسليم`;
     const status = privateState ? '' : `<span class="return-topbar__status return-topbar__status--${meta.tone}">${icon(meta.icon, 13)}${meta.label} · ${meta.hint}</span>`;
     return `<header class="return-topbar"><div class="return-topbar__row"><div class="return-topbar__brand" aria-label="Spary">${LOCKUP}</div><div class="return-topbar__actions"><button class="return-topbar__action" type="button" data-action="back" aria-label="رجوع إلى تفاصيل الطلب">${icon('back', 20)}</button><button class="return-topbar__action return-topbar__notification" type="button" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${icon('bell', 19)}<span>3</span></button></div></div><div class="return-topbar__copy"><h1>${heading}</h1><p>${copy}</p><span class="return-topbar__context">${context}</span>${status}</div></header>`;
-  }
-
-  function statusCard() {
-    const meta = statusMeta();
-    const item = selectedProduct();
-    const statusLine = state === 'default' || state === 'form' ? 'تمّ التسليم · جاهزة للإرجاع' : meta.hint;
-    return `<section class="return-status-card return-status-card--${meta.tone}" aria-labelledby="return-status-title" aria-live="polite"><div class="return-status-card__head"><div><span>طلب رقم <b dir="ltr">1042</b></span><h2 id="return-status-title">${statusLine}</h2></div><strong>${icon(meta.icon, 13)}${meta.label}</strong></div><div class="return-status-card__summary"><span>${icon('box', 14)}3 قطع</span><span>${icon('ret', 14)}قطعة واحدة لكل طلب إرجاع</span><span>${icon('cash', 14)}ردّ المبلغ عبر شركة التوصيل</span></div><div class="return-status-card__focus"><img src="${productImage(item)}" alt=""><div><b>${safe(productTitle(item))}</b><small>${safe(item.cars)} · ${deadline(item)} مهلة الإرجاع</small></div><span>${icon(meta.icon, 14)}${meta.label}</span></div></section>`;
   }
 
   function returnTimeline() {
@@ -115,7 +107,7 @@
 
   function policyPanel() {
     const item = selectedProduct();
-    return `<section class="return-policy" aria-label="قواعد الإرجاع"><div><span>${icon('clock', 16)}</span><b>المهلة</b><strong>${deadline(item)}</strong><small>من التسليم · قابلة للضبط</small></div><div><span>${icon('box', 16)}</span><b>النطاق</b><strong>قطعة واحدة</strong><small>لا نرجع الطلب كاملًا</small></div><div><span>${icon('truck', 16)}</span><b>الأجرة</b><strong>حسب المصدر</strong><small>على من كان الخطأ</small></div></section>`;
+    return `<section class="return-policy" aria-label="قواعد الإرجاع"><div><span>${icon('clock', 16)}</span><b>المهلة</b><strong>${deadline(item)}</strong><small>من تاريخ التسليم</small></div><div><span>${icon('box', 16)}</span><b>الإرجاع</b><strong>قطعة واحدة</strong><small>كل قطعة بطلب مستقل</small></div><div><span>${icon('truck', 16)}</span><b>الاستلام</b><strong>شركة التوصيل</strong><small>تتابع الإرجاع للتاجر</small></div></section>`;
   }
 
   function itemAction(entry) {
@@ -132,13 +124,11 @@
     const selected = entry.id === selectedId;
     const value = itemReturnStatus(entry);
     const meta = itemStatusMeta(value);
-    return `<article class="return-item ${selected && ['form', 'requested', 'returning', 'merchant-received', 'refunded', 'expired', 'unavailable', 'offline'].includes(state) ? 'is-selected' : ''} return-item--${meta.tone}"><img src="${productImage(item)}" alt="${safe(productTitle(item))}"><div class="return-item__copy"><b>${safe(productTitle(item))}</b><small>${safe(item.cars)} · ${safe(merchants[entry.merchant].name)}</small><span>${format(priceOf(entry))} <b>د.أ</b> · ${deadline(item)} مهلة</span></div><div class="return-item__side"><span class="return-item__state">${icon(meta.icon, 12)}${meta.label}</span>${itemAction(entry)}</div></article>`;
+    return `<article class="return-item ${selected && state === 'form' ? 'is-selected' : ''} return-item--${meta.tone}"><img src="${productImage(item)}" alt="${safe(productTitle(item))}"><div class="return-item__copy"><b>${safe(productTitle(item))}</b><small>${safe(merchants[entry.merchant].name)}</small><span><b dir="ltr">${format(priceOf(entry))} د.أ</b> · ${deadline(item)}</span></div><div class="return-item__side">${state !== 'default' && state !== 'form' ? `<span class="return-item__state">${icon(meta.icon, 12)}${meta.label}</span>` : ''}${itemAction(entry)}</div></article>`;
   }
 
   function itemsSection() {
-    const title = state === 'default' ? 'اختر القطعة' : state === 'form' ? 'القطعة المختارة' : 'حالة القطعة';
-    const copy = state === 'default' ? 'كل إرجاع مستقل؛ ابدأ من القطعة التي تريد إرجاعها.' : state === 'form' ? 'يمكنك تبديل القطعة قبل إرسال الطلب.' : 'الطلب الأصلي يبقى مكتملًا، وتتحرك هذه القطعة وحدها.';
-    return `<section class="return-items" aria-labelledby="return-items-title"><div class="return-section-head"><div><h2 id="return-items-title">${title}</h2><p>${copy}</p></div><span>3 قطع · طلب 1042</span></div><div class="return-item-list">${orderItems.map(itemRow).join('')}</div><p class="return-scope-note">${icon('shield', 14)} لا نعتبر الطلب كاملًا مرتجعًا؛ حالة الإرجاع تظهر على القطعة المعنية فقط.</p></section>`;
+    return `<section class="return-items" aria-labelledby="return-items-title"><div class="return-section-head"><div><h2 id="return-items-title">اختر القطعة المراد إرجاعها</h2><p>كل قطعة لها طلب إرجاع مستقل وحالة مستقلة.</p></div><span>طلب <b dir="ltr">1042</b></span></div><div class="return-item-list">${orderItems.map(itemRow).join('')}</div></section>`;
   }
 
   function reasonCard(reason) {
@@ -152,22 +142,15 @@
     const item = selectedProduct();
     const merchant = merchants[entry.merchant];
     const reason = reasons.find(value => value.id === selectedReason);
-    return `<section class="return-form" aria-labelledby="return-form-title"><div class="return-section-head"><div><h2 id="return-form-title">ليش بدك ترجعها؟</h2><p>اختَر سببًا واحدًا حتى نوضح مسؤولية أجرة الإرجاع.</p></div><span>خطوة 1 من 2</span></div><div class="return-form__item"><img src="${productImage(item)}" alt="${safe(productTitle(item))}"><div><b>${safe(productTitle(item))}</b><small>${safe(merchant.name)} · ${safe(merchant.area)}</small><span dir="ltr">${format(priceOf(entry))} د.أ</span></div></div><div class="return-reasons" role="radiogroup" aria-label="سبب الإرجاع">${reasons.map(reasonCard).join('')}</div>${reason ? `<div class="return-owner-note"><span>${icon('info', 15)}</span><div><b>أجرة الإرجاع</b><p>${reason.owner} لا نعرض مبلغًا قبل اعتماد شركة التوصيل.</p></div></div>` : '<p class="return-form__hint">المسؤولية النهائية للأجرة تُحدّد من مصدر الحالة، وليس من اختيار الواجهة وحده.</p>'}<div class="return-boundary"><span>${icon('phone', 14)}</span><p><b>عطل بعد التركيب أو كفالة؟</b> هذا خارج مسار الإرجاع؛ تواصل مع التاجر مباشرة.</p><a href="tel:${merchant.phone.replace(/\s/g, '')}" aria-label="اتصل بـ${safe(merchant.name)}">اتصل</a></div></section>`;
+    return `<section class="return-form" aria-labelledby="return-form-title"><div class="return-section-head"><div><h2 id="return-form-title">سبب إرجاع القطعة</h2><p>اختَر سببًا واحدًا لتحديد مسار الإرجاع.</p></div><span>قطعة واحدة</span></div><div class="return-form__item"><img src="${productImage(item)}" alt="${safe(productTitle(item))}"><div><b>${safe(productTitle(item))}</b><small>${safe(merchant.name)}</small><span dir="ltr">${format(priceOf(entry))} د.أ</span></div><small class="return-form__deadline">${deadline(item)}</small></div><div class="return-reasons" role="radiogroup" aria-label="سبب الإرجاع">${reasons.map(reasonCard).join('')}</div>${reason ? `<div class="return-owner-note"><span>${icon('info', 15)}</span><div><b>أجرة الإرجاع</b><p>${reason.owner} سيؤكد المصدر المسؤولية النهائية.</p></div></div>` : '<p class="return-form__hint">سنحدد مسؤولية أجرة الإرجاع بعد مراجعة السبب والمصدر.</p>'}<div class="journey-return-meta">${icon('shield', 14)}<div><b>المتابعة من داخل Spary</b><span>لأسباب الكفالة أو الأعطال بعد التركيب، أرسل شكوى من الطلب.</span></div></div></section>`;
   }
 
   function tracker() {
     if (!['requested', 'returning', 'merchant-received', 'refunded', 'expired', 'unavailable', 'offline'].includes(state)) return '';
     const item = selectedProduct();
     const meta = statusMeta();
-    const copy = state === 'requested' ? 'سُجّل طلب الإرجاع. بانتظار استلام شركة التوصيل للقطعة.' : state === 'returning' ? 'شركة التوصيل تتابع استلام القطعة وإعادتها للتاجر.' : state === 'merchant-received' ? 'أكد المصدر وصول القطعة للتاجر؛ ينتظر المسار تحديث ردّ المبلغ.' : state === 'refunded' ? 'أكدت شركة التوصيل ردّ ثمن القطعة. المنصة لا تنفذ التحويل المالي بنفسها.' : state === 'expired' ? 'انتهت المهلة الحالية للإرجاع، ولا يمكن بدء طلب جديد من هذه الشاشة.' : state === 'unavailable' ? 'هذه القطعة غير مؤهلة للإرجاع في الحالة الحالية؛ راجع التاجر عند الحاجة.' : 'نعرض آخر حالة موثوقة فقط، ولا نرسل قرارًا جديدًا قبل عودة الاتصال.';
-    return `<section class="return-tracker return-tracker--${meta.tone}" aria-labelledby="return-tracker-title"><div class="return-tracker__head"><span>${icon(meta.icon, 18)}</span><div><h2 id="return-tracker-title">${meta.label}</h2><p>${copy}</p></div></div><div class="return-tracker__item"><img src="${productImage(item)}" alt="${safe(productTitle(item))}"><div><b>${safe(productTitle(item))}</b><small>${safe(item.cars)} · ${format(priceOf(selectedEntry()))} د.أ</small></div></div>${['requested', 'returning', 'merchant-received', 'refunded', 'offline'].includes(state) ? returnTimeline() : ''}</section>`;
-  }
-
-  function summary() {
-    const item = selectedProduct();
-    const meta = statusMeta();
-    const copy = state === 'refunded' ? 'ردّ المبلغ مرتبط بتأكيد شركة التوصيل، وليس بدفع داخل Spary.' : state === 'expired' ? 'القيمة تبقى ضمن سجل الطلب، لكن مهلة الإرجاع الحالية انتهت.' : state === 'unavailable' ? 'الإرجاع لا يشمل عطل ما بعد التركيب أو الكفالة ضمن هذا المسار.' : 'الدفع الأصلي كان عند الاستلام؛ لا نطلب منك دفعًا داخل التطبيق لفتح الإرجاع.';
-    return `<section class="return-summary" aria-labelledby="return-summary-title"><div class="return-section-head"><div><h2 id="return-summary-title">ملخّص القطعة</h2><p>${safe(item.cars)}</p></div><span dir="ltr">1042</span></div><dl><div><dt>التاجر</dt><dd>${safe(merchants[selectedEntry().merchant].name)}</dd></div><div><dt>قيمة القطعة</dt><dd dir="ltr">${format(priceOf(selectedEntry()))} د.أ</dd></div><div><dt>حالة الإرجاع</dt><dd>${meta.label}</dd></div></dl><p class="return-summary__note">${icon('shield', 14)} ${copy}</p></section>`;
+    const copy = state === 'requested' ? 'سُجّل طلب الإرجاع. بانتظار استلام شركة التوصيل للقطعة.' : state === 'returning' ? 'شركة التوصيل تتابع استلام القطعة وإعادتها للتاجر.' : state === 'merchant-received' ? 'أكد المصدر وصول القطعة للتاجر؛ ينتظر المسار تحديث ردّ المبلغ.' : state === 'refunded' ? 'تأكّد رد ثمن القطعة بعد وصول دليل الإرجاع أو التحصيل من مصدر معتمد.' : state === 'expired' ? 'انتهت المهلة الحالية للإرجاع، ولا يمكن بدء طلب جديد من هذه الشاشة.' : state === 'unavailable' ? 'هذه القطعة غير مؤهلة للإرجاع في الحالة الحالية؛ راجع دعم Spary عند الحاجة.' : 'نعرض آخر حالة موثوقة فقط، ولا نرسل قرارًا جديدًا قبل عودة الاتصال.';
+    return `<section class="return-tracker return-tracker--${meta.tone}" aria-labelledby="return-tracker-title"><div class="return-tracker__head"><span>${icon(meta.icon, 18)}</span><div><h2 id="return-tracker-title">${meta.label}</h2><p>${copy}</p></div></div><div class="return-tracker__item"><img src="${productImage(item)}" alt="${safe(productTitle(item))}"><div><b>${safe(productTitle(item))}</b><small>${safe(merchants[selectedEntry().merchant].name)} · <b dir="ltr">${format(priceOf(selectedEntry()))} د.أ</b></small></div><span class="return-tracker__deadline">${deadline(item)}</span></div>${state === 'refunded' ? `<div class="journey-return-meta">${icon('check', 14)}<div><b>تأكّد رد ثمن القطعة</b><span>تم اعتماد دليل الإرجاع أو التحصيل من المصدر.</span></div></div>` : ''}${['requested', 'returning', 'merchant-received', 'refunded', 'offline'].includes(state) ? returnTimeline() : ''}</section>`;
   }
 
   function actions() {
@@ -178,7 +161,7 @@
   }
 
   function detailContent() {
-    return `${topbar()}<main class="returns-main">${state === 'offline' ? `<div class="return-inline-alert" role="status">${icon('globe', 15)}<span><b>نسخة محفوظة للقراءة فقط.</b> لا نغيّر حالة الإرجاع قبل عودة الاتصال.</span></div>` : ''}${statusCard()}${policyPanel()}${state === 'form' ? returnForm() : tracker()}${itemsSection()}${state !== 'form' ? summary() : ''}${actions()}</main>`;
+    return `${topbar()}<main class="returns-main">${state === 'offline' ? `<div class="return-inline-alert" role="status">${icon('globe', 15)}<span><b>نسخة محفوظة للقراءة فقط.</b> لا نغيّر حالة الإرجاع قبل عودة الاتصال.</span></div>` : ''}${state === 'default' ? `${policyPanel()}${itemsSection()}` : state === 'form' ? `${policyPanel()}${returnForm()}` : tracker()}${actions()}</main>`;
   }
 
   function statePanel(kind) {
@@ -214,7 +197,7 @@
     const target = event.target.closest('[data-action]');
     if (!target) return;
     const action = target.dataset.action;
-    if (action === 'back') go(`../CUS-09-order-detail/index.html?state=${state === 'refunded' ? 'delivered' : 'delivered'}`);
+    if (action === 'back') go('../CUS-07-orders/index.html?state=delivered');
     if (action === 'choose') setState('default');
     if (action === 'submit' && selectedReason) setState('requested');
     if (action === 'login') go('../SH-02-auth/index.html?from=returns');

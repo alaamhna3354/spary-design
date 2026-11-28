@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — إرجاع قطعة واسترداد المبلغ</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/customer-returns-page.css?v=20261128d">
+  <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة إرجاع القطعة واسترداد المبلغ">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">CUS-10 / RETURNS</span>
+      <h1 id="surface-title">إرجاع القطعة<br>خطوة واضحة.</h1>
+      <p>مسار إرجاع مرتبط بقطعة واحدة بعد التسليم: اختر القطعة، اذكر السبب، ثم تابع استلامها لدى التاجر وردّ المبلغ من خلال شركة التوصيل.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>قطعة واحدة</strong><span>لا يتحول الطلب كاملًا إلى مرتجع؛ كل طلب إرجاع مرتبط بالقطعة المعنية.</span></li>
+        <li><strong>المهلة</strong><span>٣ أيام للجديد و٣ أيام مبدئيًا للمستعمل، والقيمة قابلة للضبط من الإدارة.</span></li>
+        <li><strong>سبب الإرجاع</strong><span>نوضح من يتحمل أجرة الإرجاع حسب السبب، دون اختراع مبلغ قبل اعتماد المصدر.</span></li>
+        <li><strong>المسار</strong><span>طلب إرجاع، استلام القطعة، عادت للتاجر، ثم رُدّ المبلغ وفق تحديث شركة التوصيل.</span></li>
+        <li><strong>الحدود</strong><span>العطل بعد التركيب والكفالة بين الزبون والتاجر، وليست نزاعًا تنفذه المنصة.</span></li>
+        <li><strong>التنفيذ</strong><span>RTL، تمرير داخلي بلا scrollbar مرئي، وحالات الضيف والفراغ والتحميل والخطأ والانقطاع.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../CUS-07-orders/index.html?state=delivered">تفاصيل الطلب</a>
+        <a href="../CUS-07-orders/index.html?state=delivered">طلباتي</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-10">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">اختيار القطعة</a>
+        <a href="?state=form&amp;item=1">نموذج الإرجاع</a>
+        <a href="?state=requested&amp;item=1">طلب إرجاع</a>
+        <a href="?state=returning&amp;item=1">قيد الاستلام</a>
+        <a href="?state=merchant-received&amp;item=1">عادت للتاجر</a>
+        <a href="?state=refunded&amp;item=1">رُدّ المبلغ</a>
+        <a href="?state=expired&amp;item=1">انتهت المهلة</a>
+        <a href="?state=unavailable&amp;item=1">غير مؤهل</a>
+        <a href="?state=guest">ضيف / دخول</a>
+        <a href="?state=empty">لا توجد قطعة</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=error">خطأ</a>
+        <a href="?state=offline&amp;item=1">دون اتصال</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device returns-preview-device">
+        <div id="returns-app" class="returns-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/customer-returns-page.js?v=20261128a"></script>
+</body>
+</html>

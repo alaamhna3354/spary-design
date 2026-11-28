@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — الإشعارات</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/page-shells.css">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/notifications-page.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة الإشعارات">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SH-07 / NOTIFICATIONS</span>
+      <h1 id="surface-title">الإشعارات</h1>
+      <p>مركز واحد لتحديثات الطلب والدعم والعروض، مع تحكم واضح بقنوات الوصول دون افتراض أن كل إشعار يرسل عبر SMS.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الدخول</strong><span>تظهر أيقونة الجرس في هيدر التطبيق للمستخدم المسجّل فقط؛ الضيف يصل إلى بوابة الدخول ولا يرى بيانات خاصة.</span></li>
+        <li><strong>الترتيب</strong><span>غير المقروء واضح بالنص والنقطة، ويمكن قراءة عنصر واحد أو تعليم القائمة كلها كمقروءة.</span></li>
+        <li><strong>القنوات</strong><span>التطبيق والمتصفح وSMS قابلة للضبط؛ OTP يبقى عبر SMS، ولا تُفترض العروض كرسائل SMS عند الإطلاق.</span></li>
+        <li><strong>المعاينة</strong><span>المحتوى تجريبي محلي، والوجهات والأحداث النهائية ترتبط بحالة العمل ومصدرها عند التنفيذ.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../index.html">مركز المراجعة</a>
+        <a href="../../README.md">دليل النسخة</a>
+        <a href="../../guest.html?screen=account&amp;state=logged&amp;frame=1">حسابي</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة SH-07">
+        <span>حالات المعاينة</span>
+        <a href="?state=default&amp;role=customer">قائمة زبون</a>
+        <a href="?state=default&amp;role=merchant">قائمة تاجر</a>
+        <a href="?state=default&amp;role=supplier">قائمة مورّد</a>
+        <a href="?state=default&amp;role=provider">قائمة مزود خدمة</a>
+        <a href="?state=all-read&amp;role=customer">مقروءة</a>
+        <a href="?state=settings&amp;role=customer">إعدادات القنوات</a>
+        <a href="?state=empty&amp;role=customer">فارغ</a>
+        <a href="?state=loading&amp;role=customer">تحميل</a>
+        <a href="?state=error&amp;role=customer">خطأ</a>
+        <a href="?state=offline&amp;role=customer">انقطاع</a>
+        <a href="?state=guest&amp;role=customer">ضيف</a>
+        <a href="?state=save-error&amp;role=customer">فشل الحفظ</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device notification-preview-device">
+        <div id="notifications-app" class="notifications-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/notifications-page.js"></script>
+</body>
+</html>

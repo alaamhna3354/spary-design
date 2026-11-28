@@ -162,17 +162,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 .orders-secondary { min-width: 94px; padding: 0 10px; border: 1px solid var(--orders-line) !important; background: var(--orders-surface); color: var(--orders-muted); }
 .orders-primary:active, .orders-secondary:active, .orders-cancel-back:active, .orders-cancel-confirm:active, .orders-window__remind:active { transform: scale(.985); }
 
-.orders-detail-panel { margin-top: 12px; padding: 13px; border: 1px solid #c9d8cf; border-radius: 15px; background: #f4f8f2; }
-.orders-detail-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--orders-text); font-size: 11px; }
-.orders-detail-panel__head button { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: var(--orders-surface); color: var(--orders-muted); }
-.orders-detail-panel dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
-.orders-detail-panel dl div { display: grid; gap: 2px; }
-.orders-detail-panel dt { color: var(--orders-muted); font-size: 8px; }
-.orders-detail-panel dd { margin: 0; color: var(--orders-text); font-size: 9px; font-weight: 700; }
-.orders-detail-panel p { display: flex; align-items: flex-start; gap: 5px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #dbe6dc; color: var(--orders-muted); font-size: 8px; line-height: 1.7; }
-.orders-detail-panel p svg { flex: 0 0 auto; color: var(--orders-good); }
-.orders-detail-panel__track { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 5px; width: 100%; margin-top: 10px; border: 1px solid #b9cbb4; border-radius: 11px; color: var(--orders-good); background: #f3f8ed; font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
-.orders-detail-panel__track:hover, .orders-detail-panel__track:focus-visible { border-color: var(--orders-good); outline: 2px solid #9abda166; outline-offset: 2px; }
 .orders-cancel-panel { display: grid; gap: 12px; margin-top: 12px; padding: 13px; border: 1px solid #e3c9bf; border-radius: 15px; background: #fff7f3; }
 .orders-cancel-panel b { color: var(--orders-text); font-size: 10px; }
 .orders-cancel-panel p { margin: 4px 0 0; color: var(--orders-muted); font-size: 8px; line-height: 1.7; }
@@ -213,3 +202,155 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 @media (prefers-reduced-motion: reduce) {
   .orders-topbar__action, .orders-skeleton i, .orders-primary, .orders-secondary, .orders-cancel-back, .orders-cancel-confirm, .orders-window__remind { transition: none; animation: none; }
 }
+
+/* Orders use a clear journey hierarchy: state first, money second, parts third. */
+.orders-topbar__copy h1 {
+  color: var(--orders-signal);
+  font-weight: 800;
+}
+.orders-topbar__copy p { font-size: 13px; line-height: 1.85; }
+.orders-topbar__context, .orders-topbar__status { font-size: 12px; }
+.orders-order-card {
+  border: 0;
+  background: var(--orders-brand);
+  color: #f5f6f0;
+  box-shadow: 0 18px 34px -25px #102820bd;
+}
+.orders-order-card--pending { border-color: transparent; }
+.orders-order-card--cancelled { border: 1px solid var(--orders-line); background: var(--orders-surface); color: var(--orders-text); filter: none; }
+.orders-order-card__head { border-bottom-color: #ffffff1c; }
+.orders-order-card__head span { color: #b9c9c0; font-size: 11px; }
+.orders-order-card__head h2 { color: #f5f6f0; font-size: 20px; font-weight: 800; }
+.orders-order-card__head > strong { background: var(--orders-signal); color: var(--orders-signal-ink); font-size: 11px; }
+.orders-order-card--confirmed .orders-order-card__head > strong,
+.orders-order-card--delivered .orders-order-card__head > strong,
+.orders-order-card--shipping .orders-order-card__head > strong { background: #d9ff65; color: var(--orders-signal-ink); }
+.orders-order-card--cancelled .orders-order-card__head { border-bottom-color: var(--orders-line); }
+.orders-order-card--cancelled .orders-order-card__head span { color: var(--orders-muted); }
+.orders-order-card--cancelled .orders-order-card__head h2 { color: var(--orders-text); }
+.orders-order-card--cancelled .orders-order-card__head > strong { background: var(--orders-soft); color: var(--orders-muted); }
+.orders-order-card__summary { color: #c3d0c8; font-size: 12px; }
+.orders-order-card__summary svg { color: var(--orders-signal); }
+.orders-order-card--cancelled .orders-order-card__summary { color: var(--orders-muted); }
+.orders-order-card--cancelled .orders-order-card__summary svg { color: var(--orders-brand); }
+.orders-progress { margin-top: 20px; }
+.orders-progress li { color: #9eafa6; font-size: 10px; }
+.orders-progress li:not(:last-child)::after { background: #ffffff2b; }
+.orders-progress li.is-done:not(:last-child)::after { background: #82a979; }
+.orders-progress li.is-active:not(:last-child)::after { background: linear-gradient(to left, var(--orders-signal) 45%, #ffffff2b 45%); }
+.orders-progress li > span { width: 22px; height: 22px; border-color: #687b71; background: var(--orders-brand); color: #b5c4bb; font-size: 9px; }
+.orders-progress li.is-done > span { border-color: #82a979; background: #82a979; color: #fff; }
+.orders-progress li.is-active { color: #f5f6f0; }
+.orders-progress li.is-active > span { border-color: var(--orders-signal); background: var(--orders-signal); color: var(--orders-signal-ink); }
+.orders-order-card--cancelled .orders-progress li { color: var(--orders-muted); }
+.orders-order-card--cancelled .orders-progress li:not(:last-child)::after { background: var(--orders-line); }
+.orders-order-card--cancelled .orders-progress li > span { border-color: var(--orders-line); background: var(--orders-surface); color: var(--orders-muted); }
+.orders-order-card--cancelled .orders-progress li.is-terminal > span { border-color: #cf9c8d; background: #f7e8e3; color: var(--orders-error); }
+
+.orders-window { margin-top: 16px; padding: 13px 14px; border-radius: 16px; }
+.orders-window__copy b { font-size: 13px; }
+.orders-window__copy small { font-size: 11px; line-height: 1.8; }
+.orders-window__timer { font-size: 18px; }
+.orders-window__timer small { font-size: 10px; }
+
+.orders-financials {
+  margin-top: 18px;
+  padding: 17px 16px 14px;
+  border: 1px solid var(--orders-line);
+  border-radius: 19px;
+  background: var(--orders-surface);
+  box-shadow: 0 16px 30px -27px #10282060;
+}
+.orders-financials__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.orders-financials__head h2 { margin: 0; color: var(--orders-text); font-size: 19px; font-weight: 800; line-height: 1.55; }
+.orders-financials__head p { margin: 3px 0 0; color: var(--orders-muted); font-size: 12px; line-height: 1.75; }
+.orders-financials__head > span { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; color: var(--orders-muted); font-size: 11px; white-space: nowrap; }
+.orders-financials__head > span svg { color: var(--orders-brand); }
+.orders-financials__total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: 16px;
+  background: var(--orders-brand);
+  color: #f5f6f0;
+}
+.orders-financials__total > span { color: #d4e0d8; font-size: 13px; line-height: 1.65; }
+.orders-financials__total strong { color: var(--orders-signal); font: 800 26px/1.2 Arial, sans-serif; white-space: nowrap; }
+.orders-financials__total strong small { color: var(--orders-signal); font: 700 10px/1.4 "Noto Kufi Arabic", Tahoma, sans-serif; }
+.orders-financials__total em { grid-column: 1 / -1; color: #aebdb4; font-size: 10px; font-style: normal; line-height: 1.65; }
+.orders-financials__rows { margin-top: 10px; padding: 0 2px; border-bottom: 1px solid var(--orders-line); }
+.orders-financials__rows > div { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--orders-line); color: var(--orders-muted); font-size: 13px; }
+.orders-financials__rows strong { color: var(--orders-text); font: 700 14px/1.4 Arial, sans-serif; white-space: nowrap; }
+.orders-financials__note { display: flex; align-items: flex-start; gap: 7px; margin: 12px 0 0; padding: 11px 12px; border: 1px solid #cbd9ae; border-radius: 13px; background: #edf4df; color: #2f4328; font-size: 12px; line-height: 1.8; }
+.orders-financials__note svg { flex: 0 0 auto; margin-top: 2px; color: #58752a; }
+
+.orders-section { margin-top: 18px; padding: 17px 16px 15px; border-radius: 19px; box-shadow: 0 16px 30px -28px #10282055; }
+.orders-section__head h2 { font-size: 19px; font-weight: 800; }
+.orders-section__head p { font-size: 12px; line-height: 1.75; }
+.orders-section__head > span { font-size: 11px; white-space: nowrap; }
+.orders-merchants { margin-top: 15px; }
+.orders-merchant { padding-top: 15px; }
+.orders-merchant__head { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; }
+.orders-merchant__icon { width: 36px; height: 36px; border-radius: 12px; }
+.orders-merchant__head h3 { font-size: 14px; line-height: 1.65; white-space: normal; }
+.orders-merchant__head small { font-size: 11px; line-height: 1.75; white-space: normal; }
+.orders-merchant__status { font-size: 11px; font-weight: 700; }
+.orders-items { margin-top: 9px; }
+.orders-item { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; padding: 12px 0; }
+.orders-item img { width: 56px; height: 56px; border-radius: 13px; }
+.orders-item__copy { gap: 3px; }
+.orders-item__copy b { font-size: 13px; line-height: 1.7; white-space: normal; }
+.orders-item__copy small { font-size: 11px; line-height: 1.75; white-space: normal; }
+.orders-item__copy span { font-size: 11px; }
+.orders-item__copy span strong { font-size: 12px; }
+.orders-item__side { gap: 6px; }
+.orders-item__side > b { font-size: 13px; }
+.orders-item__side > b small { font-size: 10px; }
+.orders-item__state { font-size: 10px; font-weight: 600; }
+.orders-boundary-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 14px; padding: 11px 12px; border: 1px solid var(--orders-line); border-radius: 14px; background: var(--orders-soft); color: var(--orders-muted); font-size: 12px; line-height: 1.85; }
+.orders-boundary-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--orders-brand); }
+.orders-boundary-note b { color: var(--orders-text); }
+
+.orders-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 18px; }
+.orders-primary, .orders-secondary { width: 100%; min-height: 50px; font-size: 14px; }
+.orders-secondary { min-width: 0; }
+.orders-state h2 { font-size: 23px; font-weight: 800; }
+.orders-state p { font-size: 14px; line-height: 1.95; }
+.orders-state .orders-primary, .orders-state .orders-secondary { font-size: 14px; }
+
+@media (max-width: 360px) {
+  .orders-financials { padding-inline: 13px; }
+  .orders-financials__head > span { font-size: 9px; }
+  .orders-financials__total strong { font-size: 21px; }
+  .orders-section { padding-inline: 13px; }
+  .orders-item { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 8px; }
+  .orders-item img { width: 50px; height: 50px; }
+}
+
+/* Completed order steps use the Spary signal, not the generic success green. */
+.orders-order-card:not(.orders-order-card--cancelled) .orders-progress li { font-size: 11px; }
+.orders-order-card:not(.orders-order-card--cancelled) .orders-progress li.is-done { color: var(--orders-signal); }
+.orders-order-card:not(.orders-order-card--cancelled) .orders-progress li.is-done:not(:last-child)::after { background: var(--orders-signal); }
+.orders-order-card:not(.orders-order-card--cancelled) .orders-progress li.is-done > span { border-color: var(--orders-signal); background: var(--orders-signal); color: var(--orders-signal-ink); }
+
+/* Confirmed is part of the Spary signal system, not the generic success green. */
+.orders-order-card:not(.orders-order-card--cancelled) .orders-order-card__head > strong,
+.orders-topbar__status--confirmed { border-color: var(--orders-signal); background: var(--orders-signal); color: var(--orders-signal-ink); }
+.orders-order-card:not(.orders-order-card--cancelled) .orders-merchant--confirmed .orders-merchant__status,
+.orders-order-card:not(.orders-order-card--cancelled) .orders-item--confirmed .orders-item__state { color: var(--orders-signal); }
+
+/* Financial breakdown opens as a focused modal so the order card stays compact. */
+.order-financial-modal { position: absolute; z-index: 30; inset: 0; display: grid; align-items: end; }
+.order-financial-modal__backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: color-mix(in srgb, var(--orders-brand) 88%, transparent); backdrop-filter: blur(3px); cursor: default; }
+.order-financial-modal__dialog { position: relative; z-index: 1; width: auto; max-height: calc(100% - 24px); overflow-y: auto; margin: 12px !important; padding: 0 15px 15px !important; border: 1px solid #ffffff2b; border-radius: 22px; background: var(--orders-brand); box-shadow: 0 22px 45px -24px #020809; animation: order-financial-modal-in .22s ease-out both; }
+.order-financial-modal__header { position: sticky; z-index: 2; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 15px 0 11px; border-bottom: 1px solid #ffffff1c; background: var(--orders-brand); }
+.order-financial-modal__header h3 { margin: 0; color: #f5f6f0; font-size: 18px; line-height: 1.5; }
+.order-financial-modal__header p { margin-top: 3px; color: #b9c9c0; font-size: 10px; line-height: 1.7; }
+.order-financial-modal__close { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border: 1px solid #ffffff2b !important; border-radius: 11px; background: #ffffff0d !important; color: #f5f6f0; }
+.order-financial-modal__close:active { transform: scale(.96); }
+.order-financial-modal__currency { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: var(--orders-signal); font-size: 10px; font-weight: 700; }
+.order-financial-modal__currency svg { flex: 0 0 auto; }
+@keyframes order-financial-modal-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }

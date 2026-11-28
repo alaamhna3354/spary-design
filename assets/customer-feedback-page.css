@@ -193,3 +193,86 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 @media (prefers-reduced-motion: reduce) {
   .feedback-star svg, .feedback-skeleton i { transition: none; animation: none; }
 }
+
+/* CUS-11 follows the same compact, readable post-order shell as CUS-08/CUS-10. */
+:root { --feedback-good: var(--feedback-ink); }
+.feedback-topbar {
+  padding: max(15px, env(safe-area-inset-top)) 16px 15px;
+  overflow: hidden;
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 15px 28px -24px #102820b8;
+}
+.feedback-topbar__row, .feedback-topbar__copy { position: relative; z-index: 1; }
+.feedback-topbar__brand, .feedback-topbar__brand svg { width: 96px; }
+.feedback-topbar__action { width: 44px; height: 44px; }
+.feedback-topbar__copy { gap: 4px; margin-top: 18px; }
+.feedback-topbar__copy h1 { color: var(--feedback-signal); font-size: 25px; font-weight: 800; line-height: 1.35; }
+.feedback-topbar__copy p { max-width: 300px; color: var(--sp-color-hero-muted, #bcc8c7); font-size: 13px; line-height: 1.85; }
+.feedback-topbar__context, .feedback-topbar__status { min-height: 24px; margin-top: 6px; font-size: 11px; }
+.feedback-topbar__status--good { color: var(--feedback-ink); background: var(--feedback-signal); }
+.feedback-main { gap: 12px; padding: 20px 16px max(38px, env(safe-area-inset-bottom)); }
+.feedback-status-card, .feedback-merchants, .feedback-form, .feedback-complaint, .feedback-submitted, .feedback-faq, .feedback-help { border-radius: 19px; box-shadow: 0 16px 30px -28px #10282055; }
+.feedback-section-head { padding: 17px 16px 12px; }
+.feedback-section-head h2 { font-size: 17px; font-weight: 800; }
+.feedback-section-head p { margin-top: 3px; font-size: 10px; line-height: 1.7; }
+.feedback-section-head > span { font-size: 9px; }
+.feedback-merchant-list { gap: 9px; padding: 0 13px 13px; }
+.feedback-merchant { padding: 12px; border-radius: 15px; }
+.feedback-merchant__head { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 9px; }
+.feedback-merchant__icon { width: 38px; height: 38px; border-radius: 12px; color: var(--feedback-ink); background: #edf2d8; }
+.feedback-merchant h3 { font-size: 13px; }
+.feedback-merchant__head small, .feedback-merchant__status { font-size: 10px; }
+.feedback-merchant__items { gap: 4px; margin: 10px 0 11px; padding: 9px 10px; }
+.feedback-merchant__items span { font-size: 9px; }
+.feedback-merchant__items svg { color: var(--feedback-ink); }
+.feedback-merchant__action, .feedback-merchant__done, .feedback-merchant__readonly { min-height: 40px; font-size: 9px; }
+.feedback-merchant__action { padding-inline: 9px; font-size: 9px; }
+.feedback-merchant__action--head { min-height: 36px; padding-inline: 8px; }
+.feedback-merchant.is-selected .feedback-merchant__status { color: var(--feedback-ink); }
+.feedback-rating-intro { margin-inline: 13px; padding: 12px; }
+.feedback-rating-intro > span { width: 38px; height: 38px; flex-basis: 38px; }
+.feedback-rating-intro b { font-size: 11px; }
+.feedback-rating-intro small { font-size: 9px; line-height: 1.7; }
+.feedback-stars { gap: 5px; padding: 5px 13px 6px; }
+.feedback-star { width: 48px; height: 48px; border-radius: 13px; }
+.feedback-rating-label, .feedback-form__hint { margin-inline: 16px; font-size: 9px; line-height: 1.8; }
+.feedback-contact { grid-template-columns: 45px minmax(0, 1fr) auto; margin-inline: 13px; padding: 12px; }
+.feedback-contact > span { width: 45px; height: 45px; color: var(--feedback-ink); background: #edf2d8; }
+.feedback-contact b { font-size: 12px; }
+.feedback-contact small { font-size: 9px; }
+.feedback-complaint__rule { margin-inline: 16px; font-size: 9px; line-height: 1.8; }
+.feedback-complaint .feedback-primary { margin-inline: 13px; width: calc(100% - 26px); }
+.feedback-reasons { gap: 9px; padding-inline: 13px; }
+.feedback-reason { min-height: 64px; padding: 10px 12px; }
+.feedback-reason b { font-size: 11px; }
+.feedback-reason small { font-size: 9px; line-height: 1.6; }
+.feedback-textarea-label { margin-inline: 16px; font-size: 10px; }
+.feedback-escalation textarea { width: calc(100% - 26px); min-height: 92px; margin-inline: 13px; padding: 10px 11px; font-size: 10px; line-height: 1.8; }
+.feedback-submitted { padding: 16px; }
+.feedback-submitted__icon { width: 48px; height: 48px; flex-basis: 48px; }
+.feedback-submitted h2 { font-size: 16px; line-height: 1.6; }
+.feedback-submitted p, .feedback-submitted small { font-size: 9px; line-height: 1.8; }
+.feedback-help { padding: 13px; }
+.feedback-help { align-items: stretch; flex-direction: column; }
+.feedback-help b { font-size: 10px; }
+.feedback-help p { font-size: 9px; line-height: 1.7; }
+.feedback-help__action { min-height: 40px; width: 100% !important; font-size: 9px; }
+.feedback-faq summary { min-height: 52px; font-size: 11px; }
+.feedback-faq details p { font-size: 9px; line-height: 1.9; }
+.feedback-faq-teaser { padding: 10px 11px; font-size: 9px; line-height: 1.7; }
+.feedback-faq-teaser button { min-height: 40px; font-size: 9px; }
+.feedback-primary, .feedback-secondary { min-height: 50px; border-radius: 13px; font-size: 13px; }
+.feedback-state h2 { font-size: 20px; font-weight: 800; }
+.feedback-state p { font-size: 12px; line-height: 1.9; }
+.feedback-state--guest .feedback-state__icon { color: var(--feedback-ink); background: #edf2d8; }
+
+@media (max-width: 360px) {
+  .feedback-topbar { padding-inline: 12px; }
+  .feedback-main { padding-inline: 12px; }
+  .feedback-topbar__brand, .feedback-topbar__brand svg { width: 88px; }
+  .feedback-topbar__copy h1 { font-size: 22px; }
+  .feedback-merchant__head { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 7px; }
+  .feedback-merchant__icon { width: 34px; height: 34px; }
+  .feedback-merchant__status { display: none; }
+  .feedback-star { width: 44px; height: 44px; }
+}
