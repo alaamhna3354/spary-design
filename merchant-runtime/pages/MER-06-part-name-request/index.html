@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spary — طلب اسم قطعة</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/merchant-name-request-page.css?v=20261110a">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلب اسم قطعة">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-06 / MERCHANT NAME REQUEST</span>
+      <h1 id="surface-title">طلب<br>اسم قطعة</h1>
+      <p>مسار مستقل يبدأ من «قطع متجري» أو محرر الإضافة: بحث أولًا، ثم طلب الاسم عند عدم وجود نتيجة.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>البحث</strong><span>نفتّش بقائمة Spary أولًا ونقترح الأسماء القريبة قبل فتح أي طلب جديد.</span></li>
+        <li><strong>البيانات</strong><span>الاسم المقترح مطلوب، والمعلومة المساعدة اختيارية. الماركة تبقى نصًا حرًا داخل MER-05.</span></li>
+        <li><strong>المراجعة</strong><span>الإرسال لا ينشر قطعة تلقائيًا ولا يعد بمدة إنجاز أو اعتماد.</span></li>
+        <li><strong>العودة</strong><span>بعد اعتماد الاسم يعود التاجر إلى محرر الإضافة لاختياره من القائمة الرسمية.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../MER-04-merchant-parts/index.html">قطع متجري</a>
+        <a href="../MER-05-merchant-part/index.html">محرر القطعة</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-06">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">⌕</i><span><b>البحث الافتراضي</b><small>قبل كتابة الاسم</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?query=دينمو"><i aria-hidden="true">✓</i><span><b>نتائج موجودة</b><small>اختيار اسم رسمي</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?query=حساس%20ABS%20جديد"><i aria-hidden="true">＋</i><span><b>عدم العثور</b><small>فتح نموذج الطلب</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?state=review&amp;query=حساس%20ABS%20جديد"><i aria-hidden="true">◷</i><span><b>قيد المراجعة</b><small>بعد الإرسال</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>تجهيز البحث</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline&amp;query=حساس%20ABS%20جديد"><i aria-hidden="true">↯</i><span><b>بدون اتصال</b><small>المسودة محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--permission" href="?state=permission"><i aria-hidden="true">⌁</i><span><b>صلاحية</b><small>تاجر مقبول فقط</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-name-request-frame" class="merchant-space-frame" title="معاينة طلب اسم قطعة" src="../../index.html?screen=merchant-part-name-request&amp;frame=1&amp;handoff=merchant-1&amp;v=20261130-merchant-parts-craft2"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const frame=document.getElementById('merchant-name-request-frame');
+    const params=new URLSearchParams(location.search);
+    const state=params.get('state');
+    const query=params.get('query');
+    if(state||query){
+      const next=new URL(frame.src,location.href);
+      if(state)next.searchParams.set('state',state);
+      if(query)next.searchParams.set('query',query);
+      frame.src=next.href;
+    }
+  </script>
+</body>
+</html>
+
+
+

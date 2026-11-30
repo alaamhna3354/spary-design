@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="title">
+  <title id="title">Spary image placeholder</title>
+  <rect width="400" height="300" rx="28" fill="#edf0e7"/>
+  <path d="M94 216 157 145l44 47 32-35 73 59" fill="none" stroke="#536269" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="142" cy="105" r="20" fill="none" stroke="#536269" stroke-width="10"/>
+  <path d="M72 240h256" stroke="#dce2d8" stroke-width="8" stroke-linecap="round"/>
+</svg>

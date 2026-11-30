@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — طلبات التوريد</title>
+  <link rel="stylesheet" href="../../assets/typography.css?v=20261130-kufi">
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
+  <link rel="stylesheet" href="../../assets/merchant-commercial-page.css?v=20261130-supplier-orders-polish3">
+  <link rel="stylesheet" href="../../assets/navigation-dock.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلبات التوريد للتاجر">
+    <aside class="page-preview__notes" aria-labelledby="screen-title">
+      <span class="page-preview__kicker">MER-12 / SUPPLIER ORDERS</span>
+      <h1 id="screen-title">طلبات<br>التوريد</h1>
+      <p>سجل واضح لطلبات التوريد: الكمية، حالة قبول المورد، وما بقي خارج المنصة حتى التسليم.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الحالات</strong><span>بانتظار الرد، مقبول، قيد التسليم، تم التسليم، واعتذر المورد؛ كل حالة تحمل إجراءً وشرحًا.</span></li>
+        <li><strong>الكمية</strong><span>الكمية تقدّم في الطلب وتبقى مرتبطة بحد الصنف الأدنى، بينما السعر الإجمالي تقديري حتى تأكيد المورد.</span></li>
+        <li><strong>المسار</strong><span>يعود التاجر إلى سوق التوريد MER-11 من الناف، ومنه يختار القطعة أو يفتح كتالوج المورد MER-13. ورقة التفاصيل لا توهم بوجود دفع أو إثبات استلام داخل التطبيق.</span></li>
+        <li><strong>الخصوصية</strong><span>الطلبات خاصة بالتاجر المقبول؛ وضع الزبون يعرض حالة منع الوصول بدل أي بيانات مورد.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../MER-02-merchant-space/index.html">مساحة التاجر</a>
+        <a href="../MER-07-merchant-orders/index.html">طلبات الزبائن</a>
+        <a href="../MER-11-supplier-market/index.html">الموردون</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-12">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>كل الطلبات</b><small>سجل التوريد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--pending" href="?state=accepted"><i aria-hidden="true">◌</i><span><b>قيد التوريد</b><small>قبول المورد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--expired" href="?state=delivered"><i aria-hidden="true">✓</i><span><b>تم التسليم</b><small>طلب مغلق</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?state=empty"><i aria-hidden="true">0</i><span><b>لا توجد طلبات</b><small>سجل هادئ</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب السجل</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>انقطاع</b><small>آخر حالة محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?state=permission"><i aria-hidden="true">⌁</i><span><b>بدون صلاحية</b><small>للتاجر المقبول فقط</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-commercial-preview-device">
+        <div id="merchant-commercial-app" data-screen="MER-12" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/shopping-flow.js?v=20261116"></script>
+  <script src="../../assets/merchant-commercial-page.js?v=20261130-supplier-orders-polish1"></script>
+</body>
+</html>
+
+
+

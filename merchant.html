@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <meta name="description" content="Spary — مركز مراجعة مسار التاجر">
+  <title>Spary — مركز مراجعة التاجر</title>
+  <link rel="stylesheet" href="assets/design-tokens.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <main class="review-shell">
+    <header class="review-hero">
+      <a class="review-brand" href="index.html">spary</a>
+      <p class="review-kicker">CLIENT HANDOFF · MERCHANT PATH</p>
+      <h1>مركز مراجعة <em>التاجر.</em></h1>
+      <p class="review-lead">مسار التاجر من تقديم النشاط، إلى إدارة قطع متجري وعروضك، ثم التوريد من الموردين ومتابعة الطلبات. افتح أي شاشة لمراجعة التصميم والحالات التفاعلية من اللوحة الموجودة بجانب الهاتف.</p>
+      <div class="review-actions">
+        <a class="review-button" href="merchant-runtime/pages/MER-02-merchant-space/index.html?state=default&amp;from=handoff">ابدأ من مساحة التاجر</a>
+        <a class="review-button--quiet" href="index.html">مركز مراجعة الزبون</a>
+      </div>
+      <div class="review-notice"><b>مهم</b><span>هذه معاينات UI/UX محلية ثابتة للمراجعة فقط. لا يوجد Backend أو طلب حقيقي، ولا تظهر أي وسيلة تواصل مباشرة بين التاجر والمورد أو الزبون. نموذج العمولة على القطع المباعة هو المعتمد؛ صفحة MER-09 مرفقة كمرجع أرشيفي للتصاميم القديمة فقط.</span></div>
+    </header>
+
+    <section class="review-section" aria-labelledby="start-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">MERCHANT PATH</span>
+          <h2 id="start-title">نقطة البداية</h2>
+        </div>
+        <p>المساحة التي ينطلق منها التاجر للوصول إلى الموردين، الطلبات، قطع متجري، العروض والتوصيل.</p>
+      </div>
+      <nav class="review-path" aria-label="نقطة بداية مسار التاجر">
+        <a href="merchant-runtime/pages/MER-01-merchant-application/index.html?state=default"><b>MER-01</b><span>طلب فتح نشاط</span></a>
+        <a href="merchant-runtime/pages/MER-02-merchant-space/index.html?state=default&amp;from=handoff"><b>MER-02</b><span>مساحة التاجر</span></a>
+        <a href="merchant-runtime/pages/MER-07-merchant-orders/index.html?state=default"><b>MER-07</b><span>طلبات الزبائن</span></a>
+        <a href="merchant-runtime/pages/MER-11-supplier-market/index.html?state=default"><b>MER-11</b><span>الموردون</span></a>
+      </nav>
+    </section>
+
+    <section class="review-section" aria-labelledby="store-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">STORE MANAGEMENT</span>
+          <h2 id="store-title">إدارة متجري</h2>
+        </div>
+        <p>القطع التي يضيفها التاجر، طلب اسم قطعة غير موجود، الطلبات القادمة من الزبائن، العروض، وإعداد التوصيل المجاني.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="merchant-runtime/pages/MER-04-merchant-parts/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-04</span><h3>قطع متجري</h3><p>عرض القطع المضافة للمتجر والبحث والفلترة والحالات المختلفة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-05-merchant-part/index.html?mode=add&amp;state=default&amp;from=handoff">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MER-05</span><h3>إضافة وتعديل قطعة</h3><p>اختيار اسم القطعة أو رقم OEM، بيانات القطعة، السعر والصور.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-06-part-name-request/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">MER-06</span><h3>طلب اسم قطعة</h3><p>البحث باسم القطعة أو رقم OEM، ثم طلب الاسم عند عدم وجوده.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-07-merchant-orders/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">04</span><span class="review-card__copy"><span class="review-card__id">MER-07</span><h3>طلبات الزبائن</h3><p>تابع الطلبات الواردة من الزبائن وحالات القبول والتسليم والتقييم.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-08-free-delivery/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">05</span><span class="review-card__copy"><span class="review-card__id">MER-08</span><h3>التوصيل المجاني</h3><p>تفعيل الميزة وتحديد الحد الأدنى للطلب مع حالات الحفظ والتعطيل.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-10-offers/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">06</span><span class="review-card__copy"><span class="review-card__id">MER-10</span><h3>عروضك</h3><p>إنشاء عرض للزبائن، تعديل السعر، المعاينة، الإيقاف وإعادة العرض.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="supply-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">SUPPLIER JOURNEY</span>
+          <h2 id="supply-title">التوريد من الموردين</h2>
+        </div>
+        <p>الموردون أولًا، ثم صفحة مورد محدد وشرائح السعر حسب الكمية، ثم سلة التوريد وطلبات التوريد. الكمية يحددها التاجر عند الطلب، بينما يحدد المورد شرائح السعر.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="merchant-runtime/pages/MER-11-supplier-market/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-11</span><h3>الموردون</h3><p>عرض كل الموردين والانتقال إلى كتالوج المورد المختار.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-11-supplier-market/index.html?view=market&amp;state=default&amp;from=handoff">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MER-11</span><h3>سوق التوريد</h3><p>مرجع عرض قطع الموردين بالحالات التي تحتاجها المراجعة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-13-merchant-supplier/index.html?supplier=elite&amp;state=default&amp;from=handoff">
+          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">MER-13</span><h3>صفحة المورد وقطعه</h3><p>كتالوج مورد محدد، OEM، الحد الأدنى وشرائح السعر والكمية.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/CUS-05-cart/index.html?account=merchant&amp;role=merchant&amp;state=default&amp;from=handoff">
+          <span class="review-card__number">04</span><span class="review-card__copy"><span class="review-card__id">CUS-05</span><h3>سلة التوريد للتاجر</h3><p>تعديل الكمية مباشرة، مراجعة شرائح السعر، وتأكيد طلب التوريد.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-12-supplier-orders/index.html?state=default&amp;from=handoff">
+          <span class="review-card__number">05</span><span class="review-card__copy"><span class="review-card__id">MER-12</span><h3>طلبات التوريد</h3><p>سجل الطلبات المرسلة للموردين وحالات القبول والتسليم.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="related-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">RELATED SURFACES</span>
+          <h2 id="related-title">مراجع مرتبطة</h2>
+        </div>
+        <p>شاشات مرتبطة بمسار التاجر أو محفوظة للرجوع إليها، مع توضيح ما هو فعّال وما هو أرشيفي.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="merchant-runtime/pages/MER-03-merchant-public-store/index.html?store=nash&amp;from=handoff">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-03</span><h3>المتجر العام للزبون</h3><p>كيف تظهر واجهة متجر التاجر عند تصفحها من وجهة نظر الزبون.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/MER-09-merchant-subscription/index.html?state=free&amp;from=handoff">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MER-09 · ARCHIVE</span><h3>أرشيف الاشتراك والباقات</h3><p>مرجع للتصاميم القديمة فقط؛ النموذج التجاري الحالي يعتمد العمولة على القطع المباعة.</p></span><span class="review-card__open">فتح المرجع</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="review-footer">
+      <span>مسار التاجر مستقل عن وثائق المشروع الداخلية، وجميع الحالات المعروضة محاكاة محلية للمراجعة.</span>
+      <a href="index.html">العودة إلى مركز مراجعة الزبون</a>
+    </footer>
+  </main>
+  <script>
+    document.querySelectorAll('a[href]').forEach((link) => {
+      if (!link.getAttribute('href').startsWith('#')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    });
+  </script>
+</body>
+</html>

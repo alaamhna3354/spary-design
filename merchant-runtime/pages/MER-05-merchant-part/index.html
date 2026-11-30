@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — إضافة وتعديل قطع متجري</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة إضافة وتعديل قطعة">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-05 / MERCHANT PART EDITOR</span>
+      <h1 id="surface-title">إضافة<br>وتعديل القطعة</h1>
+      <p>محرر واحد يضيف فيه التاجر قطعة جديدة أو يراجع بيانات قطعة موجودة، مع اختيار واضح لاسم القطعة وبياناتها الأساسية.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الاسم</strong><span>اسم القطعة الرسمي من قائمة Spary؛ إذا لم يظهر، ينتقل التاجر إلى طلب اسم جديد.</span></li>
+        <li><strong>البيانات</strong><span>الماركة اختيار من قائمة، وبلد المنشأ يظهر ضمن بيانات التوافق. الوكالة لا يفعّلها التاجر يدويًا.</span></li>
+        <li><strong>التوافق</strong><span>الماركة والموديل والسنوات تظهر للزبون، مع خيار قطعة عامة للمقاسات أو الزيوت.</span></li>
+        <li><strong>المرجع</strong><span>مرجع القطعة يرتبط تلقائيًا بالاسم الرسمي المختار ولا يحتاج إدخالًا منفصلًا.</span></li>
+        <li><strong>الحفظ</strong><span>حفظ كمسودة لا يحتاج اكتمال كل الحقول ولا ينشر القطعة؛ النشر يحتاج البيانات الإلزامية ويُبقي الحالة واضحة للتاجر.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../MER-04-merchant-parts/index.html">قطع متجري</a>
+        <a href="../MER-06-part-name-request/index.html">طلب اسم قطعة</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-05">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?mode=add&amp;state=default"><i aria-hidden="true">＋</i><span><b>إضافة قطعة</b><small>نموذج جديد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?mode=edit&amp;id=18&amp;state=default"><i aria-hidden="true">✓</i><span><b>تعديل قطعة</b><small>بيانات محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?mode=add&amp;state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>فتح النموذج</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?mode=add&amp;state=validation"><i aria-hidden="true">!</i><span><b>تحقق</b><small>حقول ناقصة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?mode=add&amp;state=offline"><i aria-hidden="true">↯</i><span><b>انقطاع</b><small>المسودة محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?mode=add&amp;state=permission"><i aria-hidden="true">◷</i><span><b>صلاحية</b><small>تاجر غير مقبول</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-part-editor-frame" class="merchant-space-frame" title="معاينة إضافة وتعديل القطعة" src="../../index.html?screen=merchant-part-editor&amp;mode=add&amp;frame=1&amp;handoff=merchant-1&amp;v=20261130-merchant-parts-craft7"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const frame=document.getElementById('merchant-part-editor-frame');
+    ['mode','id','state'].forEach(key=>{const value=params.get(key);if(value)frame.src+='&'+key+'='+encodeURIComponent(value);});
+  </script>
+</body>
+</html>
+
+
+

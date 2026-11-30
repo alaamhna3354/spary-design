@@ -1,0 +1,74 @@
+/* Supplier-only craft pass. The shared application system stays intact while
+   this path makes the wholesale access boundary unmistakable. */
+.supplier-application-app .merchant-content {
+  padding-top: 22px;
+}
+
+.supplier-application-app .merchant-intro {
+  margin-bottom: 16px;
+}
+
+.supplier-application-app .merchant-intro p {
+  max-width: 348px;
+}
+
+.supplier-application-app .supplier-wholesale-boundary {
+  align-items: center;
+  margin: -2px 0 19px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--sp-color-signal-lime) 42%, var(--sp-color-line));
+  border-radius: var(--sp-radius-panel);
+  background: color-mix(in srgb, var(--sp-color-signal-lime) 10%, var(--sp-color-surface));
+  color: var(--sp-color-brand-charcoal);
+  box-shadow: 0 10px 22px -24px var(--sp-color-brand-charcoal);
+}
+
+.supplier-application-app .supplier-wholesale-boundary .merchant-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--sp-color-brand-charcoal);
+  stroke-width: 1.7;
+}
+
+.supplier-application-app .supplier-wholesale-boundary b {
+  color: var(--sp-color-text);
+  font-size: 11px;
+}
+
+.supplier-application-app .merchant-panel {
+  box-shadow: 0 12px 26px -25px var(--sp-color-brand-charcoal);
+}
+
+.supplier-application-app .merchant-footnote {
+  max-width: 345px;
+}
+
+.supplier-application-app .supplier-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: var(--sp-radius-full);
+  background: var(--sp-color-soft-surface);
+  color: var(--sp-color-muted);
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.supplier-application-app .merchant-document-row--done .merchant-document-row__icon {
+  color: var(--sp-color-signal-ink);
+}
+
+.supplier-application-app .merchant-state-panel {
+  margin-top: 8px;
+}
+
+.supplier-application-app .merchant-state-panel--good .merchant-state-panel__meta {
+  color: var(--sp-color-brand-charcoal) !important;
+}
+
+@media (max-width: 360px) {
+  .supplier-application-app .supplier-wholesale-boundary {
+    margin-inline: -1px;
+  }
+}

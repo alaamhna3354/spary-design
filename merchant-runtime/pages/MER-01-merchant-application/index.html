@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — طلب صفة تاجر</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/merchant-application-page.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلب صفة تاجر">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-01 / MERCHANT APPLICATION</span>
+      <h1 id="surface-title">قبول<br>التاجر</h1>
+      <p>مسار الزبون لطلب صفة تاجر، تجهيز بيانات المتجر ومستنداته، ثم متابعة قرار الإدارة دون تفعيل الصفة من الواجهة وحدها.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>البداية</strong><span>يبدأ المستخدم كزبون مسجّل؛ الضيف يرى بوابة دخول قبل أي بيانات خاصة بالمتجر.</span></li>
+        <li><strong>المتجر</strong><span>يمكن اختيار متجر قطع مستقل أو وكالة معتمدة؛ شارة «وكالة» لا تظهر قبل قبول إثبات الاعتماد.</span></li>
+        <li><strong>المستندات</strong><span>السجل التجاري، الهوية، وصورة المحل مطلوبة؛ إثبات اعتماد الوكالة يظهر فقط عند اختيار هذا النوع.</span></li>
+        <li><strong>القرار</strong><span>الإدارة تقبل أو ترفض مع سبب. الرفض يحفظ المسودة ويفتح إعادة التقديم، ولا نعلن القبول من العميل.</span></li>
+        <li><strong>الأهلية</strong><span>بعد القبول تراجع الإدارة أهلية النشر وقواعد العمولة؛ التاجر لا يدخل مسار اشتراك نشط.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../../../guest.html?screen=account&amp;as=customer">حسابي كزبون</a>
+      </nav>
+      <nav class="legal-state-nav" aria-label="حالات معاينة MER-01">
+        <span>حالات المعاينة</span>
+        <a href="?state=default">بيانات المتجر</a>
+        <a href="?state=agency">وكالة</a>
+        <a href="?state=documents">المستندات</a>
+        <a href="?state=documents&amp;agency=1">مستندات وكالة</a>
+        <a href="?state=review&amp;agency=1">المراجعة</a>
+        <a href="?state=pending">قيد المراجعة</a>
+        <a href="?state=approved&amp;agency=1">مقبول / وكالة</a>
+        <a href="?state=eligibility">أهلية النشر</a>
+        <a href="?state=eligibility-review">مراجعة الأهلية</a>
+        <a href="?state=upgrade">أرشيف: اختيار الباقة</a>
+        <a href="?state=upgrade-payment">أرشيف: تحويل يدوي</a>
+        <a href="?state=upgrade-review">أرشيف: طلب الترقية</a>
+        <a href="?state=upgrade-approved">أرشيف: الترقية مفعّلة</a>
+        <a href="?state=rejected">مرفوض مع السبب</a>
+        <a href="?state=resubmit">إعادة التقديم</a>
+        <a href="?state=loading">تحميل</a>
+        <a href="?state=offline">انقطاع</a>
+          <a href="?state=save-error">خطأ الحفظ</a>
+        <a href="?state=guest">يتطلب دخولًا</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-preview-device">
+        <div id="merchant-application-app" class="merchant-application-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/merchant-application-page.js"></script>
+</body>
+</html>
+
+
+

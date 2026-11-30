@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — واجهة المتجر للزبون</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم واجهة المتجر العامة للزبون">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-03 / CUSTOMER STORE SURFACE</span>
+      <h1 id="surface-title">واجهة<br>المتجر للزبون</h1>
+      <p>صفحة عامة تصل من «المتاجر المميزة»: هوية المتجر في الأعلى، ثم القطع المنشورة وأدوات البحث نفسها من صفحة كل القطع.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الدخول</strong><span>من Home عبر «تسوّق من المتجر»، أو من بطاقة القطعة إلى قطع المتجر.</span></li>
+        <li><strong>هوية المتجر</strong><span>الصورة، الاسم، المنطقة، التقييم وعدد التقييمات؛ شارة الوكالة تظهر فقط إذا جاءت من صلاحية موثقة.</span></li>
+        <li><strong>الكتالوج</strong><span>تظهر قطع المتجر فقط، مع شريط الفئات، تبويبات اسم القطعة/السيارة/الشاسيه، والفرز.</span></li>
+        <li><strong>الفلاتر</strong><span>نفس أدوات صفحة كل القطع، لكن من دون فلتر «قطع الوكالة المعتمدة»؛ هوية المتجر لا تعني أن كل قطعة داخله وكالة.</span></li>
+        <li><strong>الخصوصية</strong><span>لا يوجد رقم أو قناة تواصل مباشرة؛ الطلب والتوصيل يمران داخل Spary وشركات التوصيل المعتمدة.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../../index.html">Home المعتمد</a>
+      </nav>
+      <nav class="page-preview__states" aria-label="حالات معاينة المتجر">
+        <span>متاجر توضيحية</span>
+        <a href="?store=nash">النشامى</a>
+        <a href="?store=amana">الأمانة</a>
+        <a href="?store=husseini">الحسيني</a>
+        <a href="?store=nash&amp;agency=1">حالة وكالة</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device">
+        <iframe title="معاينة واجهة المتجر للزبون" src="../../index.html?screen=store&amp;frame=1&amp;handoff=merchant-1&amp;v=20261122a"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const store = params.get('store');
+    const agency = params.get('agency');
+    const persona = params.get('persona');
+    const mode = params.get('mode');
+    const frame = document.querySelector('iframe');
+    frame.src += `&store=${encodeURIComponent(store || 'nash')}`;
+    if (agency) frame.src += `&agency=${encodeURIComponent(agency)}`;
+    if (persona) frame.src += `&persona=${encodeURIComponent(persona)}`;
+    if (mode) frame.src += `&mode=${encodeURIComponent(mode)}`;
+  </script>
+</body>
+</html>
+
+
+
