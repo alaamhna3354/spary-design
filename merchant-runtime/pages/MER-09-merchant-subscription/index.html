@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — أرشيف الاشتراك والباقات</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم أرشيف الاشتراك والباقات">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-09 / MERCHANT SUBSCRIPTION</span>
+      <h1 id="surface-title">أرشيف الاشتراك<br>والباقات</h1>
+      <p>مسار واضح يبدأ من الباقة المجانية الافتراضية، ويشرح الترقية والتحويل اليدوي ومراجعة الإدارة والتجديد دون تفعيل وهمي.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>البداية</strong><span>كل تاجر مقبول يبدأ بالباقة المجانية دون مدة انتهاء، وبحد نشر أساسي.</span></li>
+        <li><strong>المقارنة</strong><span>المميّزة توضّح حد القطع، العروض، الظهور المميّز، وأولوية الدعم دون اختراع سعر غير معتمد.</span></li>
+        <li><strong>التحويل</strong><span>الطلب يتم بتحويل بنكي يدوي مع مرجع أو إيصال؛ لا تتغير الصلاحيات قبل موافقة الإدارة.</span></li>
+        <li><strong>الانتهاء</strong><span>القطع محفوظة، والمهلة قابلة للضبط؛ الطلبات القائمة تبقى قابلة للتسليم وفق القاعدة المعتمدة.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../MER-02-merchant-space/index.html">مساحة التاجر</a>
+        <a href="../MER-04-merchant-parts/index.html">قطع متجري</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-09">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=free"><i aria-hidden="true">✓</i><span><b>المجانية الافتراضية</b><small>بدون انتهاء</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?state=upgrade"><i aria-hidden="true">＋</i><span><b>مقارنة المميّزة</b><small>قبل طلب الترقية</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?state=transfer"><i aria-hidden="true">↗</i><span><b>تحويل يدوي</b><small>مرجع أو إيصال</small></span></a>
+        <a class="merchant-state-card merchant-state-card--pending" href="?state=review"><i aria-hidden="true">◌</i><span><b>قيد المراجعة</b><small>المجانية مستمرة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=premium&amp;plan=premium"><i aria-hidden="true">★</i><span><b>مميّزة مفعّلة</b><small>باقي مدة الاشتراك</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?state=ending&amp;plan=premium"><i aria-hidden="true">◷</i><span><b>قرب الانتهاء</b><small>التجديد اليدوي</small></span></a>
+        <a class="merchant-state-card merchant-state-card--expired" href="?state=expired&amp;plan=premium"><i aria-hidden="true">×</i><span><b>انتهت المهلة</b><small>القطع محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب الحالة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>بدون اتصال</b><small>آخر نسخة محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--permission" href="?state=permission"><i aria-hidden="true">⌁</i><span><b>صلاحية</b><small>تاجر مقبول فقط</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-subscription-frame" class="merchant-space-frame" title="معاينة أرشيف الاشتراك والباقات" src="../../index.html?screen=merchant-subscription&amp;frame=1&amp;handoff=merchant-1&amp;v=20261110b"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const frame=document.getElementById('merchant-subscription-frame');
+    const params=new URLSearchParams(location.search);
+    const state=params.get('state'),plan=params.get('plan');
+    if(state||plan){
+      const next=new URL(frame.src,location.href);
+      if(state)next.searchParams.set('state',state);
+      if(plan)next.searchParams.set('plan',plan);
+      frame.src=next.href;
+    }
+  </script>
+</body>
+</html>
+
+
+

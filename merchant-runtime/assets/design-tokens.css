@@ -1,0 +1,82 @@
+/* Spary handoff tokens. The existing prototype aliases (--brand, --signal, …)
+   remain unchanged so the approved Home keeps its current rendering. */
+:root {
+  --sp-color-brand-charcoal: #111c20;
+  --sp-color-signal-lime: #d9ff65;
+  --sp-color-signal-ink: #172015;
+  --sp-color-paper: #f5f6f0;
+  --sp-color-surface: #ffffff;
+  --sp-color-soft-surface: #edf0e7;
+  --sp-color-line: #e0e5db;
+  --sp-color-text: #19252a;
+  --sp-color-muted: #657075;
+  --sp-color-hero-text: #f4f7ef;
+  --sp-color-hero-muted: #bcc8c7;
+  --sp-color-canvas: #e8ece4;
+  --sp-color-good: #2d6650;
+  --sp-color-warm: #8c5626;
+  --sp-color-error: #b34332;
+  --sp-color-tag-new-bg: #d9ff65;
+  --sp-color-tag-new-ink: #172015;
+  --sp-color-tag-used-bg: #dce9f2;
+  --sp-color-tag-used-ink: #1e4354;
+  --sp-color-tag-agency-bg: #e1efe2;
+  --sp-color-tag-agency-ink: #23513d;
+  --sp-color-tag-trader-bg: #f4e6d8;
+  --sp-color-tag-trader-ink: #784e2c;
+
+  --sp-font-family-arabic: "Noto Kufi Arabic", Tahoma, sans-serif;
+  --sp-font-family-numeric: "Noto Kufi Arabic", Arial, sans-serif;
+  --sp-font-size-display: 38px;
+  --sp-font-size-headline: 24px;
+  --sp-font-size-title: 17px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-label: 12px;
+  --sp-font-size-numeric: 23px;
+  --sp-font-weight-regular: 400;
+  --sp-font-weight-medium: 500;
+  --sp-font-weight-semibold: 600;
+  --sp-font-weight-bold: 700;
+
+  --sp-space-1: 4px;
+  --sp-space-2: 8px;
+  --sp-space-3: 12px;
+  --sp-space-4: 16px;
+  --sp-space-5: 20px;
+  --sp-space-6: 24px;
+  --sp-space-7: 32px;
+  --sp-space-8: 40px;
+  --sp-gutter-compact: 12px;
+  --sp-gutter-page: 16px;
+  --sp-gap-control: 8px;
+  --sp-gap-card: 10px;
+  --sp-space-section: 23px;
+
+  --sp-radius-sm: 10px;
+  --sp-radius-md: 14px;
+  --sp-radius-lg: 18px;
+  --sp-radius-xl: 22px;
+  --sp-radius-panel: 24px;
+  --sp-radius-dock: 25px;
+  --sp-radius-feature: 28px;
+  --sp-radius-hero: 30px;
+  --sp-radius-full: 9999px;
+
+  --sp-elevation-search: 0 10px 24px -19px #182a2a77;
+  --sp-elevation-card: 0 12px 24px -19px #10282033;
+  --sp-elevation-dock: 0 12px 16px #0b181e40;
+  --sp-elevation-sheet: 0 30px 80px #00000080;
+  --sp-focus-ring: 3px solid #56849a;
+  --sp-control-min: 48px;
+  --sp-control-min-ios: 44px;
+}
+
+/* Use logical properties (inline-start/end and block-start/end) in new
+   surfaces so the same tokens work in both RTL and LTR. */
+:root[dir="ltr"] {
+  --sp-direction: ltr;
+}
+
+:root[dir="rtl"] {
+  --sp-direction: rtl;
+}

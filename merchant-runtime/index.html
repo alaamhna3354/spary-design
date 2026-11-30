@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — الرئيسية</title>
+  <link rel="stylesheet" href="assets/design-tokens.css?v=20261122a">
+  <link rel="stylesheet" href="assets/style.css?v=20261128">
+  <link rel="stylesheet" href="assets/home-sections.css">
+  <link rel="stylesheet" href="assets/home.css?v=20261128c">
+  <link rel="stylesheet" href="assets/navigation-dock.css">
+  <link rel="stylesheet" href="assets/page-shells.css">
+  <link rel="stylesheet" href="assets/offers-page.css?v=20261122b">
+  <link rel="stylesheet" href="assets/products-page.css?v=20261122d">
+  <link rel="stylesheet" href="assets/orders-page.css">
+  <link rel="stylesheet" href="assets/detail-page.css?v=20261122a">
+  <link rel="stylesheet" href="assets/merchant-parts-page.css?v=20261130-merchant-parts-craft2">
+  <link rel="stylesheet" href="assets/merchant-part-editor-page.css?v=20261130-merchant-parts-craft7">
+  <link rel="stylesheet" href="assets/merchant-name-request-page.css?v=20261130-merchant-parts-craft2">
+  <link rel="stylesheet" href="assets/merchant-orders-page.css?v=20261115-orders-brand-a">
+  <link rel="stylesheet" href="assets/merchant-subscription-page.css?v=20261110b">
+  <link rel="stylesheet" href="assets/unified-surface-shell.css?v=20261115b">
+  <link rel="stylesheet" href="assets/typography.css">
+  <link rel="stylesheet" href="assets/cart-page.css?v=20261116-cart-flow">
+  <link rel="stylesheet" href="assets/workflow-cart-page.css?v=20261116-cart-flow">
+  <link rel="stylesheet" href="assets/customer-journey.css?v=20261124-journey">
+  <link rel="stylesheet" href="assets/workflow-reviewer.css?v=20261115b">
+  <link rel="stylesheet" href="assets/page-catalog.css?v=20261115a">
+  <script>
+    if (new URLSearchParams(location.search).get('frame') === '1') {
+      document.documentElement.classList.add('frame-mode');
+    }
+  </script>
+  
+  
+</head>
+<body>
+  <main class="presentation" aria-label="معاينة تطبيق Spary">
+    <aside class="review-panel" aria-label="أدوات مراجعة الواجهات">
+      <div id="roles" class="roles" aria-label="شخصيات المعاينة"></div>
+      <section class="page-catalog" aria-labelledby="page-catalog-title">
+        <span class="page-catalog__kicker">واجهات التسليم</span>
+        <h2 id="page-catalog-title">افتح أي صفحة من <em>pages</em></h2>
+        <label class="page-catalog__field" for="page-catalog-select">
+          <span>صفحة التصميم</span>
+          <select id="page-catalog-select" disabled>
+            <option>جارٍ تحميل الصفحات…</option>
+          </select>
+        </label>
+        <a id="page-catalog-open" class="page-catalog__open" href="pages/CUS-05-cart/index.html">اعرض داخل المراجعة</a>
+        <p id="page-catalog-status" class="page-catalog__status">سيتم تحميل صفحات `pages` هنا.</p>
+      </section>
+      <!--
+      <details id="flow-reviewer" class="flow-reviewer" open>
+        <summary>
+          <span>مسار المراجعة</span>
+          <span class="flow-reviewer__summary-value">
+            <b id="flow-summary">جارٍ تحميل الرحلات…</b>
+            <svg class="flow-reviewer__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M3.5 6 8 10.5 12.5 6"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="flow-reviewer__body">
+          <label class="flow-field" for="flow-select">
+            <span>الـWorkflow</span>
+            <select id="flow-select" disabled><option>جارٍ التحميل…</option></select>
+          </label>
+          <div class="flow-status-line">
+            <span id="flow-status" class="flow-status" data-status="loading">تحميل</span>
+            <span id="flow-progress">—</span>
+          </div>
+          <nav id="flow-steps" class="flow-steps" aria-label="خطوات الرحلة"></nav>
+          <div class="flow-actions">
+            <button id="flow-prev" type="button">السابق</button>
+            <button id="flow-next" type="button">التالي</button>
+          </div>
+          <section class="flow-inspector" aria-live="polite" aria-labelledby="flow-inspector-title">
+            <div class="flow-inspector__head">
+              <span id="flow-screen-id">—</span>
+              <h3 id="flow-inspector-title">اختر رحلة للمراجعة</h3>
+            </div>
+            <dl>
+              <div><dt>الحالة</dt><dd id="flow-state">—</dd></div>
+              <div><dt>الدخول</dt><dd id="flow-action">—</dd></div>
+              <div><dt>السياق</dt><dd id="flow-context">—</dd></div>
+            </dl>
+            <p id="flow-assertion" class="flow-assertion">ستظهر متطلبات الخطوة هنا.</p>
+          </section>
+        </div>
+      </details>
+      -->
+    </aside>
+    <section class="review-stage" aria-label="التصميم الجاري مراجعته">
+      <div class="review-stage__meta">
+        <span id="review-stage-screen">SH-01</span>
+        <b id="review-stage-title">الصفحة الرئيسية</b>
+        <button id="review-stage-home" class="review-stage__home" type="button" hidden>الرئيسية</button>
+      </div>
+      <p id="review-stage-notice" class="review-stage__notice" role="status" hidden></p>
+      <div class="device" id="device">
+        <div id="app" class="app">
+          <div id="screen" class="screen"></div>
+          <nav id="dock" class="dock" aria-label="التنقل الرئيسي"></nav>
+          <div id="toast" class="toast" role="status" hidden></div>
+        </div>
+        <iframe id="page-preview-frame" class="page-preview-frame" title="معاينة صفحة التسليم" hidden></iframe>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <h2 id="sheet-title"></h2>
+        <button class="icon-btn" id="sheet-close" aria-label="إغلاق"></button>
+      </div>
+      <div id="sheet-body"></div>
+    </div>
+  </dialog>
+
+  <script src="assets/catalog.js?v=20261128"></script>
+  <script src="assets/identity.js"></script>
+  <script src="assets/whatsapp.js"></script>
+  <script src="assets/role-context.js?v=20261115a"></script>
+  <script src="assets/home-sections.js?v=20261128b"></script>
+  <script src="assets/products-page.js?v=20261122c"></script>
+  <script src="assets/merchant-parts-page.js?v=20261130-merchant-parts-craft2"></script>
+  <script src="assets/merchant-part-editor-page.js?v=20261130-merchant-parts-craft7"></script>
+  <script src="assets/merchant-name-request-page.js?v=20261130-merchant-parts-craft2"></script>
+  <script src="assets/merchant-orders-page.js?v=20261112a"></script>
+  <script src="assets/merchant-subscription-page.js?v=20261110b"></script>
+  <script src="assets/shopping-flow.js?v=20261116"></script>
+  <script src="assets/cart-page.js?v=20261116-cart-flow"></script>
+  <script src="assets/app.js?v=20261128e"></script>
+  <!-- مسار المراجعة معلق مؤقتًا أثناء مراجعة صفحات pages يدويًا.
+  <script src="assets/workflow-reviewer.js?v=20261115b"></script>
+  -->
+  <script src="assets/page-catalog.js?v=20261122a"></script>
+  <script src="assets/type-scale.js"></script>
+</body>
+</html>

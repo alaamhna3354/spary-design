@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — قطع متجري</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة قطع متجري">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-04 / MERCHANT PARTS</span>
+      <h1 id="surface-title">قطع<br>متجري</h1>
+      <p>مساحة واحدة يراجع فيها التاجر بيانات قطعه، يبحث عنها، يغيّر ظهورها، أو ينتقل لإضافة وتعديل القطعة.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>المسار</strong><span>تفتح من «قطع المتجر» في ناف التاجر، وتبقى ضمن نفس هوية مساحة متجري.</span></li>
+        <li><strong>الحالات</strong><span>منشورة، مخفية، غير فعّالة، ومسودة تحتاج إكمالًا — مع إجراء واضح قريب من الحالة.</span></li>
+        <li><strong>الوكالة</strong><span>تظهر «قطعة وكالة» من صلاحية القطعة المعتمدة، ولا يفعّل التاجر الشارة من الواجهة.</span></li>
+        <li><strong>الأسماء</strong><span>اسم القطعة يُختار من القائمة. عند عدم العثور عليه، يرسل التاجر طلبًا للإدارة دون وعد بمدة.</span></li>
+        <li><strong>الصلاحية</strong><span>التاجر المقبول فقط يرى القائمة؛ إدارة الظهور مرتبطة بأهلية المتجر وقواعد النشر، وتبقى القطع محفوظة عند تعطيلها.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../MER-02-merchant-space/index.html">مساحة التاجر</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-04">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>قائمة القطع</b><small>الحالة الطبيعية</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب آخر حالة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?state=empty"><i aria-hidden="true">＋</i><span><b>قائمة فارغة</b><small>متجر بلا قطع</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>انقطاع</b><small>آخر نسخة محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--permission merchant-state-card--unauthorized" href="?state=permission"><i aria-hidden="true">⌁</i><span><b>بدون صلاحية</b><small>التاجر غير مقبول بعد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?agency=1"><i aria-hidden="true">✓</i><span><b>قطعة وكالة</b><small>حالة المتجر المعتمد</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-parts-frame" class="merchant-space-frame" title="معاينة قطع متجري" src="../../index.html?screen=merchant-parts&frame=1&v=20261130-merchant-parts-craft2"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const frame=document.getElementById('merchant-parts-frame');
+    const state=params.get('state'),agency=params.get('agency');
+    if(state)frame.src+=`&state=${encodeURIComponent(state)}`;
+    if(agency)frame.src+=`&agency=${encodeURIComponent(agency)}`;
+  </script>
+</body>
+</html>
+
+
+

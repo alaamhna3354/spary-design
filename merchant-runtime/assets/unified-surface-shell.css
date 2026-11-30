@@ -1,0 +1,299 @@
+/* Shared surface chrome
+   Keeps merchant and supplier pages visually connected to the same Spary shell.
+   Page-specific files still own their content, states, and interaction styling. */
+
+.surface-page-hero--generic::before {
+  background: #111c20;
+  opacity: 1;
+}
+
+.surface-page-hero--generic {
+  background: #111c20;
+}
+
+.surface-page-hero--generic::after {
+  display: none;
+}
+
+/* Unified dark container: Header + Hero seamlessly fused into one block */
+.merchant-surface-header,
+.supplier-surface-header {
+  position: relative !important;
+  top: auto !important;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: 64px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 6px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--brand, var(--sp-color-brand-charcoal, #111c20)) !important;
+  color: var(--hero-text, var(--sp-color-hero-text, #f7fbf5));
+  direction: rtl;
+  backdrop-filter: none !important;
+  margin-bottom: 0 !important;
+}
+
+.merchant-surface-header__back,
+.supplier-surface-header__back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff24 !important;
+  border-radius: 13px;
+  background: #ffffff0d !important;
+  color: inherit !important;
+}
+
+.merchant-surface-header__brand,
+.supplier-surface-header__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 28px;
+  color: var(--signal, var(--sp-color-signal-lime, #d9ff65));
+}
+
+.merchant-surface-header__brand svg,
+.supplier-surface-header__brand svg {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+
+.supplier-surface-header__brand--word {
+  color: var(--signal, var(--sp-color-signal-lime, #d9ff65));
+  font: 700 20px/1 Arial, sans-serif;
+  letter-spacing: -.7px;
+}
+
+.merchant-surface-header__actions,
+.supplier-surface-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.merchant-surface-header .surface-top-action,
+.supplier-surface-header .surface-top-action {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff24;
+  border-radius: 13px;
+  background: #ffffff0d;
+  color: var(--hero-text, var(--sp-color-hero-text, #f7fbf5));
+}
+
+.merchant-surface-header .surface-top-action--accent,
+.supplier-surface-header .surface-top-action--accent {
+  border-color: var(--signal, var(--sp-color-signal-lime, #d9ff65));
+  background: var(--signal, var(--sp-color-signal-lime, #d9ff65));
+  color: var(--signal-ink, var(--sp-color-signal-ink, #172015));
+}
+
+.merchant-surface-header .surface-top-action--notification,
+.supplier-surface-header .surface-top-action--notification {
+  border-color: #ffffff24;
+  background: #ffffff0d;
+  color: var(--hero-text, var(--sp-color-hero-text, #f7fbf5));
+}
+
+.merchant-surface-header .notification-badge,
+.supplier-surface-header .notification-badge {
+  top: -4px;
+  right: -4px;
+  left: auto;
+  width: 18px;
+  min-width: 18px;
+  height: 17px;
+  padding: 0;
+  border: 2px solid var(--brand, var(--sp-color-brand-charcoal, #111c20));
+  border-radius: 999px;
+  font-size: 9px;
+}
+
+.merchant-parts-page,
+.merchant-part-editor-page,
+.merchant-name-request-page,
+.merchant-orders-page,
+.merchant-subscription-page {
+  padding-top: 0 !important;
+}
+
+.merchant-orders-content,
+.merchant-subscription-content,
+.supplier-orders-content,
+.supplier-subscription-content {
+  padding-top: 0 !important;
+}
+
+/* Unified Hero banner seamlessly connected to Header */
+.merchant-parts-page > .merchant-parts-intro,
+.merchant-part-editor-page > .merchant-editor-hero,
+.merchant-name-request-page > .merchant-name-request-hero,
+.merchant-orders-content > .merchant-orders-hero,
+.merchant-subscription-content > .merchant-subscription-hero,
+.merchant-commercial-hero {
+  position: relative !important;
+  margin-top: 0 !important;
+  margin-right: -16px !important;
+  margin-left: -16px !important;
+  padding: 10px 16px 28px !important;
+  border-radius: 0 0 30px 30px !important;
+  background: var(--brand, var(--sp-color-brand-charcoal, #111c20)) !important;
+  color: var(--hero-text, var(--sp-color-hero-text, #f7fbf5)) !important;
+  box-shadow: 0 16px 30px -22px rgba(17,28,32,0.45) !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+/* Watermark in dark hero background */
+.merchant-parts-page > .merchant-parts-intro::before,
+.merchant-orders-content > .merchant-orders-hero::before,
+.merchant-commercial-hero::before {
+  content: '' !important;
+  position: absolute !important;
+  top: -15px !important;
+  left: -25px !important;
+  width: 190px !important;
+  height: 190px !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  opacity: 0.075 !important;
+  transform: rotate(-12deg) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+/* Watermark SVGs */
+.merchant-parts-page > .merchant-parts-intro::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23d9ff65" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>') !important;
+}
+.merchant-orders-content > .merchant-orders-hero::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23d9ff65" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>') !important;
+}
+.merchant-commercial-hero::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23d9ff65" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>') !important;
+}
+
+/* Keep the dark hero quiet: the watermark is enough; remove legacy ring ornaments. */
+.merchant-parts-page > .merchant-parts-intro::after,
+.merchant-orders-content > .merchant-orders-hero::after,
+.merchant-commercial-hero::after,
+.merchant-subscription-content > .merchant-subscription-hero::after,
+.supplier-catalog-main > .supplier-catalog-intro::after,
+.supplier-orders-content > .supplier-orders-hero::after,
+.supplier-subscription-content > .supplier-subscription-hero::after,
+.supplier-orders-hero::after,
+.supplier-catalog-intro::after,
+.supplier-subscription-hero::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Remove small cards/marks on the left */
+.merchant-orders-hero__mark,
+.merchant-commercial-hero__mark {
+  display: none !important;
+}
+
+.merchant-parts-page > .merchant-parts-intro > div,
+.merchant-orders-content > .merchant-orders-hero > div,
+.merchant-commercial-hero__copy {
+  position: relative !important;
+  z-index: 1 !important;
+  max-width: 290px !important;
+}
+
+.merchant-parts-page > .merchant-parts-intro h2,
+.merchant-orders-content > .merchant-orders-hero h2,
+.merchant-commercial-hero h1 {
+  font-size: 23px !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+
+.merchant-parts-page > .merchant-parts-intro h2 em,
+.merchant-orders-content > .merchant-orders-hero h2 em,
+.merchant-commercial-hero h1 em {
+  font-style: normal !important;
+  color: var(--sp-color-signal-lime) !important;
+}
+
+.merchant-parts-page > .merchant-parts-intro p,
+.merchant-orders-content > .merchant-orders-hero p,
+.merchant-commercial-hero p {
+  color: var(--hero-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+  margin-top: 6px !important;
+  margin-bottom: 0 !important;
+}
+
+.supplier-catalog-main,
+.supplier-orders-main,
+.supplier-subscription-main {
+  padding-top: 0 !important;
+  scrollbar-width: none;
+}
+
+.supplier-catalog-main::-webkit-scrollbar,
+.supplier-orders-main::-webkit-scrollbar,
+.supplier-subscription-main::-webkit-scrollbar {
+  display: none;
+}
+
+.supplier-catalog-main > .supplier-catalog-intro,
+.supplier-orders-content > .supplier-orders-hero,
+.supplier-subscription-content > .supplier-subscription-hero {
+  margin-top: 0;
+  margin-right: -16px;
+  margin-left: -16px;
+  border-radius: 0 0 30px 30px;
+  box-shadow: none;
+}
+
+.supplier-catalog-main > .supplier-catalog-intro {
+  padding: 19px 16px 20px;
+}
+
+@media (max-width: 360px) {
+  .merchant-surface-header,
+  .supplier-surface-header {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    padding-inline: 12px;
+  }
+
+  .merchant-surface-header__back,
+  .supplier-surface-header__back,
+  .merchant-surface-header .surface-top-action,
+  .supplier-surface-header .surface-top-action {
+    width: 40px;
+    height: 40px;
+  }
+
+  .merchant-parts-page > .merchant-parts-intro,
+  .merchant-part-editor-page > .merchant-editor-hero,
+  .merchant-name-request-page > .merchant-name-request-hero,
+  .merchant-orders-content > .merchant-orders-hero,
+  .merchant-subscription-content > .merchant-subscription-hero,
+  .merchant-commercial-hero,
+  .supplier-catalog-main > .supplier-catalog-intro,
+  .supplier-orders-content > .supplier-orders-hero,
+  .supplier-subscription-content > .supplier-subscription-hero {
+    margin-right: -12px !important;
+    margin-left: -12px !important;
+  }
+}

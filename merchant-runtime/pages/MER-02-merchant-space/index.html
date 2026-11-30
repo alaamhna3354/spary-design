@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — مساحة التاجر</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة مساحة التاجر">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">MER-02 / MERCHANT SPACE</span>
+      <h1 id="surface-title">مساحة<br>التاجر</h1>
+      <p>هذه هي واجهة «متجري» التي صمّمناها سابقًا، مع طبقة إدارة للتاجر المقبول ومسار تنقّل يتبدّل بين إدارة المتجر وتجربة التسوّق.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الأولوية</strong><span>طابور الطلبات له حالتان واضحتان: طلب ينتظر تأكيد التوفّر، أو حالة هادئة عندما لا توجد طلبات بعد.</span></li>
+        <li><strong>المساحة</strong><span>الواجهة القديمة الجميلة هي المصدر الأساسي: الهوية، الطلبات، الأرقام، الموردون، وإجراءات الإدارة في مكان واحد.</span></li>
+        <li><strong>الصلاحية</strong><span>الدخول يقتصر على التاجر المقبول؛ الطلب قيد المراجعة والضيف والزبون العادي يرون حالة وصول مناسبة.</span></li>
+        <li><strong>النموذج التجاري</strong><span>لا توجد باقة اشتراك نشطة للتاجر؛ تُحتسب العمولة على كل قطعة مباعة عبر Spary وفق القواعد المعتمدة.</span></li>
+        <li><strong>الوكالة</strong><span>عند اعتماد الوكالة تظهر شارتها على المتجر، وتُوسم القطع المضافة منها لاحقًا بعبارة «قطعة وكالة».</span></li>
+        <li><strong>الربط</strong><span>الشريط السفلي يبدّل إلى الموردين وطلبات التوريد ومتجري والطلبات عند وضع التاجر، بينما تظهر قطع متجري والعروض والتوصيل ضمن «متجرك بالأرقام».</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../../../guest.html?screen=account&amp;as=customer">حسابي كزبون</a>
+        <a href="../MER-07-merchant-orders/index.html">طلبات الزبائن</a>
+        <a href="../MER-09-merchant-subscription/index.html">MER-09 — مرجع أرشيفي للباقة</a>
+        <a href="../MER-08-free-delivery/index.html">التوصيل المجاني</a>
+        <a href="../MER-10-offers/index.html">عروضك</a>
+        <a href="../MER-11-supplier-market/index.html">الموردون</a>
+        <a href="../MER-12-supplier-orders/index.html">طلبات التوريد</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-02">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>لوحة التاجر</b><small>الحالة الطبيعية</small></span></a>
+        <a class="merchant-state-card merchant-state-card--default" href="?orders=active"><i aria-hidden="true">1</i><span><b>هناك طلبات</b><small>بانتظار ردّ التاجر</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?orders=empty"><i aria-hidden="true">0</i><span><b>لا توجد طلبات</b><small>طابور هادئ</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب آخر البيانات</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?state=empty"><i aria-hidden="true">＋</i><span><b>لا يوجد نشاط</b><small>متجر بلا قطع أو طلبات</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>انقطاع</b><small>البيانات محفوظة مؤقتًا</small></span></a>
+        <a class="merchant-state-card merchant-state-card--pending" href="?state=pending"><i aria-hidden="true">◌</i><span><b>قيد المراجعة</b><small>بانتظار قبول الإدارة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?state=unauthorized"><i aria-hidden="true">⌁</i><span><b>بدون صلاحية</b><small>وصول مقيّد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?agency=1"><i aria-hidden="true">✓</i><span><b>وكالة معتمدة</b><small>شارة المتجر وقطع الوكالة</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-space-frame" class="merchant-space-frame" title="معاينة واجهة متجري" src="../../index.html?screen=merchant-space&frame=1&v=20261111-orders-preview"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const state = params.get('state');
+    const orders = params.get('orders');
+    const agency = params.get('agency');
+    const persona = params.get('persona');
+    const mode = params.get('mode');
+    const frame = document.getElementById('merchant-space-frame');
+    if (state && state !== 'default') frame.src += `&state=${encodeURIComponent(state)}`;
+    if (orders) frame.src += `&orders=${encodeURIComponent(orders)}`;
+    if (agency) frame.src += `&agency=${encodeURIComponent(agency)}`;
+    if (persona) frame.src += `&persona=${encodeURIComponent(persona)}`;
+    if (mode) frame.src += `&mode=${encodeURIComponent(mode)}`;
+  </script>
+</body>
+</html>
+
+
+

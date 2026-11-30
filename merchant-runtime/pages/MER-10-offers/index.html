@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — عروض متجرك</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/typography.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
+  <link rel="stylesheet" href="../../assets/merchant-commercial-page.css?v=20261130-offers-polish4">
+  <link rel="stylesheet" href="../../assets/navigation-dock.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة عروض متجرك">
+    <aside class="page-preview__notes" aria-labelledby="screen-title">
+      <span class="page-preview__kicker">MER-10 / OFFERS</span>
+      <h1 id="screen-title">عروض<br>متجرك</h1>
+      <p>مسار إنشاء وإيقاف العروض من داخل مساحة التاجر، مع إبقاء السعر الأصلي وتاريخ النهاية واضحين.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الإنشاء</strong><span>يختار التاجر قطعة، يحدد سعر العرض وتاريخ النهاية، ثم يراجع شكل السعر قبل الحفظ.</span></li>
+        <li><strong>الوضوح</strong><span>السعر الأصلي مشطوب بجانب سعر العرض، وانتهاء المدة يعيد السعر الأصلي بدل حذف القطعة.</span></li>
+        <li><strong>الأهلية</strong><span>حالة عدم تفعيل العروض موجودة كمعاينة؛ لا تفترض الواجهة اعتماد الأهلية أو تفتح الميزة محليًا.</span></li>
+        <li><strong>المعاينة</strong><span>معاينة الزبون موجودة ضمن مراجع التسليم، بينما تبقى العروض وإدارتها داخل مساحة التاجر.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="../MER-02-merchant-space/index.html">مساحة التاجر</a>
+        <a href="../../../guest.html?screen=offers&amp;as=customer">معاينة الزبون</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-10">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>العروض الحالية</b><small>إنشاء وتعديل وإيقاف</small></span></a>
+        <a class="merchant-state-card merchant-state-card--pending" href="?mode=new"><i aria-hidden="true">＋</i><span><b>عرض جديد</b><small>نموذج الإنشاء</small></span></a>
+        <a class="merchant-state-card merchant-state-card--expired" href="?state=expired"><i aria-hidden="true">×</i><span><b>منتهية</b><small>عودة السعر الأصلي</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?state=empty"><i aria-hidden="true">0</i><span><b>لا توجد عروض</b><small>حالة فارغة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?plan=free"><i aria-hidden="true">⌁</i><span><b>غير مفعّلة</b><small>مراجعة الأهلية</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب العروض</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-commercial-preview-device">
+        <div id="merchant-commercial-app" data-screen="MER-10" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/merchant-commercial-page.js?v=20261130-offers-polish4"></script>
+</body>
+</html>
+
+
+
