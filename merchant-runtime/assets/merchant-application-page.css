@@ -87,6 +87,19 @@
 .merchant-choice__option span { color: var(--sp-color-muted); font-size: 9px; line-height: 1.5; }
 .merchant-choice__option--selected { border-color: var(--sp-color-brand-charcoal); background: var(--sp-color-brand-charcoal); color: var(--sp-color-hero-text); }
 .merchant-choice__option--selected span { color: var(--sp-color-hero-muted); }
+.merchant-specialties { margin-top: 15px; padding: 0; border: 0; }
+.merchant-specialties legend { margin-bottom: 4px; padding: 0; color: var(--sp-color-muted); font-size: 11px; font-weight: var(--sp-font-weight-semibold); }
+.merchant-specialties__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+.merchant-specialty-option { display: flex; min-width: 0; min-height: 58px; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--sp-color-line); border-radius: var(--sp-radius-md); background: var(--sp-color-surface); color: var(--sp-color-text); cursor: pointer; text-align: right; }
+.merchant-specialty-option__mark { display: grid; width: 23px; height: 23px; flex: none; place-items: center; border: 1px solid var(--sp-color-line); border-radius: 8px; background: var(--sp-color-paper); color: var(--sp-color-signal-lime); }
+.merchant-specialty-option__mark .merchant-icon { width: 15px; height: 15px; stroke-width: 2.2; }
+.merchant-specialty-option__copy { display: grid; min-width: 0; gap: 2px; }
+.merchant-specialty-option__copy strong { font-size: 11px; font-weight: var(--sp-font-weight-semibold); }
+.merchant-specialty-option__copy small { overflow: hidden; color: var(--sp-color-muted); font-size: 9px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.merchant-specialty-option--selected { border-color: var(--sp-color-brand-charcoal); background: var(--sp-color-brand-charcoal); color: var(--sp-color-hero-text); box-shadow: inset 0 0 0 1px var(--sp-color-brand-charcoal); }
+.merchant-specialty-option--selected .merchant-specialty-option__mark { border-color: var(--sp-color-signal-lime); background: var(--sp-color-signal-lime); color: var(--sp-color-signal-ink); }
+.merchant-specialty-option--selected .merchant-specialty-option__copy small { color: var(--sp-color-hero-muted); }
+.merchant-specialty-option:focus-visible { outline: var(--sp-focus-ring); outline-offset: 3px; }
 .merchant-agency-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 11px; padding: 10px; border-radius: var(--sp-radius-md); background: var(--sp-color-soft-surface); color: var(--sp-color-brand-charcoal); font-size: 10px; line-height: 1.75; }
 .merchant-agency-note .merchant-icon { flex: none; width: 17px; height: 17px; margin-top: 2px; }
 .merchant-agency-note b { color: var(--sp-color-text); font-size: 11px; }

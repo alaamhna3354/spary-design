@@ -5,10 +5,18 @@
   const params = new URLSearchParams(location.search);
   let state = params.get('state') || 'default';
   const storageKey = 'spary-merchant-application-draft';
+  const specialtyOptions = [
+    { value: 'korean', label: 'قطع كوري', copy: 'هيونداي، كيا وغيرها' },
+    { value: 'japanese', label: 'قطع ياباني', copy: 'تويوتا، نيسان وغيرها' },
+    { value: 'american', label: 'قطع أمريكي', copy: 'فورد، شيفروليه وغيرها' },
+    { value: 'european', label: 'قطع أوروبي', copy: 'ألماني وأوروبي' },
+    { value: 'hybrid', label: 'قطع هايبرد وكهرباء', copy: 'بطاريات وأنظمة كهربائية' }
+  ];
   const seedDraft = {
     storeName: 'مركز النخبة لقطع السيارات',
     governorate: 'عمّان',
     area: 'ماركا الشمالية — شارع الجيش',
+    specialties: ['korean', 'japanese'],
     agency: false,
     docs: { commercial: false, identity: false, storefront: false, agency: false },
     consent: false
@@ -25,6 +33,9 @@
       return { ...seedDraft, docs: { ...seedDraft.docs } };
     }
   })();
+  draft.specialties = Array.isArray(draft.specialties)
+    ? draft.specialties.filter(value => specialtyOptions.some(option => option.value === value))
+    : [...seedDraft.specialties];
   let agency = params.get('agency') === '1' || state === 'agency' || Boolean(draft.agency);
   if (state === 'agency') state = 'default';
   let noticeText = state === 'resubmit' ? 'يمكنك تعديل الطلب وإعادة إرساله بعد معالجة سبب الرفض.' : '';
@@ -36,6 +47,8 @@
   const requiredDocumentKeys = () => agency ? ['commercial', 'identity', 'storefront', 'agency'] : ['commercial', 'identity', 'storefront'];
   const readyDocumentCount = () => requiredDocumentKeys().filter(key => docs[key]).length;
   const allRequiredDocumentsReady = () => requiredDocumentKeys().every(key => docs[key]);
+  const selectedSpecialties = () => specialtyOptions.filter(option => draft.specialties.includes(option.value));
+  const specialtySummary = () => selectedSpecialties().map(option => option.label).join(' و ') || 'لم يُحدّد بعد';
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -83,6 +96,10 @@
   </ol>`;
   const intro = (heading, copy, tag = 'متجر مستقل أو وكالة') => `<section class="merchant-intro"><span class="merchant-intro__eyebrow">مسار قبول التاجر</span><h1>${heading}</h1><p>${copy}</p><span class="merchant-intro__tag">${icons.store}${tag}</span></section>`;
   const choice = (value, label, copy) => `<button class="merchant-choice__option${agency === (value === 'agency') ? ' merchant-choice__option--selected' : ''}" type="button" role="radio" data-action="agency-choice" data-value="${value}" aria-checked="${agency === (value === 'agency')}"><strong>${label}</strong><span>${copy}</span></button>`;
+  const specialtyChoice = option => {
+    const selected = draft.specialties.includes(option.value);
+    return `<button class="merchant-specialty-option${selected ? ' merchant-specialty-option--selected' : ''}" type="button" data-action="toggle-specialty" data-value="${option.value}" aria-pressed="${selected}"><span class="merchant-specialty-option__mark">${selected ? icons.check : ''}</span><span class="merchant-specialty-option__copy"><strong>${option.label}</strong><small>${option.copy}</small></span></button>`;
+  };
 
   const defaultView = () => `${topbar()}<div class="merchant-content">
     ${inlineNotice()}
@@ -95,6 +112,7 @@
       <div class="merchant-agency-note">${icons.shield}<span><b>${agency ? 'شارة الوكالة قيد التحقق' : 'تمييز الوكالة واضح'}</b><br>${agency ? 'أرفق إثبات الاعتماد في الخطوة التالية؛ لا تظهر الشارة قبل قبول الإدارة.' : 'إذا كان متجرك وكالة معتمدة، اخترها ليظهر طلب إثبات الاعتماد.'}</span></div>
       <div class="merchant-field"><label for="merchant-governorate">المحافظة</label><select id="merchant-governorate"><option${draft.governorate === 'عمّان' ? ' selected' : ''}>عمّان</option><option${draft.governorate === 'الزرقاء' ? ' selected' : ''}>الزرقاء</option><option${draft.governorate === 'إربد' ? ' selected' : ''}>إربد</option><option${draft.governorate === 'العقبة' ? ' selected' : ''}>العقبة</option></select></div>
       <div class="merchant-field"><label for="merchant-area">المنطقة والعنوان المختصر</label><input id="merchant-area" type="text" value="${esc(draft.area)}" autocomplete="street-address"></div>
+      <fieldset class="merchant-field merchant-specialties" aria-describedby="merchant-specialties-hint"><legend>الاختصاص</legend><p id="merchant-specialties-hint" class="merchant-field__hint">اختَر مجالًا واحدًا أو أكثر؛ يمكنك الجمع بين القطع الكورية واليابانية مثلًا.</p><div class="merchant-specialties__grid" role="group" aria-label="اختصاص التاجر">${specialtyOptions.map(specialtyChoice).join('')}</div></fieldset>
     </section>
     <p class="merchant-footnote">الخطوة التالية: أضف السجل التجاري والهوية وصورة المحل. يمكنك حفظ المسودة والعودة لاحقًا.</p>
     <div class="merchant-actions"><span class="merchant-panel__meta">مسودة محفوظة على هذا الجهاز</span>${primary('حفظ ومتابعة', 'next-documents')}</div>
@@ -114,7 +132,7 @@
     ${inlineNotice()}
     ${intro('راجع طلبك قبل الإرسال.', 'تأكد من أن الاسم والمستندات يعودان إلى المتجر نفسه. بعد الإرسال تنتقل الحالة إلى قيد المراجعة.', agency ? 'وكالة — بانتظار قرار الإدارة' : 'متجر قطع — جاهز للمراجعة')}
     ${progress(3)}
-    <section class="merchant-panel" aria-labelledby="merchant-review-title"><div class="merchant-panel__head"><div><h2 id="merchant-review-title">ملخص الطلب</h2><p class="merchant-panel__helper">يمكنك الرجوع لتعديل أي قسم.</p></div><span class="merchant-panel__meta">جاهز</span></div><div class="merchant-summary"><div class="merchant-summary__row"><span>اسم المتجر</span><b>${esc(draft.storeName)}</b></div><div class="merchant-summary__row"><span>النوع</span><b>${agency ? 'وكالة معتمدة — إثبات مرفق' : 'متجر قطع مستقل'}</b></div><div class="merchant-summary__row"><span>الموقع</span><b>${esc(draft.governorate)} — ${esc(draft.area)}</b></div><div class="merchant-summary__row"><span>المستندات</span><b>${readyDocumentCount()} مستندات جاهزة</b></div></div><label class="merchant-terms"><input id="merchant-terms" type="checkbox" data-action="consent"${consent ? ' checked' : ''}><span>أوافق على <a href="../SH-03-legal/index.html">شروط صاحب المشروع</a> وأؤكد أن البيانات والمستندات تخص هذا المتجر.</span></label></section>
+    <section class="merchant-panel" aria-labelledby="merchant-review-title"><div class="merchant-panel__head"><div><h2 id="merchant-review-title">ملخص الطلب</h2><p class="merchant-panel__helper">يمكنك الرجوع لتعديل أي قسم.</p></div><span class="merchant-panel__meta">جاهز</span></div><div class="merchant-summary"><div class="merchant-summary__row"><span>اسم المتجر</span><b>${esc(draft.storeName)}</b></div><div class="merchant-summary__row"><span>النوع</span><b>${agency ? 'وكالة معتمدة — إثبات مرفق' : 'متجر قطع مستقل'}</b></div><div class="merchant-summary__row"><span>الاختصاص</span><b>${esc(specialtySummary())}</b></div><div class="merchant-summary__row"><span>الموقع</span><b>${esc(draft.governorate)} — ${esc(draft.area)}</b></div><div class="merchant-summary__row"><span>المستندات</span><b>${readyDocumentCount()} مستندات جاهزة</b></div></div><label class="merchant-terms"><input id="merchant-terms" type="checkbox" data-action="consent"${consent ? ' checked' : ''}><span>أوافق على <a href="../SH-03-legal/index.html">شروط صاحب المشروع</a> وأؤكد أن البيانات والمستندات تخص هذا المتجر.</span></label></section>
     <p class="merchant-footnote">تراجع الإدارة الطلب يدويًا. إذا رُفض، سيظهر السبب ويمكنك إعادة التقديم.</p>
     <div class="merchant-actions">${secondary('تعديل البيانات', 'back-details')}${primary('إرسال للمراجعة', 'submit', !consent)}</div>
   </div>`;
@@ -229,6 +247,28 @@
     const target = event.target.closest('[data-action]');
     if (!target || target.disabled) return;
     const action = target.dataset.action;
+    if (action === 'toggle-specialty') {
+      const value = target.dataset.value;
+      const next = new Set(draft.specialties);
+      if (next.has(value)) {
+        if (next.size === 1) {
+          noticeText = 'اختَر اختصاصًا واحدًا على الأقل.';
+          noticeTone = 'error';
+          stateAnnouncement = 'يجب اختيار اختصاص واحد على الأقل';
+          render();
+          return;
+        }
+        next.delete(value);
+      } else {
+        next.add(value);
+      }
+      draft.specialties = specialtyOptions.filter(option => next.has(option.value)).map(option => option.value);
+      noticeText = '';
+      noticeTone = 'good';
+      stateAnnouncement = 'تم تحديث الاختصاص';
+      render();
+      return;
+    }
     if (action === 'agency-choice') { agency = target.dataset.value === 'agency'; if (!agency) docs.agency = false; noticeText = agency ? 'سيظهر إثبات اعتماد الوكالة ضمن المستندات المطلوبة.' : 'سيبقى الطلب بصفة متجر قطع مستقل.'; noticeTone = 'good'; stateAnnouncement = agency ? 'تم اختيار وكالة معتمدة' : 'تم اختيار متجر قطع مستقل'; render(); return; }
     if (action === 'next-documents') { state = 'documents'; resumeState = 'documents'; noticeText = ''; stateAnnouncement = 'الخطوة الثانية: المستندات'; render(); return; }
     if (action === 'upload') { const key = target.dataset.document; docs[key] = true; noticeText = 'تمت إضافة المستند للمعاينة ويمكن استبداله.'; noticeTone = 'good'; stateAnnouncement = 'تمت إضافة المستند'; render(); return; }

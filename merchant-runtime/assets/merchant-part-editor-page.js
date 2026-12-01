@@ -3,7 +3,7 @@
 // MER-05 is the merchant's focused editor for a controlled part catalogue.
 // Official part name/OEM and catalogue fitment data stay controlled by Spary lists.
 const MERCHANT_EDITOR_ORIGINS = ['الأردن','كوريا','اليابان','تايوان','الصين','ألمانيا','الإمارات','تركيا','الولايات المتحدة'];
-const MERCHANT_EDITOR_WARRANTIES = ['بلا كفالة','أسبوعان','شهر','3 أشهر','6 أشهر','سنة'];
+const MERCHANT_EDITOR_WARRANTIES = ['يومان','3 أيام','أسبوع','أسبوعين'];
 const MERCHANT_EDITOR_YEARS = ['كل السنوات','2010–2013','2011–2015','2014–2016','2017–2020','2021–2024'];
 const merchantEditorEsc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
@@ -33,20 +33,39 @@ function merchantEditorNameOem(nameId, preferred){
   const oems = merchantEditorNameOems(nameId);
   return preferred && oems.includes(preferred) ? preferred : (oems[0] || '');
 }
-function merchantEditorDefault(mode, part){
+function merchantEditorNameIsUniversal(nameId){
+  if (!nameId) return false;
+  const catalogueParts = L.filter(part => part.n === nameId);
+  return catalogueParts.length > 0 && catalogueParts.every(part => !part.mk);
+}
+function merchantEditorNameFitment(nameId, preferredOem){
+  const catalogueParts = L.filter(part => part.n === nameId && part.mk && part.md);
+  if (!catalogueParts.length) return null;
+  const preferred = preferredOem && catalogueParts.find(part => String(part.oem || '').trim() === preferredOem);
+  const source = preferred || catalogueParts[0];
   return {
-    name: part?.n || S.merchantPartEditorPrefillName || '',
+    mk: source.mk,
+    md: source.md,
+    years: source.cars?.match(/\d{4}–\d{4}/)?.[0] || ''
+  };
+}
+function merchantEditorDefault(mode, part){
+  const selectedName = part?.n || S.merchantPartEditorPrefillName || '';
+  const selectedOem = part?.oem || merchantEditorNameOem(selectedName);
+  const selectedFitment = merchantEditorNameFitment(selectedName, selectedOem);
+  return {
+    name: selectedName,
     condition: part?.cond || 'new',
     originality: part?.auth === 'agency' ? 'original' : 'commercial',
     brand: part?.brand || '',
     origin: part?.origin || '',
-    mk: part?.mk || '',
-    md: part?.md || '',
-    years: part?.cars?.match(/\d{4}–\d{4}/)?.[0] || '',
-    universal: mode === 'edit' ? !part?.mk : false,
-    oem: part?.oem || merchantEditorNameOem(part?.n),
+    mk: part?.mk || selectedFitment?.mk || '',
+    md: part?.md || selectedFitment?.md || '',
+    years: part?.cars?.match(/\d{4}–\d{4}/)?.[0] || selectedFitment?.years || '',
+    universal: merchantEditorNameIsUniversal(selectedName) || (mode === 'edit' && !part?.mk),
+    oem: selectedOem,
     price: part ? String(part.price ?? '') : '',
-    warranty: part?.war && part.war !== 'بلا كفالة' ? part.war : 'بلا كفالة',
+    warranty: part?.war && MERCHANT_EDITOR_WARRANTIES.includes(part.war) ? part.war : '',
     description: part?.desc || '',
     photos: mode === 'edit' && part ? [photo(part)] : [],
     saved: false
@@ -90,14 +109,14 @@ function merchantEditorNameResults(value){
   const filtered = NAMES.filter(name => merchantEditorNameMatches(name, merchantEditorNameQuery));
   return '<div class="merchant-editor-name-menu__meta"><span>' + (filtered.length ? filtered.length + ' أسماء متاحة' : 'ما لقينا اسم مطابق') + '</span><small>الاسم الرسمي يظهر للزبون في كل مكان</small></div>' +
     '<div class="merchant-editor-name-options" role="listbox" aria-label="أسماء القطع">' +
-      (filtered.length ? filtered.map(name => { const oem = merchantEditorNameOem(name.id); const meta = [(name.alt || []).slice(0, 2).join(' · '), oem ? 'OEM ' + oem : ''].filter(Boolean).join(' · '); return '<button type="button" class="merchant-editor-name-option' + (name.id === value ? ' is-selected' : '') + '" role="option" aria-selected="' + (name.id === value) + '" data-action="merchant-editor-name-select" data-value="' + merchantEditorEsc(name.id) + '"><span class="merchant-editor-name-option__thumb"><img src="' + img(name.img || 'tag', 'tile', 32) + '" alt=""></span><span class="merchant-editor-name-option__copy"><b>' + merchantEditorEsc(name.name) + '</b><small>' + merchantEditorEsc(meta || 'رقم OEM يحدده مرجع القطعة') + '</small></span>' + (name.id === value ? '<span class="merchant-editor-name-option__check">' + ic('check',16) + '</span>' : '') + '</button>'; }).join('') : '<div class="merchant-editor-name-empty">جرّب كلمة أقرب، مثل «دينمو» أو «58101-3XA30».</div>') +
+      (filtered.length ? filtered.map(name => { const oem = merchantEditorNameOem(name.id); const fitment = merchantEditorNameIsUniversal(name.id) ? 'قطعة عامة' : 'توافق سيارة'; const meta = [fitment, (name.alt || []).slice(0, 2).join(' · '), oem ? 'OEM ' + oem : ''].filter(Boolean).join(' · '); return '<button type="button" class="merchant-editor-name-option' + (name.id === value ? ' is-selected' : '') + '" role="option" aria-selected="' + (name.id === value) + '" data-action="merchant-editor-name-select" data-value="' + merchantEditorEsc(name.id) + '"><span class="merchant-editor-name-option__thumb"><img src="' + img(name.img || 'tag', 'tile', 32) + '" alt=""></span><span class="merchant-editor-name-option__copy"><b>' + merchantEditorEsc(name.name) + '</b><small>' + merchantEditorEsc(meta || 'رقم OEM يحدده مرجع القطعة') + '</small></span>' + (name.id === value ? '<span class="merchant-editor-name-option__check">' + ic('check',16) + '</span>' : '') + '</button>'; }).join('') : '<div class="merchant-editor-name-empty">جرّب كلمة أقرب، مثل «دينمو» أو «58101-3XA30».</div>') +
     '</div>';
 }
 function merchantEditorNamePicker(value){
   const selected = NAMES.find(name => name.id === value);
   const selectedName = selected ? merchantEditorEsc(selected.name) : 'اختَر اسم القطعة';
   const selectedOem = selected ? (merchantEditorDraft?.oem || merchantEditorNameOem(selected.id)) : '';
-  const selectedMeta = selected ? merchantEditorEsc([(selected.alt || []).slice(0, 2).join(' · '), selectedOem ? 'OEM ' + selectedOem : ''].filter(Boolean).join(' · ')) : 'ابحث بالاسم أو رقم OEM';
+  const selectedMeta = selected ? merchantEditorEsc([merchantEditorNameIsUniversal(selected.id) ? 'قطعة عامة' : 'توافق سيارة', (selected.alt || []).slice(0, 2).join(' · '), selectedOem ? 'OEM ' + selectedOem : ''].filter(Boolean).join(' · ')) : 'ابحث بالاسم أو رقم OEM';
   return '<div class="merchant-editor-name-picker' + (merchantEditorNameOpen ? ' is-open' : '') + '">' +
     '<input type="hidden" id="merchant-editor-name" data-editor-field="name" value="' + merchantEditorEsc(value) + '">' +
     '<button type="button" class="merchant-editor-combobox" data-action="merchant-editor-name-toggle" aria-haspopup="listbox" aria-expanded="' + merchantEditorNameOpen + '" aria-controls="merchant-editor-name-menu" aria-label="اسم القطعة أو رقم OEM من القائمة">' +
@@ -147,11 +166,12 @@ function merchantEditorFitmentBlock(draft){
   const name = NAMES.find(item => item.id === draft.name);
   const make = MAKES.find(item => item.id === draft.mk);
   const model = make?.models?.find(item => item.id === draft.md);
-  const fitment = draft.universal ? 'يناسب معظم السيارات' : (make && model && draft.years ? make.name + ' · ' + model.name + ' · ' + draft.years : 'اختَر الماركة والموديل والسنوات');
+  const universal = merchantEditorNameIsUniversal(draft.name) || draft.universal;
+  const fitment = universal ? 'يناسب معظم السيارات' : (make && model && draft.years ? make.name + ' · ' + model.name + ' · ' + draft.years : 'اختَر الماركة والموديل والسنوات');
   return '<section class="merchant-editor-card" aria-labelledby="merchant-editor-fitment-title">' +
-    '<div class="merchant-editor-section-head"><div><h2 id="merchant-editor-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">' + (draft.universal ? 'عامّة' : 'سيارة واحدة') + '</span></div>' +
-    '<div class="merchant-editor-fitment-preview"><span>' + ic('car',19) + '</span><div><b>' + merchantEditorEsc(name?.name || 'اختَر الاسم أولًا') + '</b><small>' + merchantEditorEsc(fitment) + '</small></div><button type="button" data-action="merchant-editor-toggle-universal" aria-pressed="' + draft.universal + '">' + (draft.universal ? 'تحديد سيارة' : 'قطعة عامّة') + '</button></div>' +
-    (draft.universal ? '<p class="merchant-editor-helper-box">هذه القطعة لا ترتبط بموديل واحد. تأكد أن الوصف يوضح المقاس أو اللزوجة أو طريقة التركيب.</p>' :
+    '<div class="merchant-editor-section-head"><div><h2 id="merchant-editor-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">' + (universal ? 'عامّة' : 'توافق محدد') + '</span></div>' +
+    '<div class="merchant-editor-fitment-preview"><span class="merchant-editor-fitment-icon">' + ic('car',19) + '</span><div><b>' + merchantEditorEsc(name?.name || 'اختَر الاسم أولًا') + '</b><small>' + merchantEditorEsc(fitment) + '</small></div><span class="merchant-editor-fitment-type merchant-editor-fitment-type--' + (universal ? 'universal' : 'specific') + '">' + (universal ? 'قطعة عامة' : 'توافق سيارة') + '</span></div>' +
+    (universal ? '<p class="merchant-editor-helper-box">هذه القطعة مصنّفة عامة تلقائيًا من الكتالوج، لذلك لا نطلب ماركة أو موديل أو سنوات. وضّح المقاس أو اللزوجة أو طريقة التركيب في الوصف.</p>' :
       '<div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">' +
         merchantEditorControl('الماركة','<select id="merchant-editor-mk" data-editor-field="mk" required aria-required="true"><option value="">اختَر الماركة</option>' + merchantEditorMakeOptions(draft.mk) + '</select>','اختيار من القائمة.',true,'merchant-editor-mk') +
         merchantEditorControl('الموديل','<select id="merchant-editor-md" data-editor-field="md" required aria-required="true" ' + (draft.mk ? '' : 'disabled') + '><option value="">' + (draft.mk ? 'اختَر الموديل' : 'اختَر الماركة أولًا') + '</option>' + modelOptions + '</select>','اختيار من القائمة.',true,'merchant-editor-md') +
@@ -301,6 +321,11 @@ document.addEventListener('click', event => {
     merchantEditorReadForm();
     merchantEditorDraft.name = target.dataset.value || '';
     merchantEditorDraft.oem = merchantEditorNameOem(merchantEditorDraft.name);
+    merchantEditorDraft.universal = merchantEditorNameIsUniversal(merchantEditorDraft.name);
+    const selectedFitment = merchantEditorNameFitment(merchantEditorDraft.name, merchantEditorDraft.oem);
+    merchantEditorDraft.mk = selectedFitment?.mk || '';
+    merchantEditorDraft.md = selectedFitment?.md || '';
+    merchantEditorDraft.years = selectedFitment?.years || '';
     merchantEditorNameOpen = false;
     merchantEditorNameQuery = '';
     merchantEditorRender();
