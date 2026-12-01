@@ -4,6 +4,11 @@
   --sp-color-brand-charcoal: #111c20;
   --sp-color-signal-lime: #d9ff65;
   --sp-color-signal-ink: #172015;
+  /* Semantic brand roles: keep screen-level UI tied to the approved Spary palette. */
+  --sp-color-primary: var(--sp-color-brand-charcoal);
+  --sp-color-on-primary: var(--sp-color-hero-text);
+  --sp-color-secondary: var(--sp-color-signal-lime);
+  --sp-color-on-secondary: var(--sp-color-signal-ink);
   --sp-color-paper: #f5f6f0;
   --sp-color-surface: #ffffff;
   --sp-color-soft-surface: #edf0e7;
