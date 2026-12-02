@@ -27,7 +27,7 @@
 .my-car-page-hero { padding: 13px var(--sp-gutter-page) 17px; border-radius: 0 0 30px 30px; box-shadow: 0 16px 30px -22px rgba(17,28,32,.52); }
 .my-car-page-hero .surface-page-top { min-height: 44px; }
 .my-car-page-hero .surface-page-brand { color: var(--sp-color-signal-lime); }
-.my-car-page-hero .surface-page-brand > svg { width: 24px; height: 24px; }
+.my-car-page-hero .surface-page-brand > svg { width: 40px; height: 40px; }
 .my-car-page-hero .surface-page-copy { padding: 25px 0 14px; }
 .my-car-page-hero .surface-page-copy h1 { font-size: 29px; font-weight: 700; letter-spacing: -.65px; }
 .my-car-page-hero .surface-page-copy p { max-width: 310px; }
