@@ -49,8 +49,8 @@
     return `<header class="surface-page-hero surface-page-hero--generic my-car-page-hero">
       <div class="surface-page-top">
         <button class="surface-top-action" data-action="back" aria-label="رجوع">${carIcon('back')}</button>
-        <div class="surface-page-brand surface-page-brand--page-title">${carIcon('car',24)}<span>سيارتي</span></div>
-        <div class="surface-page-top-actions"><span class="surface-top-action my-car-top-mark" aria-hidden="true">${carIcon('car',18)}</span></div>
+      <div class="surface-page-brand surface-page-brand--page-title">${carIcon('vehicle',40)}<span>سيارتي</span></div>
+        <div class="surface-page-top-actions"><span class="surface-top-action my-car-top-mark" aria-hidden="true">${carIcon('vehicle',18)}</span></div>
       </div>
       <div class="surface-page-copy"><h1>سيارتك، <em>وصلة أدق.</em></h1><p>${copy}</p></div>
       <div class="surface-page-context surface-page-context--static my-car-context"><span class="surface-page-context__icon">${carIcon('shield',18)}</span><span class="surface-page-context__copy"><small>تفضيل بحث خاص بحسابك</small><b>نستخدمه لمطابقة القطع والعروض</b></span><span class="my-car-context-dot"></span></div>
@@ -90,10 +90,10 @@
   }
   function carSummary(){
     const mk=makeRecord(ui.car.mk),md=modelRecord(ui.car.mk,ui.car.md);
-    return `<section class="my-car-selected" aria-labelledby="selected-car-title"><div class="my-car-selected-head"><div class="my-car-vehicle-mark">${carIcon('car',30)}</div><div><span class="my-car-eyebrow">السيارة المفضّلة</span><h2 id="selected-car-title">${carEsc(selectedCarName(ui.car))}</h2><p>هذه السيارة مستخدمة لمطابقة القطع والعروض المناسبة.</p></div><span class="my-car-favorite">${carIcon('check',13)}محددة</span></div><div class="my-car-detail-grid"><div><span>الصانع</span><b>${carEsc(mk?.name||ui.car.mk)}</b></div><div><span>الموديل</span><b>${carEsc(md?.name||ui.car.md)}</b></div><div><span>سنة الصنع</span><b>${carEsc(ui.car.yr)}</b></div></div><div class="my-car-selected-actions"><button type="button" class="primary" data-action="change-car">${carIcon('swap',17)}تغيير السيارة</button><button type="button" class="secondary" data-action="clear-car">إزالة التفضيل</button></div></section>`;
+    return `<section class="my-car-selected" aria-labelledby="selected-car-title"><div class="my-car-selected-head"><div class="my-car-vehicle-mark">${carIcon('vehicle',30)}</div><div><span class="my-car-eyebrow">السيارة المفضّلة</span><h2 id="selected-car-title">${carEsc(selectedCarName(ui.car))}</h2><p>هذه السيارة مستخدمة لمطابقة القطع والعروض المناسبة.</p></div><span class="my-car-favorite">${carIcon('check',13)}محددة</span></div><div class="my-car-detail-grid"><div><span>الصانع</span><b>${carEsc(mk?.name||ui.car.mk)}</b></div><div><span>الموديل</span><b>${carEsc(md?.name||ui.car.md)}</b></div><div><span>سنة الصنع</span><b>${carEsc(ui.car.yr)}</b></div></div><div class="my-car-selected-actions"><button type="button" class="primary" data-action="change-car">${carIcon('swap',17)}تغيير السيارة</button><button type="button" class="secondary" data-action="clear-car">إزالة التفضيل</button></div></section>`;
   }
   function emptyState(){
-    return `<section class="my-car-empty"><div class="my-car-empty-art"><span>${carIcon('car',35)}</span><i></i><i></i></div><span class="my-car-eyebrow">ما في سيارة محددة</span><h2>خلّي البحث يعرف سيارتك</h2><p>اختَر الصانع والموديل وسنة الصنع، وبتصير القطع والعروض المطابقة أسهل بالوصول.</p><button type="button" class="primary" data-action="start-picker">${carIcon('plus',17)}تعيين السيارة المفضّلة</button><small>${carIcon('info',14)}يمكنك تغييرها بأي وقت من حسابك.</small></section>`;
+    return `<section class="my-car-empty"><div class="my-car-empty-art"><span>${carIcon('vehicle',35)}</span><i></i><i></i></div><span class="my-car-eyebrow">ما في سيارة محددة</span><h2>خلّي البحث يعرف سيارتك</h2><p>اختَر الصانع والموديل وسنة الصنع، وبتصير القطع والعروض المطابقة أسهل بالوصول.</p><button type="button" class="primary" data-action="start-picker">${carIcon('plus',17)}تعيين السيارة المفضّلة</button><small>${carIcon('info',14)}يمكنك تغييرها بأي وقت من حسابك.</small></section>`;
   }
   function guestState(){return `<section class="my-car-gate"><div class="my-car-gate-icon">${carIcon('user',29)}</div><span class="my-car-eyebrow">ميزة للحساب المسجّل</span><h2>سجّل دخولك لتحفظ سيارتك</h2><p>سيارتك المفضّلة ترتبط بحسابك حتى تبقى متاحة معك أثناء البحث والشراء.</p><button type="button" class="primary" data-action="login">الدخول برقم الموبايل${carIcon('chev',16)}</button></section>`;}
   function loadingState(){return `<section class="my-car-loading" aria-label="جارٍ تحميل السيارة"><i></i><i></i><i></i><div></div><div></div><div></div></section>`;}

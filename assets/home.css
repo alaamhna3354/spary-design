@@ -1109,7 +1109,12 @@
 .svc-km{position:absolute;top:6px;inset-inline-end:6px;display:grid;justify-items:center;min-width:38px;padding:2px 6px 3px;border-radius:9px 9px 5px 5px;border-top:4px solid var(--signal);background:#fff;color:#111c20;font-size:var(--fs-xs);font-weight:600;line-height:1.2;box-shadow:0 6px 12px -6px #0009}
 .svc-km b{font-size:var(--fs-sm);font-weight:700}
 .svc-copy{display:grid;gap:3px;min-width:0;padding-top:2px}
-.svc-tag{justify-self:start;padding:1px 9px;border-radius:999px;background:var(--signal);color:var(--signal-ink);font-size:var(--fs-xs);font-weight:600}
+.svc-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex-wrap:wrap}
+.svc-tag{justify-self:start;padding:1px 9px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--text);font-size:var(--fs-xs);font-weight:600}
+.svc-availability{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--signal-ink);font-size:var(--fs-xs);font-weight:700;line-height:1.45;white-space:nowrap}
+.svc-availability svg{flex:none}
+.svc-availability--available{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.svc-availability--unavailable{background:color-mix(in srgb,var(--warm) 10%,var(--surface));color:var(--warm);border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
 .svc-name{font-size:var(--fs-md);font-weight:700;line-height:1.4}
 .svc-desc{font-size:var(--fs-sm);line-height:1.55;color:var(--muted)}
 .svc-place{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);color:var(--muted)}
