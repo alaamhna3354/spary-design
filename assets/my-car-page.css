@@ -53,7 +53,7 @@
 .my-car-selected h2 { font-size: 18px; overflow-wrap: anywhere; }
 .my-car-selected-head p { font-size: 11px; }
 .my-car-favorite { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 5px 8px; border: 1px solid #d9ff6566; border-radius: 999px; color: var(--sp-color-signal-ink); background: var(--sp-color-signal-lime); font-size: 9px; font-weight: 800; }
-.my-car-detail-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--sp-color-line); }
+.my-car-detail-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--sp-color-line); }
 .my-car-detail-grid > div { min-width: 0; padding: 9px 8px; border-radius: 13px; background: var(--sp-color-soft-surface); text-align: right; }
 .my-car-detail-grid span, .my-car-detail-grid b { display: block; }
 .my-car-detail-grid span { color: var(--sp-color-muted); font-size: 9px; }
@@ -83,11 +83,11 @@
 .my-car-saving b { font-size: 13px; }
 .my-car-saving small { color: var(--sp-color-muted); font-size: 10px; }
 @keyframes my-car-pulse { 50% { transform: scale(.92); opacity: .72; } }
-.my-car-steps { display: grid; grid-template-columns: minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr); align-items: center; gap: 5px; margin-bottom: 15px; }
+.my-car-steps { display: grid; grid-template-columns: minmax(0,1fr) 8px minmax(0,1fr) 8px minmax(0,1fr) 8px minmax(0,1fr); align-items: center; gap: 4px; margin-bottom: 15px; }
 .my-car-steps > i { display: block; height: 1px; background: var(--sp-color-line); }
 .my-car-step { display: flex; min-width: 0; align-items: center; gap: 5px; padding: 4px 0; border: 0; background: transparent; color: var(--sp-color-muted); text-align: start; }
 .my-car-step span { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border: 1px solid var(--sp-color-line); border-radius: 50%; font-size: 9px; }
-.my-car-step b { overflow: hidden; font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.my-car-step b { overflow: hidden; font-size: 8px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .my-car-step.is-active { color: var(--sp-color-text); }
 .my-car-step.is-active span, .my-car-step.is-complete span { border-color: var(--sp-color-signal-lime); background: var(--sp-color-signal-lime); color: var(--sp-color-signal-ink); }
 .my-car-step:disabled { opacity: .45; cursor: not-allowed; }
