@@ -24,6 +24,7 @@
     box: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-box"></use></svg>',
     clipboard: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-clipboard"></use></svg>',
     tag: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-tag"></use></svg>',
+    plus: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-plus"></use></svg>',
     shield: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-shield"></use></svg>',
     clock: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-clock"></use></svg>',
     chevron: '<svg class="supplier-icon" aria-hidden="true"><use href="#supplier-space-chevron"></use></svg>',
@@ -43,6 +44,7 @@
     <symbol id="supplier-space-box" viewBox="0 0 24 24"><path d="m4 8.5 8-4.5 8 4.5v8L12 21l-8-4.5v-8Z"/><path d="m4.5 8.7 7.5 4.3 7.5-4.3M12 13v8"/></symbol>
     <symbol id="supplier-space-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></symbol>
     <symbol id="supplier-space-tag" viewBox="0 0 24 24"><path d="M20 13.5 13.5 20 4 10.5V4h6.5L20 13.5Z"/><circle cx="8" cy="8" r="1"/></symbol>
+    <symbol id="supplier-space-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="supplier-space-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.2 8.3-8 10-4.8-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></symbol>
     <symbol id="supplier-space-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="supplier-space-chevron" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
@@ -77,7 +79,7 @@
         <span class="st-profile"><span class="my-seal supplier-identity__mark" aria-hidden="true"><b>أ</b><span class="supplier-identity__icon">${icons.box}</span></span></span>
         <div><span class="st-kicker">مساحة المورّد على Spary</span><h1>شركة الوصلة لقطع الغيار بالجملة</h1><p>توريد للتجّار المقبولين · عمّان</p></div>
       </div>
-      <div class="st-plan supplier-commercial${commercialClass}"><span>${icons.tag}النموذج التجاري</span><b>عمولة على البيع</b><small class="st-plan-note">${commercialNote}</small><button class="st-plan-go" type="button" data-action="discounts">خصومات التجار${icons.chevron}</button></div>
+      <div class="st-plan supplier-commercial${commercialClass}"><span>${icons.tag}النموذج التجاري</span><b>عمولة على البيع</b><small class="st-plan-note">${commercialNote}</small></div>
     </section>`;
   };
 
@@ -101,7 +103,7 @@
   const overview = () => `<section class="section st-pulse supplier-pulse" aria-labelledby="supplier-pulse-title">
     <span class="st-pulse-watermark supplier-pulse-watermark" aria-hidden="true">${icons.box}</span>
     <div class="st-pulse-head"><h2 id="supplier-pulse-title">نشاط <em>التوريد</em></h2></div>
-    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}خصومات سارية</span><b class="num">3</b></div><div class="st-stat supplier-model-stat"><span>${icons.tag}النموذج التجاري</span><b>عمولة</b><em>على كل قطعة مباعة</em></div></div>
+    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}خصومات سارية</span><b class="num">3</b></div></div>
   </section>`;
   const dashboard = () => `<main class="supplier-main">
     ${notice()}
@@ -113,13 +115,13 @@
   const runtime = data => `<main class="supplier-state supplier-state--${data.tone}"><span class="supplier-state__icon">${icons[data.icon]}</span><h2>${data.title}</h2><p>${data.copy}</p><p class="supplier-state__meta">${data.meta}</p><div class="supplier-state__actions">${primary(data.primary, data.action, data.action === 'shop' ? 'cart' : data.icon)}${secondary(data.secondary, data.secondaryAction)}</div></main>`;
   const customerGuard = () => runtime({ tone: 'permission', icon: 'shield', title: 'مساحة المورد غير متاحة للزبون', copy: 'أنت الآن في تجربة الزبون، لذلك لا نعرض كتالوج المورد أو أسعاره أو طلبات التجار هنا.', meta: 'بدّل إلى دور المورد المقبول من مفتاح الأدوار عندما تريد إدارة التوريد.', primary: 'أتسوّق لنفسي', action: 'shop', secondary: 'العودة إلى حسابي', secondaryAction: 'account' });
   const loading = () => `<main class="supplier-skeleton" aria-label="جارٍ تحميل مساحة المورد" aria-busy="true"><span class="supplier-skeleton__line supplier-skeleton__line--short"></span><span class="supplier-skeleton__line"></span><span class="supplier-skeleton__hero"></span><span class="supplier-skeleton__line supplier-skeleton__line--short"></span><span class="supplier-skeleton__row"></span><span class="supplier-skeleton__row"></span></main>`;
-  const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${icons.box}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="orders">${icons.clipboard}<span class="nav-label">الطلبات</span></button><button class="nav-item nav-home" type="button" data-action="home" aria-current="page"><span class="home-disc">${icons.store}</span><span class="nav-label">المورّد</span></button><button class="nav-item" type="button" data-action="discounts">${icons.tag}<span class="nav-label">خصومات التجار</span></button><button class="nav-item" type="button" data-action="account">${icons.user}<span class="nav-label">حسابي</span></button></nav>`;
+  const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${icons.box}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="add-piece">${icons.plus}<span class="nav-label">إضافة قطعة</span></button><button class="nav-item nav-home" type="button" data-action="home" aria-current="page"><span class="home-disc">${icons.store}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders">${icons.clipboard}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${icons.user}<span class="nav-label">حسابي</span></button></nav>`;
 
   function render() {
     const runtimeData = {
       error: { tone: 'error', icon: 'alert', title: 'تعذّر تحميل مساحة المورد', copy: 'حدث خلل مؤقت أثناء جلب النشاط. لم نغيّر حالة الطلبات أو الكتالوج محليًا.', meta: 'جرّب مرة ثانية، وسيعود المصدر المعتمد لتحديث الحالة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
       offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'نعرض سياقك الأخير عندما يتوفر، لكن لا نؤكد طلبًا أو نحدّث سعرًا دون اتصال.', meta: 'تحقق من الشبكة ثم أعد المحاولة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
-      expired: { tone: 'warm', icon: 'tag', title: 'خصومات التجار تحتاج مراجعة', copy: 'راجع شرائح الكمية والأسعار المنشورة قبل استقبال طلبات جديدة من التجّار.', meta: 'يبقى الكتالوج والطلبات السابقة محفوظة أثناء المراجعة.', primary: 'فتح خصومات التجار', action: 'discounts', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
+      expired: { tone: 'warm', icon: 'tag', title: 'شرائح السعر تحتاج مراجعة', copy: 'راجع شرائح الكمية والأسعار المنشورة قبل استقبال طلبات جديدة من التجّار.', meta: 'يبقى الكتالوج والطلبات السابقة محفوظة أثناء المراجعة.', primary: 'فتح الكتالوج', action: 'catalog', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
       unauthorized: { tone: 'error', icon: 'lock', title: 'لا تملك صلاحية مساحة المورد', copy: 'هذه المساحة مرتبطة بحساب مورد مقبول. لا نعتمد على إخفاء الواجهة لحماية البيانات.', meta: 'تحقق من الحساب الحالي؛ الخادم هو مصدر قرار الوصول.', primary: 'العودة إلى حسابي', action: 'account', secondary: 'العودة للتسوّق', secondaryAction: 'shop' }
     };
     const isProtected = isCustomerView || state === 'unauthorized';
@@ -168,9 +170,9 @@
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier'); return; }
     if (action === 'shop') { route(rootFor('customer')); return; }
     if (action === 'catalog') { route(`../SUP-03-supplier-catalog/index.html?from=supplier-space${state === 'empty' ? '&state=empty' : ''}`); return; }
+    if (action === 'add-piece') { route('../SUP-03-supplier-catalog/edit.html?mode=add&from=supplier-space'); return; }
     if (action === 'orders') { route(`../SUP-04-supplier-orders/index.html?from=supplier-space${ordersView === 'empty' ? '&state=empty' : ''}`); return; }
-    if (action === 'discounts') { route('../SUP-03-supplier-catalog/index.html?from=supplier-space&filter=discounted'); return; }
-    const labels = { orders: 'طلبات التجّار', catalog: 'كتالوج المورد وأسعاره', discounts: 'خصومات التجّار', notifications: 'إشعارات المورد' };
+    const labels = { orders: 'طلبات التجّار', catalog: 'كتالوج المورد وأسعاره', 'add-piece': 'إضافة قطعة', notifications: 'إشعارات المورد' };
     if (labels[action]) say(`${labels[action]} هي الواجهة التالية ضمن المسار، وتحفظ هذه الصفحة سياق المورد.`);
   });
 

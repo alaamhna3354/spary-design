@@ -122,12 +122,13 @@
 .merchant-editor-trust-note b,.merchant-editor-trust-note small{display:block}
 .merchant-editor-trust-note b{font-size:11px}
 .merchant-editor-trust-note small{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.7}
-.merchant-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 20px -22px #111c2099}
-.merchant-editor-actions>div:first-child{min-width:0}
+.merchant-editor-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;margin-top:2px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 20px -22px #111c2099}
+.merchant-editor-actions>div:first-child{width:100%;min-width:0}
 .merchant-editor-actions>div:first-child span,.merchant-editor-actions>div:first-child small{display:block}
 .merchant-editor-actions>div:first-child span{font-size:11px;font-weight:600}
 .merchant-editor-actions>div:first-child small{margin-top:4px;color:var(--muted);font-size:10px}
-.merchant-editor-actions__buttons{display:flex;gap:5px;flex:none}
+.merchant-editor-actions__buttons{display:flex;justify-content:stretch;width:100%;gap:5px}
+.merchant-editor-actions__buttons>button{flex:1;min-width:0}
 .merchant-editor-primary,.merchant-editor-secondary{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:0 13px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
 .merchant-editor-primary{border:1px solid var(--merchant-editor-primary,var(--brand));background:var(--merchant-editor-secondary,var(--signal));color:var(--merchant-editor-on-secondary,var(--signal-ink));box-shadow:0 8px 16px -12px #111c20cc}
 .merchant-editor-secondary{border:1px solid color-mix(in srgb,var(--merchant-editor-primary,var(--brand)) 42%,var(--line));background:var(--surface);color:var(--merchant-editor-primary,var(--brand))}
@@ -149,7 +150,7 @@
   .merchant-editor-photo-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(58px,1fr);gap:5px}
   .merchant-editor-photo--primary{min-height:128px}
   .merchant-editor-actions{padding:11px}
-  .merchant-editor-actions>div:first-child{display:none}
+  .merchant-editor-actions>div:first-child{display:block}
   .merchant-editor-actions__buttons{width:100%}
   .merchant-editor-actions__buttons button{flex:1}
 }

@@ -35,7 +35,8 @@
     store: '<path d="M4 10v10h16V10M3 5h18l-1 5H4L3 5ZM9 20v-6h6v6"/><path d="M4 10c0 1.3 1 2 2.2 2 1.2 0 2.1-.7 2.4-1.6.4.9 1.3 1.6 2.5 1.6s2.1-.7 2.5-1.6c.3.9 1.2 1.6 2.4 1.6 1.2 0 2.2-.7 2.2-2"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
-    chevron: '<path d="m15 5-7 7 7 7"/>'
+    chevron: '<path d="m15 5-7 7 7 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
   };
   const ico = (name, size = 20, className = '') => `<svg class="supplier-orders-icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || ''}</svg>`;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -52,7 +53,7 @@
     pending: { icon: 'clock', label: 'بانتظار ردّك', tone: 'pending' },
     accepted: { icon: 'check', label: 'مؤكّد', tone: 'accepted' },
     delivering: { icon: 'truck', label: 'قيد التسليم', tone: 'delivering' },
-    delivered: { icon: 'check', label: 'تم التسليم', tone: 'delivered' },
+    delivered: { icon: 'check', label: 'استلمت شركة التوصيل', tone: 'delivered' },
     declined: { icon: 'x', label: 'اعتذرت عن الطلب', tone: 'declined' },
     expired: { icon: 'clock', label: 'انتهت المهلة', tone: 'expired' }
   };
@@ -78,7 +79,7 @@
 
   const hero = list => {
     const count = pending(list).length;
-    return `<section class="supplier-orders-hero" aria-labelledby="supplier-orders-hero-title"><span class="supplier-orders-hero__watermark" aria-hidden="true">${ico('clipboard', 166)}</span><div><h2 id="supplier-orders-hero-title">قرارك السريع، <em>يبني الثقة.</em></h2><p>راجع طلب التاجر، أكّد التوفّر أو اعتذر بوضوح، ثم حدّث التسليم بعد تجهيز البضاعة.</p><span class="supplier-orders-hero__note">${ico(count ? 'clock' : 'check', 16)}${count ? `${count} بانتظار ردّك · ابدأ بالأقرب لانتهاء المهلة` : 'الطابور هادئ · سننبهك عند وصول طلب جديد'}</span></div></section>`;
+    return `<section class="supplier-orders-hero" aria-labelledby="supplier-orders-hero-title"><span class="supplier-orders-hero__watermark" aria-hidden="true">${ico('clipboard', 166)}</span><div><h2 id="supplier-orders-hero-title">قرارك السريع، <em>يبني الثقة.</em></h2><p>راجع طلب التاجر، أكّد التوفّر، ثم سلّم القطع لشركة التوصيل المعتمدة فقط.</p><span class="supplier-orders-hero__note">${ico(count ? 'clock' : 'check', 16)}${count ? `${count} بانتظار ردّك · ابدأ بالأقرب لانتهاء المهلة` : 'الطابور هادئ · سننبهك عند وصول طلب جديد'}</span></div></section>`;
   };
 
   const summary = list => `<div class="supplier-orders-summary" aria-label="ملخص طلبات التجار"><span><b>${pending(list).length}</b><small>بانتظار ردّك</small></span><i aria-hidden="true"></i><span><b>${active(list).length}</b><small>قيد التوريد</small></span><i aria-hidden="true"></i><span><b>${closed(list).length}</b><small>أُغلقت</small></span></div>`;
@@ -95,7 +96,7 @@
   const cardActions = order => {
     if (state === 'offline') return `<div class="supplier-order-actions"><button type="button" class="supplier-orders-secondary" data-action="open-detail" data-id="${order.id}">عرض التفاصيل${ico('chevron', 15)}</button></div>`;
     if (order.status === 'pending') return `<div class="supplier-order-actions"><button type="button" class="supplier-orders-primary" data-action="open-detail" data-id="${order.id}">راجع الطلب${ico('chevron', 15)}</button></div>`;
-    if (['accepted', 'delivering'].includes(order.status)) return `<div class="supplier-order-actions"><button type="button" class="supplier-orders-primary" data-action="open-detail" data-id="${order.id}">${order.status === 'accepted' ? 'حدّث التسليم' : 'تأكيد التسليم'}${ico('chevron', 15)}</button></div>`;
+    if (['accepted', 'delivering'].includes(order.status)) return `<div class="supplier-order-actions"><button type="button" class="supplier-orders-primary" data-action="open-detail" data-id="${order.id}">${order.status === 'accepted' ? 'تسليم لشركة التوصيل' : 'تأكيد استلام شركة التوصيل'}${ico('chevron', 15)}</button></div>`;
     return `<div class="supplier-order-actions"><button type="button" class="supplier-orders-secondary" data-action="open-detail" data-id="${order.id}">عرض التفاصيل${ico('chevron', 15)}</button></div>`;
   };
 
@@ -107,7 +108,7 @@
       <div class="supplier-order-merchant"><span class="supplier-order-merchant__avatar" aria-hidden="true">${esc(order.merchant.slice(0, 1))}</span><div><b>${esc(order.merchant)}</b><small>${esc(order.area)} · تاجر مقبول</small></div></div>
       <div class="supplier-order-part"><span class="supplier-order-part__media"><img src="${order.image}" alt="" loading="lazy"></span><div><b>${esc(order.item)}</b><small dir="ltr">${esc(order.fit)}</small><span class="supplier-order-part__meta"><strong>${esc(order.qty)}</strong></span></div></div>
       ${total(order)}
-      ${pendingOrder ? deadline(order) : `<p class="supplier-order-result">${ico(meta.icon, 15)}${order.status === 'accepted' ? 'تم تأكيد الطلب. جهّز القطع ثم حدّد طريقة التسليم.' : order.status === 'delivering' ? 'الطلب قيد التسليم خارج المنصة، وستبقى الحالة محفوظة هنا.' : order.status === 'delivered' ? 'تم تسجيل التسليم. أي دفع أو نقص أو تالف يبقى بالاتفاق بينكما خارج المنصة.' : order.status === 'declined' ? 'اعتذرت عن الطلب، وأُبلغ التاجر ليبحث عن مورد بديل.' : 'انتهت مهلة القرار دون تأكيد الطلب.'}</p>`}
+      ${pendingOrder ? deadline(order) : `<p class="supplier-order-result">${ico(meta.icon, 15)}${order.status === 'accepted' ? 'تم تأكيد الطلب. جهّز القطع وسلّمها لشركة التوصيل المعتمدة فقط.' : order.status === 'delivering' ? 'تسلّمت شركة التوصيل الطلب، وستبقى الحالة محفوظة هنا.' : order.status === 'delivered' ? 'تم تسجيل استلام شركة التوصيل. أي دفع أو نقص أو تالف يبقى بالاتفاق بينكما خارج المنصة.' : order.status === 'declined' ? 'اعتذرت عن الطلب، وأُبلغ التاجر ليبحث عن مورد بديل.' : 'انتهت مهلة القرار دون تأكيد الطلب.'}</p>`}
       ${cardActions(order)}
     </article>`;
   };
@@ -135,9 +136,10 @@
     if (!order) return '';
     const meta = statusFor(order);
     const pendingOrder = order.status === 'pending';
-    const acceptedOrder = ['accepted', 'delivering'].includes(order.status);
-    const detailNote = order.status === 'delivered' ? 'تم التسليم وتبقى تفاصيل الدفع أو النقص أو التالف بالاتفاق بينكما خارج المنصة.' : ['declined', 'expired'].includes(order.status) ? 'هذه حالة نهائية؛ لا يمكن إعادة فتح القرار من هذه الصفحة.' : 'يمكنك تحديث حالة التسليم هنا، بينما يبقى التواصل والدفع خارج المنصة.';
-    const actions = state === 'offline' ? '<p class="supplier-order-detail-note">أنت دون اتصال؛ نعرض التفاصيل فقط ولا نرسل أي قرار حتى تعود الشبكة.</p>' : declineConfirm ? `<div class="supplier-orders-confirm" role="alert"><b>متأكد من الاعتذار؟</b><span>سنبلغ التاجر ليبحث عن مورد بديل. لا يمكن التراجع عن القرار هنا.</span><div><button type="button" class="supplier-orders-secondary" data-action="cancel-decline">رجوع</button><button type="button" class="supplier-orders-danger" data-action="confirm-decline" data-id="${order.id}">نعم، اعتذر</button></div></div>` : pendingOrder ? `<div class="supplier-order-detail-actions"><button type="button" class="supplier-orders-secondary" data-action="decline">اعتذر عن الطلب</button><button type="button" class="supplier-orders-primary" data-action="accept" data-id="${order.id}">${ico('check', 16)}تأكيد التوفّر</button></div>` : acceptedOrder ? `<div class="supplier-order-detail-actions"><button type="button" class="supplier-orders-secondary" data-action="handoff" data-id="${order.id}">${ico('truck', 16)}سلّمت لشركة توصيل</button><button type="button" class="supplier-orders-primary" data-action="delivered" data-id="${order.id}">${ico('check', 16)}تم التسليم</button></div>` : '';
+    const acceptedOrder = order.status === 'accepted';
+    const deliveringOrder = order.status === 'delivering';
+    const detailNote = order.status === 'delivered' ? 'استلمت شركة التوصيل الطلب. تبقى تفاصيل الدفع أو النقص أو التالف بالاتفاق التشغيلي خارج المنصة.' : ['declined', 'expired'].includes(order.status) ? 'هذه حالة نهائية؛ لا يمكن إعادة فتح القرار من هذه الصفحة.' : 'سلّم الطلب لشركة التوصيل المعتمدة فقط، بينما يبقى التواصل والدفع خارج المنصة.';
+    const actions = state === 'offline' ? '<p class="supplier-order-detail-note">أنت دون اتصال؛ نعرض التفاصيل فقط ولا نرسل أي قرار حتى تعود الشبكة.</p>' : declineConfirm ? `<div class="supplier-orders-confirm" role="alert"><b>متأكد من الاعتذار؟</b><span>سنبلغ التاجر ليبحث عن مورد بديل. لا يمكن التراجع عن القرار هنا.</span><div><button type="button" class="supplier-orders-secondary" data-action="cancel-decline">رجوع</button><button type="button" class="supplier-orders-danger" data-action="confirm-decline" data-id="${order.id}">نعم، اعتذر</button></div></div>` : pendingOrder ? `<div class="supplier-order-detail-actions"><button type="button" class="supplier-orders-secondary" data-action="decline">اعتذر عن الطلب</button><button type="button" class="supplier-orders-primary" data-action="accept" data-id="${order.id}">${ico('check', 16)}تأكيد التوفّر</button></div>` : acceptedOrder ? `<div class="supplier-order-detail-actions supplier-order-detail-actions--single"><button type="button" class="supplier-orders-primary" data-action="handoff" data-id="${order.id}">${ico('truck', 16)}تسليم الطلب لشركة التوصيل</button></div>` : deliveringOrder ? `<div class="supplier-order-detail-actions supplier-order-detail-actions--single"><button type="button" class="supplier-orders-primary" data-action="delivered" data-id="${order.id}">${ico('check', 16)}تأكيد استلام شركة التوصيل</button></div>` : '';
     return `<div class="supplier-orders-backdrop" data-action="close-detail"></div><section class="supplier-orders-detail" role="dialog" aria-modal="true" aria-labelledby="supplier-order-detail-title"><div class="supplier-orders-detail__handle" aria-hidden="true"></div><header><div><span>تفاصيل الطلب</span><h2 id="supplier-order-detail-title">طلب ${esc(order.id)}</h2></div><button type="button" class="supplier-orders-detail__close" data-action="close-detail" aria-label="إغلاق">${ico('x', 20)}</button></header><div class="supplier-orders-detail__status supplier-order-status--${meta.tone}">${ico(meta.icon, 15)}${meta.label}<small>${esc(order.when)}</small></div><div class="supplier-orders-detail__merchant"><span class="supplier-order-merchant__avatar">${esc(order.merchant.slice(0, 1))}</span><div><b>${esc(order.merchant)}</b><small>${esc(order.area)} · تاجر مقبول</small></div></div><div class="supplier-orders-detail__part"><img src="${order.image}" alt=""><div><b>${esc(order.item)}</b><small dir="ltr">${esc(order.fit)}</small><span>${esc(order.qty)}</span></div></div>${total(order)}${pendingOrder ? deadline(order) : `<p class="supplier-order-detail-note">${detailNote}</p>`}${actions}<p class="supplier-order-detail-privacy">${ico('shield', 14)}لا نعرض هذه البيانات للزبون؛ المورد وأسعاره محجوبون عن تجربة الشراء.</p></section>`;
   };
 
@@ -145,10 +147,10 @@
     const list = allOrders();
     const visible = visibleOrders();
     const filtered = filter !== 'all';
-    return `<main class="supplier-orders-main"><section class="supplier-orders-content">${hero(list)}${state === 'offline' ? offline() : ''}${summary(list)}<div class="supplier-orders-list-head"><h2>راجع، ثم <em>جاوب بوضوح.</em></h2><small>${visible.length} طلب</small></div>${filters(list)}<section class="supplier-orders-list" aria-label="قائمة طلبات التجار" aria-live="polite">${visible.length ? visible.map(card).join('') : empty(filtered)}</section><p class="supplier-orders-privacy-note">${ico('shield', 15)}<span>المورد وأسعاره لا يظهران للزبون. الدفع، النقص، والتالف تبقى بالاتفاق بين المورد والتاجر خارج المنصة.</span></p></section></main>`;
+    return `<main class="supplier-orders-main"><section class="supplier-orders-content">${hero(list)}${state === 'offline' ? offline() : ''}${summary(list)}<div class="supplier-orders-list-head"><div><span>سجل التوريد</span><h2>طلبات التجار <em>بخطوتك التالية.</em></h2></div><small>${visible.length} طلب</small></div>${filters(list)}<section class="supplier-orders-list" aria-label="قائمة طلبات التجار" aria-live="polite">${visible.length ? visible.map(card).join('') : empty(filtered)}</section><p class="supplier-orders-privacy-note">${ico('shield', 15)}<span>المورد وأسعاره لا يظهران للزبون. الدفع، النقص، والتالف تبقى بالاتفاق بين المورد والتاجر خارج المنصة.</span></p></section></main>`;
   };
 
-  const dock = () => `<nav class="dock supplier-orders-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${ico('box', 22)}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="orders" aria-current="page">${ico('clipboard', 22)}<span class="nav-label">الطلبات</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${ico('store', 40)}</span><span class="nav-label">المورّد</span></button><button class="nav-item" type="button" data-action="subscription">${ico('shield', 22)}<span class="nav-label">الباقة</span></button><button class="nav-item" type="button" data-action="account">${ico('user', 22)}<span class="nav-label">حسابي</span></button></nav>`;
+  const dock = () => `<nav class="dock supplier-orders-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${ico('box', 22)}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="add-piece">${ico('plus', 22)}<span class="nav-label">إضافة قطعة</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${ico('store', 40)}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders" aria-current="page">${ico('clipboard', 22)}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${ico('user', 22)}<span class="nav-label">حسابي</span></button></nav>`;
 
   function render() {
     const scrollTop = app.querySelector('.supplier-orders-scroll')?.scrollTop || 0;
@@ -205,15 +207,15 @@
     if (state === 'offline' && ['accept', 'confirm-decline', 'handoff', 'delivered'].includes(action)) return;
     if (action === 'accept' && order) { order.status = 'accepted'; selectedId = null; say('تم تأكيد توفّر القطع، وبلغنا التاجر.'); return; }
     if (action === 'confirm-decline' && order) { order.status = 'declined'; selectedId = null; declineConfirm = false; say('اعتذرت عن الطلب، وبلغنا التاجر بخيار مورد بديل.'); return; }
-    if (action === 'handoff' && order) { order.status = 'delivering'; selectedId = null; say('تم حفظ أن الطلب خرج للتسليم.'); return; }
-    if (action === 'delivered' && order) { order.status = 'delivered'; selectedId = null; say('تم تسجيل التسليم.'); return; }
+    if (action === 'handoff' && order) { order.status = 'delivering'; selectedId = null; say('تم حفظ تسليم الطلب لشركة التوصيل.'); return; }
+    if (action === 'delivered' && order) { order.status = 'delivered'; selectedId = null; say('تم تسجيل استلام شركة التوصيل.'); return; }
     if (action === 'retry') { state = 'loading'; render(); window.setTimeout(() => { state = 'default'; say('رجعنا آخر طلبات التجار.'); }, 700); return; }
     if (action === 'notifications') { route('../SH-07-notifications/index.html?from=header&role=supplier'); return; }
     if (action === 'back' || action === 'home') { route('../SUP-02-supplier-space/index.html'); return; }
     if (action === 'catalog') { route('../SUP-03-supplier-catalog/index.html?from=supplier-orders'); return; }
+    if (action === 'add-piece') { route('../SUP-03-supplier-catalog/edit.html?mode=add&from=supplier-orders'); return; }
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier-orders'); return; }
     if (action === 'shop') { route('../../index.html#as=customer'); return; }
-    if (action === 'subscription') { route('../SUP-05-supplier-subscription/index.html?from=supplier-orders'); return; }
     if (action === 'orders') { say('أنت في طلبات التجار الآن.'); }
   });
 

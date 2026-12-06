@@ -26,15 +26,17 @@
         <li><strong>المعاينة</strong><span>المحتوى تجريبي محلي، والوجهات والأحداث النهائية ترتبط بحالة العمل ومصدرها عند التنفيذ.</span></li>
       </ul>
       <nav class="page-preview__links" aria-label="مراجع الصفحة">
-        <a href="../../index.html">مركز المراجعة</a>
-        <a href="../../README.md">دليل النسخة</a>
-        <a href="../../guest.html?screen=account&amp;state=logged&amp;frame=1">حسابي</a>
+        <a href="handoff.md">ملاحظات handoff</a>
+        <a href="../../DESIGN-SCREEN-MAP.md">خريطة الصفحات</a>
+        <a href="../../FLUTTER-HANDOFF.md">Flutter handoff</a>
+        <a href="../SH-05-account/index.html?state=logged">حسابي</a>
       </nav>
       <nav class="legal-state-nav" aria-label="حالات معاينة SH-07">
         <span>حالات المعاينة</span>
-        <a href="?state=default&amp;role=customer">قائمة زبون</a>
-        <a href="?state=default&amp;role=merchant">قائمة تاجر</a>
-        <a href="?state=default&amp;role=supplier">قائمة مورّد</a>
+        <a href="?state=default&amp;role=customer&amp;roles=customer">زبون فقط</a>
+        <a href="?state=default&amp;role=merchant&amp;roles=customer%2Cmerchant">زبون + تاجر</a>
+        <a href="?state=default&amp;role=supplier&amp;roles=customer%2Cmerchant%2Csupplier">زبون + تاجر + مورّد</a>
+        <a href="?state=default&amp;role=supplier&amp;roles=customer%2Csupplier">زبون + مورّد</a>
         <a href="?state=default&amp;role=provider">قائمة مزود خدمة</a>
         <a href="?state=all-read&amp;role=customer">مقروءة</a>
         <a href="?state=settings&amp;role=customer">إعدادات القنوات</a>

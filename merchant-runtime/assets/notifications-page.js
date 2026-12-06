@@ -4,7 +4,32 @@
 
   const params = new URLSearchParams(location.search);
   const initialState = params.get('state') || 'default';
-  const role = params.get('role') || 'customer';
+  const requestedRole = params.get('role') || 'customer';
+  const validRoles = ['customer', 'merchant', 'supplier', 'provider'];
+  const personaRoleSets = {
+    customer: ['customer'],
+    'customer-merchant': ['customer', 'merchant'],
+    'customer-merchant-supplier': ['customer', 'merchant', 'supplier'],
+    'customer-supplier': ['customer', 'supplier'],
+    'customer-provider': ['customer', 'provider']
+  };
+  const requestedPersona = params.get('persona');
+  const roleSetParam = params.get('roles');
+  const parsedRoles = roleSetParam && roleSetParam !== 'multi'
+    ? roleSetParam.split(',').filter(roleId => validRoles.includes(roleId))
+    : [];
+  const inferredRoles = personaRoleSets[requestedPersona]
+    || (roleSetParam === 'multi'
+      ? (requestedRole === 'supplier' ? ['customer', 'merchant', 'supplier'] : ['customer', 'merchant'])
+      : requestedRole === 'merchant'
+        ? ['customer', 'merchant']
+        : requestedRole === 'supplier'
+          ? ['customer', 'supplier']
+          : requestedRole === 'provider'
+            ? ['customer', 'provider']
+            : ['customer']);
+  const availableRoles = [...new Set([...(parsedRoles.length ? parsedRoles : inferredRoles), requestedRole].filter(roleId => validRoles.includes(roleId)))];
+  const initialRole = availableRoles.includes(requestedRole) ? requestedRole : availableRoles[0] || 'customer';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[character]));
@@ -18,7 +43,8 @@
     settings: '<svg class="notification-icon" aria-hidden="true"><use href="#notification-i-settings"></use></svg>',
     check: '<svg class="notification-icon" aria-hidden="true"><use href="#notification-i-check"></use></svg>',
     alert: '<svg class="notification-icon" aria-hidden="true"><use href="#notification-i-alert"></use></svg>',
-    retry: '<svg class="notification-icon" aria-hidden="true"><use href="#notification-i-retry"></use></svg>'
+    retry: '<svg class="notification-icon" aria-hidden="true"><use href="#notification-i-retry"></use></svg>',
+    chevron: '<svg class="notification-icon" aria-hidden="true"><use href="#notification-i-chevron"></use></svg>'
   };
   const sprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="notification-i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -31,56 +57,80 @@
     <symbol id="notification-i-check" viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5"/></symbol>
     <symbol id="notification-i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3L12 4Z"/><path d="M12 9v4M12 17h.01"/></symbol>
     <symbol id="notification-i-retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.2-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.2 4.9L20 16M20 20v-4h-4"/></symbol>
+    <symbol id="notification-i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>`;
 
   const data = {
     customer: [
-      { id: 'order-received', type: 'orders', icon: 'order', title: 'استلمنا طلبك', copy: 'طلب رقم ١٠٤٢ بانتظار تأكيد التاجر.', time: 'منذ ١٨ دقيقة', unread: true },
+      { id: 'order-received', type: 'orders', icon: 'order', title: 'استلمنا طلبك', copy: 'طلب رقم 1042 بانتظار تأكيد التاجر.', time: 'منذ 18 دقيقة', unread: true },
       { id: 'merchant-confirmed', type: 'orders', icon: 'check', title: 'التاجر أكّد القطعة', copy: 'النشامى لقطع الكوري أكّد توفر فحمات بريك لطلبك.', time: 'منذ ساعة', unread: true },
       { id: 'out-for-delivery', type: 'orders', icon: 'truck', title: 'طلبك خرج مع شركة التوصيل', copy: 'صار طلبك بالطريق إلى عمّان — الجبيهة.', time: 'أمس', unread: true },
       { id: 'offer', type: 'offers', icon: 'tag', title: 'خصم جديد قريب منك', copy: 'عرض سارٍ على مساعدات هيونداي من متجر النشامى.', time: 'أمس', unread: false },
       { id: 'support', type: 'account', icon: 'user', title: 'ردّ الإدارة على شكواك', copy: 'صار عندك رد جديد ضمن متابعة الشكوى.', time: 'قبل يومين', unread: false }
     ],
     merchant: [
-      { id: 'new-order', type: 'orders', icon: 'order', title: 'طلب جديد — بانتظار ردّك', copy: 'طلب رقم ١٠٤٢ يحتاج تأكيد توفر القطعة خلال وقت العمل.', time: 'منذ ١٠ دقائق', unread: true },
+      { id: 'new-order', type: 'orders', icon: 'order', title: 'طلب جديد — بانتظار ردّك', copy: 'طلب رقم 1042 يحتاج تأكيد توفر القطعة خلال وقت العمل.', time: 'منذ 10 دقائق', unread: true },
       { id: 'order-reminder', type: 'orders', icon: 'bell', title: 'تذكير: طلب ينتظر ردّك', copy: 'بقي وقت قصير قبل انتهاء مهلة الرد على الطلب.', time: 'منذ دقيقة', unread: true },
-      { id: 'offer-ended', type: 'offers', icon: 'tag', title: 'انتهى عرضك على قطعة', copy: 'يمكنك مراجعة العروض السارية من مساحة متجرك.', time: 'أمس', unread: false },
-      { id: 'subscription', type: 'account', icon: 'user', title: 'اشتراكك ينتهي قريبًا', copy: 'راجع تفاصيل الباقة وموعد التجديد من إعدادات النشاط.', time: 'قبل يومين', unread: false }
+      { id: 'offer-ended', type: 'offers', icon: 'tag', title: 'انتهى عرض قطعة', copy: 'يمكنك مراجعة عروض متجرك وإنشاء عرض جديد من مساحة التاجر.', time: 'أمس', unread: false },
+      { id: 'merchant-account', type: 'account', icon: 'user', title: 'تم تحديث بيانات متجرك', copy: 'يمكنك مراجعة حالة القطع والعروض المنشورة من مساحة التاجر.', time: 'قبل يومين', unread: false }
+    ],
+    supplier: [
+      { id: 'supply-request', type: 'orders', icon: 'order', title: 'طلب توريد جديد', copy: 'طلب رقم 1042 من متجر النشامى بانتظار مراجعتك.', time: 'منذ 12 دقيقة', unread: true },
+      { id: 'catalog-updated', type: 'account', icon: 'tag', title: 'تم تحديث كتالوجك', copy: 'تأكد من ظهور القطع وشرائح سعر الجملة كما تريد.', time: 'منذ ساعة', unread: true },
+      { id: 'courier-pickup', type: 'orders', icon: 'truck', title: 'موعد تسليم لشركة التوصيل', copy: 'هناك طلب جاهز لتسليمه عبر شركة التوصيل الموجودة في التطبيق.', time: 'أمس', unread: false },
+      { id: 'supplier-review', type: 'account', icon: 'user', title: 'تحديث على طلب صفة المورد', copy: 'يمكنك مراجعة حالة الطلب من حسابك.', time: 'قبل يومين', unread: false }
+    ],
+    provider: [
+      { id: 'listing-review', type: 'account', icon: 'check', title: 'تمت مراجعة إعلان خدمتك', copy: 'إعلانك ظاهر ضمن دليل الخدمات بعد اعتماد المراجعة.', time: 'منذ 20 دقيقة', unread: true },
+      { id: 'booking-request', type: 'orders', icon: 'order', title: 'تحديث على طلب خدمة', copy: 'راجع آخر تحديث ضمن مساحة مزود الخدمة.', time: 'منذ ساعة', unread: true },
+      { id: 'provider-offer', type: 'offers', icon: 'tag', title: 'تحديث في ظهور إعلانك', copy: 'راجع حالة ظهور إعلان الخدمة من مساحتك.', time: 'أمس', unread: false }
     ]
   };
-  const source = data[role] || data.customer;
+  const roleInfo = {
+    customer: { accountLabel: 'حساب الزبون', spaceLabel: 'حساب الزبون', copy: 'تحديثات طلباتك وما يهمك على Spary.' },
+    merchant: { accountLabel: 'حساب التاجر', spaceLabel: 'مساحة التاجر', copy: 'إشعارات متجرك ونشاطك' },
+    supplier: { accountLabel: 'حساب المورد', spaceLabel: 'مساحة المورد', copy: 'إشعارات طلبات التوريد وكتالوجك' },
+    provider: { accountLabel: 'حساب مزود الخدمة', spaceLabel: 'مساحة مزود الخدمة', copy: 'إشعارات إعلانات خدماتك واشتراكك' }
+  };
+  const createNotifications = currentRole => (initialState === 'empty' ? [] : (data[currentRole] || data.customer).map(item => ({ ...item, unread: initialState === 'all-read' ? false : item.unread })));
+  const roleBuckets = Object.fromEntries(availableRoles.map(roleId => [roleId, createNotifications(roleId)]));
   const state = {
     view: initialState === 'settings' || initialState === 'save-error' ? 'settings' : initialState,
-    notifications: initialState === 'empty' ? [] : source.map(item => ({ ...item, unread: initialState === 'all-read' ? false : item.unread })),
+    activeRole: initialRole,
+    roleBuckets,
+    notifications: roleBuckets[initialRole] || [],
+    roleMenuOpen: false,
     category: 'all',
+    announcement: '',
     notice: initialState === 'success' ? 'تم تحديث تفضيلات الإشعارات في المعاينة.' : '',
     saveError: initialState === 'save-error',
     saving: false,
     prefs: { push: true, browser: true, sms: true, orders: true, offers: true, account: true }
   };
 
-  const roleLabel = role === 'merchant'
-    ? 'مساحة التاجر'
-    : role === 'supplier'
-      ? 'مساحة المورّد'
-      : role === 'provider'
-        ? 'مساحة مزود الخدمة'
-        : 'حساب الزبون';
-  const roleCopy = role === 'merchant'
-    ? 'إشعارات متجرك ونشاطك'
-    : role === 'supplier'
-      ? 'إشعارات طلبات التوريد وكتالوجك'
-      : role === 'provider'
-        ? 'إشعارات إعلانات خدماتك واشتراكك'
-        : 'تحديثات طلباتك وما يهمك على Spary.';
+  const currentRoleInfo = () => roleInfo[state.activeRole] || roleInfo.customer;
   const unreadCount = () => state.notifications.filter(item => item.unread).length;
+  const roleUnreadCount = roleId => (state.roleBuckets[roleId] || []).filter(item => item.unread).length;
+  const unreadCopy = count => count ? `${count} إشعار غير مقروء` : 'ما في إشعارات غير مقروءة';
   const heroCopy = mode => {
     if (mode === 'settings') return { heading: 'تحكّم بالوصول،', emphasis: 'براحتك.', copy: 'اختَر القنوات وأنواع التحديثات التي تناسبك.' };
     if (state.view === 'guest') return { heading: 'إشعاراتك،', emphasis: 'بأمان.', copy: 'سجّل دخولك لتشوف التحديثات المرتبطة بحسابك.' };
     if (state.view === 'loading') return { heading: 'نجيب آخر', emphasis: 'تحديثاتك.', copy: 'لحظات ونرجعلك بآخر ما صار.' };
     if (state.view === 'offline') return { heading: 'آخر تحديثاتك،', emphasis: 'معك.', copy: 'الاتصال غير متاح، فخلّينا آخر نسخة موثوقة ظاهرة.' };
     if (state.view === 'error') return { heading: 'تحديثاتك،', emphasis: 'موجودة.', copy: 'صار عطل مؤقت، لكن آخر نسخة موثوقة ما زالت معك.' };
-    return { heading: 'كل جديد،', emphasis: 'واضح.', copy: roleCopy };
+    return { heading: 'كل جديد،', emphasis: 'واضح.', copy: currentRoleInfo().copy };
+  };
+  const roleOption = roleId => {
+    const info = roleInfo[roleId] || roleInfo.customer;
+    const unread = roleUnreadCount(roleId);
+    return `<button class="notification-role-option" type="button" role="option" data-action="role-select" data-value="${roleId}" aria-selected="${state.activeRole === roleId}"><span class="notification-role-option__icon">${icons.bell}</span><span class="notification-role-option__copy"><b>${esc(info.accountLabel)}</b><small>${esc(info.copy)}</small></span><span class="notification-role-option__count">${unread ? `${unread} غير مقروء` : 'لا جديد'}</span></button>`;
+  };
+  const roleContext = () => {
+    const info = currentRoleInfo();
+    const unread = unreadCount();
+    if (availableRoles.length < 2) return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>${esc(info.accountLabel)}</small><b>${unreadCopy(unread)}</b></span><span class="notification-context-status">${unread ? 'جديد' : 'محدّث'}</span></div>`;
+    const expanded = state.roleMenuOpen;
+    return `<div class="notification-role-switcher${expanded ? ' is-open' : ''}"><button class="notification-role-switcher__trigger" type="button" data-action="role-toggle" aria-expanded="${expanded}" aria-controls="notification-role-menu"><span class="notification-role-switcher__icon">${icons.bell}</span><span class="notification-role-switcher__copy"><small>${esc(info.accountLabel)}</small><b>${unreadCopy(unread)}</b></span><span class="notification-role-switcher__affordance"><small>${availableRoles.length} أدوار</small>${icons.chevron}</span></button><span class="notification-role-switcher__hint">الإشعارات مقسّمة حسب الدور</span>${expanded ? `<div class="notification-role-menu" id="notification-role-menu" role="listbox" aria-label="اختَر الدور لعرض إشعاراته">${availableRoles.map(roleOption).join('')}</div>` : ''}</div>`;
   };
   const heroContext = mode => {
     if (mode === 'settings') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.settings}</span><span class="surface-page-context__copy"><small>تفضيلات الإشعارات</small><b>القنوات والأنواع قابلة للتعديل</b></span><span class="notification-context-status">تفضيلاتك</span></div>`;
@@ -89,7 +139,8 @@
     const unread = unreadCount();
     const isProblem = state.view === 'offline' || state.view === 'error';
     const status = state.view === 'offline' ? 'غير متصل' : state.view === 'error' ? 'آخر نسخة' : unread ? 'جديد' : 'محدّث';
-    return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>${esc(roleLabel)}</small><b>${unread ? `${unread} إشعار غير مقروء` : 'ما في إشعارات غير مقروءة'}</b></span><span class="notification-context-status${isProblem ? ' notification-context-status--warning' : ''}">${status}</span></div>`;
+    if (availableRoles.length < 2) return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>${esc(currentRoleInfo().accountLabel)}</small><b>${unreadCopy(unread)}</b></span><span class="notification-context-status${isProblem ? ' notification-context-status--warning' : ''}">${status}</span></div>`;
+    return roleContext();
   };
   const topbar = (title = 'الإشعارات', mode = 'list') => {
     const copy = heroCopy(mode);
@@ -118,6 +169,7 @@
     const rows = filtered();
     const unread = unreadCount();
     return `${topbar()}<main class="notification-content">
+      <p class="sr-only" aria-live="polite">${esc(state.announcement)}</p>
       <section class="notification-intro" aria-labelledby="notifications-title"><div><h1 id="notifications-title">آخر التحديثات</h1><p>اضغط على أي إشعار لتمييزه كمقروء.</p></div><span class="notification-count" aria-label="${unread} غير مقروء">${unread} جديد</span></section>
       ${state.notice ? notice(state.notice, 'success') : ''}
       <div class="notification-toolbar"><div class="notification-filters" role="group" aria-label="تصفية الإشعارات">${filterTabs()}</div><button class="notification-mark-all" type="button" data-action="mark-all" ${unread ? '' : 'disabled'}>قراءة الكل</button></div>
@@ -172,11 +224,26 @@
     const target = event.target.closest('[data-action]');
     if (!target) return;
     const action = target.dataset.action;
+    if (action === 'role-toggle') { state.roleMenuOpen = !state.roleMenuOpen; render(); return; }
+    if (action === 'role-select') {
+      const nextRole = target.dataset.value;
+      if (!availableRoles.includes(nextRole)) return;
+      state.activeRole = nextRole;
+      state.notifications = state.roleBuckets[nextRole] || [];
+      state.category = 'all';
+      state.roleMenuOpen = false;
+      state.notice = '';
+      state.announcement = `عم تعرض الآن إشعارات ${roleInfo[nextRole].accountLabel}. ${unreadCopy(unreadCount())}.`;
+      params.set('role', nextRole);
+      try { window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`); } catch {}
+      render();
+      return;
+    }
     if (action === 'filter') { state.category = target.dataset.value || 'all'; render(); }
     if (action === 'read') { const item = state.notifications.find(notification => notification.id === target.dataset.id); if (item) { item.unread = false; render(); } }
-    if (action === 'mark-all') { state.notifications.forEach(item => { item.unread = false; }); state.notice = 'تم تعليم كل إشعارات الدور كمقروءة في المعاينة.'; render(); }
+    if (action === 'mark-all') { state.notifications.forEach(item => { item.unread = false; }); state.notice = `تم تعليم كل إشعارات ${currentRoleInfo().accountLabel} كمقروءة في المعاينة.`; render(); }
     if (action === 'settings') { state.view = 'settings'; render(); }
-    if (action === 'list') { state.view = 'default'; state.saveError = false; state.notice = ''; render(); }
+    if (action === 'list') { state.view = 'default'; state.saveError = false; state.notice = ''; state.roleMenuOpen = false; render(); }
     if (action === 'toggle-pref') { const id = target.dataset.value; if (id) { state.prefs[id] = !state.prefs[id]; render(); } }
     if (action === 'save') {
       state.saveError = false;
@@ -194,6 +261,10 @@
     if (action === 'login') { navigate('/auth/phone', '../SH-02-auth/index.html', { returnTo: '/notifications' }); state.notice = 'الوجهة التالية: تسجيل الدخول ثم العودة إلى الإشعارات.'; state.view = 'guest'; render(); }
     if (action === 'back-account') { if (params.get('from')) { window.history.back(); return; } navigate('/account', '../SH-05-account/index.html?state=guest'); }
     if (action === 'back') { if (params.get('from')) { window.history.back(); return; } navigate('/account', '../../index.html?from=sh07'); }
+  });
+
+  app.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && state.roleMenuOpen) { state.roleMenuOpen = false; render(); }
   });
 
   render();

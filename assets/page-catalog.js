@@ -90,6 +90,9 @@
     if (page.id === 'SH-07') {
       const role = ['merchant', 'supplier', 'provider'].includes(context.mode) ? context.mode : 'customer';
       url.searchParams.set('role', role);
+      const notificationRoles = (context.capabilities || []).filter(item => ['customer', 'merchant', 'supplier', 'provider'].includes(item));
+      if (notificationRoles.length) url.searchParams.set('roles', notificationRoles.join(','));
+      if (context.persona) url.searchParams.set('persona', context.persona);
     }
     if (page.id === 'SUP-02') {
       url.searchParams.set('roles', window.SparyRoleContext?.roleSetFor(persona, 'supplier') || 'supplier');
