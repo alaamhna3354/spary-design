@@ -5,10 +5,18 @@
   const params = new URLSearchParams(location.search);
   let state = params.get('state') || 'default';
   const storageKey = 'spary-supplier-application-draft';
+  const specialtyOptions = [
+    { value: 'korean', label: 'قطع كوري', copy: 'هيونداي، كيا وغيرها' },
+    { value: 'japanese', label: 'قطع ياباني', copy: 'تويوتا، نيسان وغيرها' },
+    { value: 'american', label: 'قطع أمريكي', copy: 'فورد، شيفروليه وغيرها' },
+    { value: 'european', label: 'قطع أوروبي', copy: 'ألماني وأوروبي' },
+    { value: 'hybrid', label: 'قطع هايبرد وكهرباء', copy: 'بطاريات وأنظمة كهربائية' }
+  ];
   const seedDraft = {
     businessName: 'شركة الوصلة لقطع الغيار بالجملة',
     governorate: 'عمّان',
     area: 'ماركا الشمالية — شارع الجيش',
+    specialties: ['korean', 'japanese'],
     docs: { commercial: false, identity: false, premises: false },
     consent: false
   };
@@ -24,6 +32,9 @@
       return { ...seedDraft, docs: { ...seedDraft.docs } };
     }
   })();
+  draft.specialties = Array.isArray(draft.specialties)
+    ? draft.specialties.filter(value => specialtyOptions.some(option => option.value === value))
+    : [...seedDraft.specialties];
   let consent = Boolean(draft.consent) || state === 'review';
   let noticeText = state === 'resubmit' ? 'يمكنك تعديل الوثيقة المطلوبة ثم إعادة إرسال الطلب.' : '';
   let noticeTone = state === 'resubmit' ? 'error' : 'good';
@@ -33,6 +44,8 @@
   const isReady = key => Boolean(draft.docs[key]) || previewReady;
   const readyCount = () => documentKeys.filter(isReady).length;
   const documentsReady = () => documentKeys.every(isReady);
+  const selectedSpecialties = () => specialtyOptions.filter(option => draft.specialties.includes(option.value));
+  const specialtySummary = () => selectedSpecialties().map(option => option.label).join(' و ') || 'لم يُحدّد بعد';
   const save = () => {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify({ ...draft, consent }));
@@ -83,13 +96,17 @@
   const progress = step => `<ol class="merchant-progress" aria-label="تقدم طلب صفة مورّد">
     ${['بيانات النشاط', 'المستندات', 'المراجعة'].map((label, index) => `<li${index + 1 === step ? ' aria-current="step"' : ''}><span class="merchant-progress__bar${index + 1 < step ? ' merchant-progress__bar--complete' : index + 1 === step ? ' merchant-progress__bar--active' : ''}"></span><span class="merchant-progress__label${index + 1 === step ? ' merchant-progress__label--active' : ''}">${label}</span></li>`).join('')}
   </ol>`;
-  const wholesaleBoundary = () => `<aside class="merchant-agency-note" aria-label="حدود وصول المورد">
+  const wholesaleBoundary = () => `<aside class="merchant-agency-note supplier-wholesale-boundary" aria-label="حدود وصول المورد">
     ${icons.shield}<span><b>مخصّص للبيع للتجّار المقبولين فقط</b><br>لا تظهر بيانات المورد أو أسعاره للزبائن. التحقق من الوصول يتم من الخادم.</span>
   </aside>`;
+  const specialtyChoice = option => {
+    const selected = draft.specialties.includes(option.value);
+    return `<button class="merchant-specialty-option${selected ? ' merchant-specialty-option--selected' : ''}" type="button" data-action="toggle-specialty" data-value="${option.value}" aria-pressed="${selected}"><span class="merchant-specialty-option__mark">${selected ? icons.check : ''}</span><span class="merchant-specialty-option__copy"><strong>${option.label}</strong><small>${option.copy}</small></span></button>`;
+  };
 
   const defaultView = () => `${topbar()}<div class="merchant-content">
     ${notice()}
-    ${intro(state === 'resubmit' ? 'صحّح الطلب وأعد إرساله.' : 'ابدأ بتعريف نشاط التوريد.', 'نراجع بيانات المنشأة والوثائق قبل تفعيل صفة المورد على حسابك.', 'توريد جملة للتجّار')}
+    ${intro(state === 'resubmit' ? 'صحّح الطلب وأعد إرساله.' : 'جهّز نشاط التوريد للتجّار.', 'نراجع بيانات المنشأة ووثائقها قبل تفعيل صفة المورد على حسابك، وتبقى معلوماتك مخصّصة للتجّار المقبولين فقط.', 'توريد جملة للتجّار')}
     ${wholesaleBoundary()}
     ${progress(1)}
     <section class="merchant-panel" aria-labelledby="supplier-details-title">
@@ -97,15 +114,16 @@
       <div class="merchant-field"><label for="supplier-business-name">اسم المنشأة أو المورد</label><input id="supplier-business-name" type="text" value="${esc(draft.businessName)}" autocomplete="organization"></div>
       <div class="merchant-field"><label for="supplier-governorate">المحافظة</label><select id="supplier-governorate"><option${draft.governorate === 'عمّان' ? ' selected' : ''}>عمّان</option><option${draft.governorate === 'الزرقاء' ? ' selected' : ''}>الزرقاء</option><option${draft.governorate === 'إربد' ? ' selected' : ''}>إربد</option><option${draft.governorate === 'العقبة' ? ' selected' : ''}>العقبة</option></select></div>
       <div class="merchant-field"><label for="supplier-area">منطقة وعنوان المقر المختصر</label><input id="supplier-area" type="text" value="${esc(draft.area)}" autocomplete="street-address"><span class="merchant-field__hint">لا يظهر عنوانك التفصيلي للزبائن.</span></div>
+      <fieldset class="merchant-field merchant-specialties" aria-describedby="supplier-specialties-hint"><legend>الاختصاص</legend><p id="supplier-specialties-hint" class="merchant-field__hint">اختَر مجالًا واحدًا أو أكثر؛ يمكنك الجمع بين القطع الكورية واليابانية مثلًا.</p><div class="merchant-specialties__grid" role="group" aria-label="اختصاص المورد">${specialtyOptions.map(specialtyChoice).join('')}</div></fieldset>
     </section>
     <p class="merchant-footnote">يرتبط الطلب بحسابك الحالي. الخطوة التالية: أضف السجل التجاري والهوية وصورة المقر، ويمكنك العودة للمسودة لاحقًا.</p>
-    <div class="merchant-actions"><span class="merchant-panel__meta">مسودة محلية للمعاينة</span>${primary('حفظ ومتابعة', 'next-documents')}</div>
+    <div class="merchant-actions"><span class="merchant-panel__meta supplier-draft-badge">مسودة محفوظة على هذا الجهاز</span>${primary('حفظ ومتابعة', 'next-documents')}</div>
   </div>`;
 
   const documentRow = (key, label, hint) => `<div class="merchant-document-row${isReady(key) ? ' merchant-document-row--done' : ''}"><span class="merchant-document-row__icon">${isReady(key) ? icons.check : icons.file}</span><span class="merchant-document-row__copy"><b>${label}</b><span>${isReady(key) ? 'تمت الإضافة — يمكنك استبدالها' : hint}</span></span><button class="merchant-document-row__action" type="button" data-action="upload" data-document="${key}">${isReady(key) ? 'تبديل' : 'إضافة'}</button></div>`;
   const documentsView = () => `${topbar()}<div class="merchant-content">
     ${notice()}
-    ${intro('وثّق نشاط التوريد بخطوات بسيطة.', 'تبقى وثائق القبول في مساحة خاصة، ولا تُعرض للتجّار أو الزبائن.', 'وثائق خاصة للمراجعة')}
+    ${intro('وثّق نشاط التوريد بخطوات واضحة.', 'نحتاج مستندات واضحة لمراجعة الصفة. تبقى الوثائق في مساحة خاصة ولا تظهر للتجّار أو الزبائن.', 'وثائق خاصة للمراجعة')}
     ${progress(2)}
     <section class="merchant-panel" aria-labelledby="supplier-documents-title"><div class="merchant-panel__head"><div><h2 id="supplier-documents-title">المستندات المطلوبة</h2><p class="merchant-panel__helper">صورة واضحة أو PDF لكل مستند.</p></div><span class="merchant-panel__meta">${readyCount()} / ${documentKeys.length}</span></div><div class="merchant-document-list">${documentRow('commercial', 'السجل التجاري', 'إثبات تسجيل المنشأة')}${documentRow('identity', 'هوية صاحب الحساب', 'الوجه الأمامي واضحًا')}${documentRow('premises', 'صورة المقر أو المحل', 'واجهة المقر أو المستودع')}</div></section>
     <p class="merchant-footnote">لا نفعّل الصفة قبل اكتمال الوثائق وقرار الإدارة. يمكنك استبدال أي مستند قبل الإرسال.</p>
@@ -116,7 +134,7 @@
     ${notice()}
     ${intro('راجع طلبك قبل الإرسال.', 'بعد الإرسال تنتقل الحالة إلى قيد المراجعة؛ لا تتفعّل صفة المورد من هذه الواجهة.', 'جاهز للمراجعة')}
     ${progress(3)}
-    <section class="merchant-panel" aria-labelledby="supplier-review-title"><div class="merchant-panel__head"><div><h2 id="supplier-review-title">ملخص الطلب</h2><p class="merchant-panel__helper">يمكنك الرجوع لتعديل أي قسم.</p></div><span class="merchant-panel__meta">جاهز</span></div><div class="merchant-summary"><div class="merchant-summary__row"><span>منشأة التوريد</span><b>${esc(draft.businessName)}</b></div><div class="merchant-summary__row"><span>الموقع</span><b>${esc(draft.governorate)} — ${esc(draft.area)}</b></div><div class="merchant-summary__row"><span>المستندات</span><b>${readyCount()} مستندات جاهزة</b></div><div class="merchant-summary__row"><span>الوصول بعد القبول</span><b>للتجّار المقبولين فقط</b></div></div><label class="merchant-terms"><input id="supplier-terms" type="checkbox" data-action="consent"${consent ? ' checked' : ''}><span>أوافق على <a href="../SH-03-legal/index.html?from=supplier-application">شروط صاحب المشروع</a> وأؤكد أن البيانات والمستندات تخص نشاط التوريد.</span></label></section>
+    <section class="merchant-panel" aria-labelledby="supplier-review-title"><div class="merchant-panel__head"><div><h2 id="supplier-review-title">ملخص الطلب</h2><p class="merchant-panel__helper">يمكنك الرجوع لتعديل أي قسم.</p></div><span class="merchant-panel__meta">جاهز</span></div><div class="merchant-summary"><div class="merchant-summary__row"><span>منشأة التوريد</span><b>${esc(draft.businessName)}</b></div><div class="merchant-summary__row"><span>الاختصاص</span><b>${esc(specialtySummary())}</b></div><div class="merchant-summary__row"><span>الموقع</span><b>${esc(draft.governorate)} — ${esc(draft.area)}</b></div><div class="merchant-summary__row"><span>المستندات</span><b>${readyCount()} مستندات جاهزة</b></div><div class="merchant-summary__row"><span>الوصول بعد القبول</span><b>للتجّار المقبولين فقط</b></div></div><label class="merchant-terms"><input id="supplier-terms" type="checkbox" data-action="consent"${consent ? ' checked' : ''}><span>أوافق على <a href="../SH-03-legal/index.html?from=supplier-application">شروط صاحب المشروع</a> وأؤكد أن البيانات والمستندات تخص نشاط التوريد.</span></label></section>
     <p class="merchant-footnote">تراجع الإدارة الطلب يدويًا. إذا رُفض، يظهر السبب وتبقى المسودة لتعديلها وإعادة التقديم.</p>
     <div class="merchant-actions">${secondary('تعديل البيانات', 'back-details')}${primary('إرسال للمراجعة', 'submit', !consent)}</div>
   </div>`;
@@ -130,7 +148,7 @@
     error: { tone: 'error', icon: 'alert', title: 'تعذّر حفظ الخطوة', copy: 'حدث خلل مؤقت أثناء حفظ الطلب. بقيت المسودة المحلية متاحة ويمكنك المحاولة مرة أخرى.', meta: 'لا نعرض الطلب كمرسل قبل تأكيد الحفظ.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للبيانات', secondaryAction: 'back-details', cached: true },
     offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'تحقق من الإنترنت. نحافظ على سياق المسودة بدل إفراغ النموذج أو ادعاء نجاح الإرسال.', meta: 'عند عودة الاتصال يمكنك متابعة رفع المستندات والإرسال بأمان.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للبيانات', secondaryAction: 'back-details', cached: true }
   };
-  const stateView = data => `${topbar()}<div class="merchant-content"><section class="merchant-state-panel merchant-state-panel--${data.tone}"><span class="merchant-state-icon">${icons[data.icon]}</span><h2>${data.title}</h2><p>${data.copy}</p><p class="merchant-state-panel__meta">${data.meta}</p>${data.cached ? `<div class="merchant-recovery-context"><b>مسودة محفوظة</b><span>بيانات منشأة التوريد والمستندات تبقى في سياقك حتى تعود الخدمة.</span></div>` : ''}<div class="merchant-state-panel__actions">${primary(data.primary, data.action, false, data.icon)}${secondary(data.secondary, data.secondaryAction)}</div></section></div>`;
+  const stateView = data => `${topbar()}<div class="merchant-content"><section class="merchant-state-panel merchant-state-panel--${data.tone}" role="${data.tone === 'error' ? 'alert' : 'status'}" aria-labelledby="supplier-state-title"><span class="merchant-state-icon">${icons[data.icon]}</span><h2 id="supplier-state-title">${data.title}</h2><p>${data.copy}</p><p class="merchant-state-panel__meta">${data.meta}</p>${data.cached ? `<div class="merchant-recovery-context"><b>مسودة محفوظة</b><span>بيانات منشأة التوريد والمستندات تبقى في سياقك حتى تعود الخدمة.</span></div>` : ''}<div class="merchant-state-panel__actions">${primary(data.primary, data.action, false, data.icon)}${secondary(data.secondary, data.secondaryAction)}</div></section></div>`;
   const loadingView = () => `${topbar()}<div class="merchant-content"><div class="merchant-skeleton" aria-label="جارٍ تحميل طلب المورد" aria-busy="true"><span class="merchant-skeleton__icon"></span><span class="merchant-skeleton__line merchant-skeleton__line--short"></span><span class="merchant-skeleton__line"></span><span class="merchant-skeleton__line"></span><span class="merchant-skeleton__line merchant-skeleton__line--short"></span></div></div>`;
 
   function render() {
@@ -173,6 +191,13 @@
     if (!button || button.disabled) return;
     const action = button.dataset.action;
     if (action === 'next-documents') {
+      if (!draft.specialties.length) {
+        noticeText = 'اختَر اختصاصًا واحدًا على الأقل قبل المتابعة.';
+        noticeTone = 'error';
+        announcement = 'يجب اختيار اختصاص واحد على الأقل';
+        render();
+        return;
+      }
       save();
       state = 'documents';
       noticeText = '';
@@ -183,6 +208,29 @@
     if (action === 'back-details') {
       state = 'default';
       announcement = 'بيانات منشأة التوريد';
+      render();
+      return;
+    }
+    if (action === 'toggle-specialty') {
+      const value = button.dataset.value;
+      const next = new Set(draft.specialties);
+      if (next.has(value)) {
+        if (next.size === 1) {
+          noticeText = 'اختَر اختصاصًا واحدًا على الأقل.';
+          noticeTone = 'error';
+          announcement = 'يجب اختيار اختصاص واحد على الأقل';
+          render();
+          return;
+        }
+        next.delete(value);
+      } else {
+        next.add(value);
+      }
+      draft.specialties = specialtyOptions.filter(option => next.has(option.value)).map(option => option.value);
+      noticeText = '';
+      noticeTone = 'good';
+      save();
+      announcement = 'تم تحديث الاختصاص';
       render();
       return;
     }

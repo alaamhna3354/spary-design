@@ -137,3 +137,14 @@
   .supplier-order-part__media{width:68px;height:68px}
   .supplier-order-detail-actions{grid-template-columns:1fr}
 }
+
+/* Final queue polish: make the next decision visible without adding another panel. */
+.supplier-orders-list-head>div>span{display:block;margin-bottom:3px;color:var(--sp-color-muted);font-size:11px}
+.supplier-orders-list-head h2 em{padding-inline:6px;background:var(--sp-color-signal-lime);color:var(--sp-color-signal-ink)}
+.supplier-order-card--pending{background:color-mix(in srgb,var(--sp-color-warm) 3%,var(--sp-color-surface))}
+.supplier-order-card--pending .supplier-order-card__head{background:color-mix(in srgb,var(--sp-color-warm) 5%,var(--sp-color-surface))}
+.supplier-order-total{border-top:0;border-radius:var(--sp-radius-md);background:var(--sp-color-soft-surface);padding:11px 12px;margin-bottom:12px}
+.supplier-order-total strong{font-size:21px}
+.supplier-order-detail-actions--single{grid-template-columns:1fr}
+.supplier-orders-dock .nav-label{white-space:nowrap}
+.supplier-orders-dock [data-action="add-piece"] .nav-label{font-size:10px;letter-spacing:-.2px}

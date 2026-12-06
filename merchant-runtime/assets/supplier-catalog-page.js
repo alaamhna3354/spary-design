@@ -6,14 +6,29 @@
 
   const params = new URLSearchParams(location.search);
   const requestedState = params.get('state');
-  let state = ['loading', 'empty', 'error', 'offline', 'expired', 'unauthorized', 'permission'].includes(requestedState) ? (requestedState === 'permission' ? 'unauthorized' : requestedState) : 'default';
+  const normalizedState = requestedState === 'expired' ? 'review' : requestedState;
+  let state = ['loading', 'empty', 'error', 'offline', 'review', 'unauthorized', 'permission'].includes(normalizedState) ? (normalizedState === 'permission' ? 'unauthorized' : normalizedState) : 'default';
   const isCustomerView = ['customer', 'shopper'].includes(params.get('as') || params.get('audience'));
   let query = params.get('q') || '';
   let filter = params.get('filter') || 'all';
   let sort = 'recent';
   let editorId = null;
   let editorTrigger = null;
-  let toast = '';
+  let editorNameOpen = false;
+  let editorNameQuery = '';
+  let editorNameId = '';
+  let editorCondition = 'new';
+  let editorOriginality = 'commercial';
+  const catalogStorageKey = 'spary-supplier-catalog-products';
+  const catalogToastKey = 'spary-supplier-catalog-toast';
+  const takeCatalogToast = () => {
+    try {
+      const message = sessionStorage.getItem(catalogToastKey) || '';
+      if (message) sessionStorage.removeItem(catalogToastKey);
+      return message;
+    } catch { return ''; }
+  };
+  let toast = takeCatalogToast();
   let announcement = '';
   let toastTimer;
 
@@ -21,7 +36,6 @@
   const escText = value => latinizeDigits(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const digits = value => latinizeDigits(value);
   const money = value => Number(value).toFixed(2).replace(/\.00$/, '');
-  const isLocked = () => state === 'expired';
 
   const iconPaths = {
     arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -44,6 +58,7 @@
     clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>'
+    ,car: '<path d="m5 17 1.5-6h11L19 17M4 17h16v3H4zM7 20v1M17 20v1M7.5 14h.01M16.5 14h.01"/><path d="M8 11 9.5 7h5L16 11"/>'
   };
   const ico = (name, size = 20, className = '') => `<svg class="supplier-catalog-icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || ''}</svg>`;
 
@@ -53,9 +68,16 @@
     { id: 6, status: 'published', category: 'هايبرد', min: 2, tiers: [[2, 338], [6, 325], [12, 309]], discount: 'خصم 5%', expiry: 'ينتهي 15 كانون الأول', stock: 'كمية محدودة', updated: 'قبل يومين' },
     { id: 11, status: 'hidden', category: 'تبريد', min: 4, tiers: [[4, 42], [20, 39], [50, 36.5]], discount: '', expiry: '', stock: 'مخفي عن التجار', updated: 'قبل 3 أيام' },
     { id: 14, status: 'published', category: 'فلاتر', min: 25, tiers: [[25, 2.7], [100, 2.35], [250, 2.1]], discount: '', expiry: '', stock: 'متوفر', updated: 'قبل 5 أيام' },
-    { id: 19, status: 'published', category: 'زيوت', min: 12, tiers: [[12, 15.4], [48, 14.1], [120, 12.9]], discount: 'خصم 10%', expiry: 'ينتهي 25 تشرين الثاني', stock: 'متوفر', updated: 'قبل أسبوع' }
+    { id: 19, status: 'published', category: 'زيوت', min: 12, tiers: [[12, 15.4], [48, 14.1], [120, 12.9]], discount: 'خصم 10%', expiry: 'ينتهي 25 تشرين الثاني', stock: 'متوفر', updated: 'قبل أسبوع' },
+    { id: 22, status: 'published', category: 'إكسسوارات', min: 0, tiers: [], basePrice: 12.5, discount: '', expiry: '', stock: 'متوفر', updated: 'قبل 4 أيام', customName: 'غطاء مقعد عام', customBrand: 'Bamboo Seat', customOem: 'BS-01', customCars: 'قطعة عامة لكل السيارات' }
   ];
-  const products = sourceProducts.map(item => ({ ...item }));
+  const storedProducts = (() => {
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(catalogStorageKey) || 'null');
+      return Array.isArray(parsed) ? parsed : null;
+    } catch { return null; }
+  })();
+  const products = (storedProducts || sourceProducts).map(item => ({ ...item, tiers: Array.isArray(item.tiers) ? item.tiers.map(tier => [...tier]) : [] }));
   const findProduct = id => products.find(product => product.id === Number(id));
   const sourcePart = product => (typeof L !== 'undefined' ? L.find(part => part.id === product.id) : null);
   const partName = product => {
@@ -64,8 +86,8 @@
     return name ? name.name : 'قطعة غيار';
   };
   const partInfo = product => {
-    const part = sourcePart(product) || { brand: 'Spary', oem: '', cars: 'توافق محفوظ في الملف', origin: '—', n: 'box', bg: 'tile' };
-    return { ...part, brand: product.customBrand || part.brand, oem: product.customOem || part.oem };
+    const part = sourcePart(product) || { brand: 'Spary', oem: '', cars: product.customCars || 'توافق محفوظ في الملف', origin: '—', n: product.nameId || 'box', bg: 'tile' };
+    return { ...part, brand: product.customBrand || part.brand, oem: product.customOem || part.oem, cars: product.customCars || part.cars };
   };
   const partImage = product => {
     const part = partInfo(product);
@@ -77,7 +99,25 @@
     return '';
   };
   const productStatus = product => product.status === 'hidden' ? { label: 'مخفية', tone: 'neutral' } : { label: 'منشورة', tone: 'good' };
-  const isDiscounted = product => Boolean(product.discount);
+  const productEntryPrice = product => Number(product.tiers?.[0]?.[1] ?? product.basePrice ?? 0);
+  const isDiscounted = product => Boolean(product.discount || product.tiers?.length);
+  const productNameId = product => product.nameId || sourcePart(product)?.n || '';
+  const nameOem = nameId => {
+    const oems = L.filter(part => part.n === nameId && part.oem).map(part => String(part.oem).trim()).filter(Boolean);
+    return [...new Set(oems)][0] || '';
+  };
+  const nameIsUniversal = nameId => {
+    const matches = L.filter(part => part.n === nameId);
+    return Boolean(matches.length && matches.every(part => !part.mk));
+  };
+  const nameFitment = nameId => {
+    const match = L.find(part => part.n === nameId && part.mk && part.md);
+    return match ? { make: match.mk, model: match.md, years: match.cars?.match(/\d{4}–\d{4}/)?.[0] || '' } : null;
+  };
+  const nameMatches = (item, value) => {
+    const oem = nameOem(item.id);
+    return !value || norm([item.name, ...(item.alt || []), oem].join(' ')).includes(norm(value));
+  };
 
   const header = () => `<header class="supplier-catalog-topbar supplier-surface-header">
     <button type="button" class="supplier-catalog-back supplier-surface-header__back" data-action="back" aria-label="العودة إلى مساحة المورد">${ico('arrowRight', 21)}</button>
@@ -85,25 +125,19 @@
     <div class="supplier-surface-header__actions"><button type="button" class="surface-top-action surface-top-action--accent surface-top-action--notification" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${ico('bell', 19)}<span class="cart-badge notification-badge">3</span></button></div>
   </header>`;
 
-  const plan = () => `<section class="supplier-catalog-plan" aria-label="حالة اشتراك المورد">
-    <div class="supplier-catalog-plan__top"><span>${ico('shield', 16)} الباقة المميّزة</span><b>${state === 'expired' ? 'منتهية' : 'مفعّلة'}</b></div>
-    <div class="supplier-catalog-plan__body"><span><strong>24</strong> صنف منشور</span><span>الحد <strong>200</strong></span><i class="${state === 'expired' ? 'is-expired' : ''}" style="--progress:${state === 'expired' ? 0 : .12}" aria-hidden="true"></i></div>
-    <button type="button" class="supplier-catalog-plan__link" data-action="subscription">إدارة الباقة ${ico('chevron', 14)}</button>
-  </section>`;
-
   const catalogIntro = () => `<section class="supplier-catalog-intro">
-    <div><h2>أصنافك، <em>جاهزة للتجّار.</em></h2><p>حدّد الحد الأدنى وشرائح الجملة، وخلي التاجر المقبول يلاقي السعر المناسب بسرعة.</p></div><span class="supplier-catalog-intro__watermark" aria-hidden="true">${ico('box', 116)}</span>
-    <button type="button" class="supplier-catalog-add" data-action="add" ${isLocked() ? 'disabled' : ''}>${ico('plus', 18)}أضف صنف</button>
+    <div><h2>قطعك، <em>جاهزة للتجّار.</em></h2><p>حدّد الحد الأدنى وشرائح الجملة، وخلي التاجر المقبول يلاقي السعر المناسب بسرعة.</p></div><span class="supplier-catalog-intro__watermark" aria-hidden="true">${ico('box', 116)}</span>
+    <button type="button" class="supplier-catalog-add" data-action="add">${ico('plus', 18)}أضف قطعة</button>
   </section>`;
 
-  const privacyCallout = () => `<section class="supplier-catalog-privacy"><span class="supplier-catalog-privacy__icon">${ico('shield', 19)}</span><div><b>أسعارك للتجّار المقبولين فقط</b><small>أصنافك وأسعار الجملة لا تظهر للزبائن.</small></div></section>`;
+  const privacyCallout = () => `<section class="supplier-catalog-privacy"><span class="supplier-catalog-privacy__icon">${ico('shield', 19)}</span><div><b>أسعارك للتجّار المقبولين فقط</b><small>قطعك وأسعار الجملة لا تظهر للزبائن.</small></div></section>`;
 
   const toolbar = () => {
     const count = filteredProducts().length;
     return `<section class="supplier-catalog-toolbar" aria-labelledby="catalog-list-title">
-      <div class="supplier-catalog-toolbar__head"><h2 id="catalog-list-title">كل الأصناف <em>واضحة.</em></h2><span class="supplier-catalog-total"><b>${digits(count)}</b><span>من ${digits(products.length)}</span></span></div>
-      <div class="supplier-catalog-controls"><label class="supplier-catalog-search">${ico('search', 18)}<input id="supplier-catalog-search" type="search" value="${escText(query)}" placeholder="ابحث باسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث في كتالوج المورد"></label><select id="supplier-catalog-sort" aria-label="ترتيب الكتالوج"><option value="recent" ${sort === 'recent' ? 'selected' : ''}>الأحدث</option><option value="price" ${sort === 'price' ? 'selected' : ''}>السعر الأقل</option><option value="discount" ${sort === 'discount' ? 'selected' : ''}>الخصم أولًا</option></select></div>
-      <div class="supplier-catalog-filters" role="tablist" aria-label="فلترة الكتالوج">${[['all', 'الكل'], ['published', 'منشورة'], ['hidden', 'مخفية'], ['discounted', 'عليها خصم']].map(([value, label]) => `<button type="button" role="tab" data-action="filter" data-value="${value}" aria-selected="${filter === value}">${label}<small>${digits(filterCount(value))}</small></button>`).join('')}</div>
+      <div class="supplier-catalog-toolbar__head"><h2 id="catalog-list-title">كل القطع <em>واضحة.</em></h2><span class="supplier-catalog-total"><b>${digits(count)}</b><span>من ${digits(products.length)}</span></span></div>
+      <div class="supplier-catalog-controls"><label class="supplier-catalog-search">${ico('search', 18)}<input id="supplier-catalog-search" type="search" value="${escText(query)}" placeholder="ابحث باسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث في كتالوج المورد"></label><select id="supplier-catalog-sort" aria-label="ترتيب الكتالوج"><option value="recent" ${sort === 'recent' ? 'selected' : ''}>الأحدث</option><option value="price" ${sort === 'price' ? 'selected' : ''}>السعر الأقل</option><option value="discount" ${sort === 'discount' ? 'selected' : ''}>العرض أولًا</option></select></div>
+      <div class="supplier-catalog-filters" role="tablist" aria-label="فلترة الكتالوج">${[['all', 'الكل'], ['published', 'منشورة'], ['hidden', 'مخفية'], ['discounted', 'عليها عرض']].map(([value, label]) => `<button type="button" role="tab" data-action="filter" data-value="${value}" aria-selected="${filter === value}">${label}<small>${digits(filterCount(value))}</small></button>`).join('')}</div>
     </section>`;
   };
 
@@ -117,46 +151,92 @@
       const part = partInfo(product);
       return [partName(product), part.brand, part.oem, part.cars, product.category].filter(Boolean).some(value => String(value).toLowerCase().includes(needle));
     });
-    if (sort === 'price') list = list.slice().sort((a, b) => a.tiers[0][1] - b.tiers[0][1]);
+    if (sort === 'price') list = list.slice().sort((a, b) => productEntryPrice(a) - productEntryPrice(b));
     if (sort === 'discount') list = list.slice().sort((a, b) => Number(isDiscounted(b)) - Number(isDiscounted(a)));
     return list;
   };
   const filterCount = value => value === 'all' ? products.length : value === 'discounted' ? products.filter(isDiscounted).length : products.filter(product => product.status === value).length;
 
-  const tierMarkup = product => `<div class="supplier-price-ladder" aria-label="شرائح سعر ${escText(partName(product))}"><span class="supplier-price-ladder__label">شرائح الجملة</span>${product.tiers.map(([quantity, price], index) => `<span class="supplier-price-step${index === 1 ? ' is-highlighted' : ''}"><small>من <b dir="ltr">${digits(quantity)}</b></small><strong dir="ltr">${money(price)} <em>د.أ</em></strong></span>`).join('')}</div>`;
   const productCard = product => {
-    const part = partInfo(product), status = productStatus(product), locked = isLocked();
-    return `<article class="supplier-product-card${product.status === 'hidden' ? ' is-hidden' : ''}" data-product-id="${product.id}">
-      <div class="supplier-product-main"><div class="supplier-product-media"><img src="${partImage(product)}" alt="" loading="lazy">${product.discount ? `<span class="supplier-product-discount">${escText(product.discount)}</span>` : ''}</div><div class="supplier-product-copy"><div class="supplier-product-topline"><span class="supplier-product-status supplier-product-status--${status.tone}">${ico(product.status === 'hidden' ? 'eyeOff' : 'check', 12)}${status.label}</span><span class="supplier-product-category">${escText(product.category)}</span></div><h3>${escText(partName(product))}</h3><p>${escText(part.cars || 'توافق السيارة محفوظ')}</p><span class="supplier-product-meta"><span>${escText(part.brand || 'بدون ماركة')}</span>${part.oem ? `<b dir="ltr">OEM ${escText(part.oem)}</b>` : ''}</span></div></div>
-      <div class="supplier-product-specs"><span>${ico('box', 14)} الحد الأدنى <b>${digits(product.min)} قطع</b></span><span class="supplier-product-stock ${product.stock === 'كمية محدودة' ? 'is-low' : ''}">${ico(product.stock === 'كمية محدودة' ? 'clock' : 'check', 14)}${escText(product.stock)}</span>${product.expiry ? `<span class="supplier-product-expiry">${ico('clock', 13)}${escText(product.expiry)}</span>` : ''}</div>
-      ${tierMarkup(product)}
-      <div class="supplier-product-footer"><span class="supplier-product-updated">${ico('clock', 13)} تحدّث ${escText(product.updated)}</span><div class="supplier-product-footer-actions"><button type="button" class="supplier-product-action supplier-product-action--edit" data-action="edit" data-id="${product.id}" aria-label="تعديل ${escText(partName(product))}" ${locked ? 'disabled' : ''}>${ico('edit', 14)}تعديل</button><button type="button" class="supplier-product-action ${product.status === 'hidden' ? 'is-quiet' : ''}" data-action="toggle" data-id="${product.id}" ${locked ? 'disabled' : ''}>${ico(product.status === 'hidden' ? 'eye' : 'eyeOff', 14)}${product.status === 'hidden' ? 'إعادة النشر' : 'إخفاء الصنف'}</button></div></div>
+    const part = partInfo(product), status = productStatus(product);
+    const fitment = part.cars || 'قطعة عامة لكل السيارات';
+    const hasTiers = Boolean(product.tiers?.length);
+    const offerLabel = product.discount || (hasTiers ? 'عرض جملة' : '');
+    const minimum = Number(product.min) > 0 ? `<b dir="ltr">${digits(product.min)} قطع</b>` : '<b>لا يوجد حد أدنى</b>';
+    const pricing = hasTiers
+      ? `<span class="sup-pricing-label">السعر حسب الكمية</span><ul class="sup-tiers" aria-label="شرائح سعر ${escText(partName(product))}">${product.tiers.map(tier => `<li><span>من ${digits(tier[0])} قطع</span><b dir="ltr">${money(tier[1])} <small>د.أ / قطعة</small></b></li>`).join('')}</ul>`
+      : `<div class="supplier-catalog-single-price"><span>سعر القطعة</span><b dir="ltr">${money(product.basePrice)} <small>د.أ / قطعة</small></b></div>`;
+    return `<article class="sup-card supplier-catalog-product-card${product.status === 'hidden' ? ' is-hidden' : ''}" data-product-id="${product.id}">
+      <span class="sup-photo supplier-catalog-product-photo"><img src="${partImage(product)}" alt="" loading="lazy">${offerLabel ? `<span class="sup-pct">${escText(offerLabel)}</span>` : ''}</span>
+      <div class="supplier-catalog-product-body">
+        <div class="supplier-catalog-product-topline"><span class="supplier-catalog-product-status supplier-catalog-product-status--${status.tone}">${ico(product.status === 'hidden' ? 'eyeOff' : 'check', 12)}${status.label}</span><span class="supplier-catalog-product-category">${escText(product.category)}</span></div>
+        <b class="sup-name">${escText(partName(product))}</b>
+        <span class="sup-fit"><span class="sup-fit__vehicle">${escText(fitment)}</span>${part.oem ? `<span class="sup-oem" dir="ltr" aria-label="رقم OEM ${escText(part.oem)}"><span class="sup-oem__label">OEM</span><b>${escText(part.oem)}</b></span>` : ''}</span>
+        <div class="supplier-catalog-product-specs"><span>${ico('box', 14)}<span>الحد الأدنى</span>${minimum}</span><span class="supplier-catalog-product-stock${product.stock === 'كمية محدودة' ? ' is-low' : ''}">${ico(product.stock === 'كمية محدودة' ? 'clock' : 'check', 14)}${escText(product.stock)}</span></div>
+        ${pricing}
+        ${!product.discount && !hasTiers ? '<span class="supplier-catalog-no-discount">بدون خصم أو عرض</span>' : ''}
+        ${product.expiry ? `<span class="sup-ends">${ico('clock', 12)}${escText(product.expiry).replace(/^ينتهي\s*/, 'الخصم لـ ')}</span>` : ''}
+        <div class="supplier-catalog-product-footer"><span class="supplier-catalog-product-updated">${ico('clock', 13)} تحدّث ${escText(product.updated)}</span><div class="supplier-catalog-product-actions"><button type="button" class="supplier-catalog-product-action supplier-catalog-product-action--primary" data-action="edit" data-id="${product.id}" aria-label="تعديل ${escText(partName(product))}">${ico('edit', 14)}تعديل</button><button type="button" class="supplier-catalog-product-action ${product.status === 'hidden' ? 'is-quiet' : ''}" data-action="toggle" data-id="${product.id}">${ico(product.status === 'hidden' ? 'eye' : 'eyeOff', 14)}${product.status === 'hidden' ? 'إعادة نشر القطعة' : 'إخفاء القطعة'}</button></div></div>
+      </div>
     </article>`;
   };
 
   const catalogList = () => {
     const list = filteredProducts();
-    if (!list.length && !query && products.length && filter !== 'all') return `<section class="supplier-catalog-empty" role="status"><span>${ico('filter', 30)}</span><h2>ما في أصناف ضمن هذا الفلتر</h2><p>أصنافك الأخرى موجودة. ارجع للكل لتشوف الكتالوج كامل.</p><button type="button" class="supplier-catalog-secondary" data-action="reset-filters">عرض كل الأصناف</button></section>`;
-    if (!list.length) return `<section class="supplier-catalog-empty" role="status"><span>${ico('search', 30)}</span><h2>${query ? 'ما لقينا صنف مطابق' : 'لسّه ما نشرت أصناف'}</h2><p>${query ? 'جرّب اسم القطعة أو رقم OEM مختلف، أو وسّع الفلتر.' : 'أضف أول صنف وحدّه الأدنى وشرائح الكمية حتى يبدأ التجّار المقبولون بالطلب.'}</p>${query ? `<button type="button" class="supplier-catalog-secondary" data-action="clear-search">مسح البحث</button>` : `<button type="button" class="supplier-catalog-primary" data-action="add" ${isLocked() ? 'disabled' : ''}>${ico('plus', 17)} أضف أول صنف</button>`}</section>`;
+    if (!list.length && !query && products.length && filter !== 'all') return `<section class="supplier-catalog-empty" role="status"><span>${ico('filter', 30)}</span><h2>ما في قطع ضمن هذا الفلتر</h2><p>قطعك الأخرى موجودة. ارجع للكل لتشوف الكتالوج كامل.</p><button type="button" class="supplier-catalog-secondary" data-action="reset-filters">عرض كل القطع</button></section>`;
+    if (!list.length) return `<section class="supplier-catalog-empty" role="status"><span>${ico('search', 30)}</span><h2>${query ? 'ما لقينا قطعة مطابقة' : 'لسّه ما نشرت قطع'}</h2><p>${query ? 'جرّب اسم القطعة أو رقم OEM مختلف، أو وسّع الفلتر.' : 'أضف أول قطعة وحدّد سعرها، والحد الأدنى أو شرائح الكمية إذا لزم، حتى يبدأ التجّار المقبولون بالطلب.'}</p>${query ? `<button type="button" class="supplier-catalog-secondary" data-action="clear-search">مسح البحث</button>` : `<button type="button" class="supplier-catalog-primary" data-action="add">${ico('plus', 17)} أضف أول قطعة</button>`}</section>`;
     return `<div class="supplier-product-list" aria-live="polite">${list.map(productCard).join('')}</div>`;
   };
 
+  const supplierNamePicker = nameId => {
+    const selected = NAMES.find(name => name.id === nameId);
+    const selectedOem = selected ? (editorId !== 'new' ? partInfo(findProduct(editorId)).oem : nameOem(selected.id)) : '';
+    const selectedMeta = selected ? [nameIsUniversal(selected.id) ? 'قطعة عامة' : 'توافق سيارة', selectedOem ? `OEM ${selectedOem}` : ''].filter(Boolean).join(' · ') : 'ابحث بالاسم أو رقم OEM';
+    const matches = NAMES.filter(item => nameMatches(item, editorNameQuery));
+    const options = matches.length ? matches.map(item => {
+      const oem = nameOem(item.id);
+      const meta = [nameIsUniversal(item.id) ? 'قطعة عامة' : 'توافق سيارة', oem ? `OEM ${oem}` : ''].filter(Boolean).join(' · ');
+      return `<button type="button" class="merchant-editor-name-option${item.id === nameId ? ' is-selected' : ''}" role="option" aria-selected="${item.id === nameId}" data-action="supplier-name-select" data-value="${escText(item.id)}"><span class="merchant-editor-name-option__thumb"><img src="${img(item.img || 'tag', 'tile', 32)}" alt=""></span><span class="merchant-editor-name-option__copy"><b>${escText(item.name)}</b><small>${escText(meta)}</small></span>${item.id === nameId ? `<span class="merchant-editor-name-option__check">${ico('check', 16)}</span>` : ''}</button>`;
+    }).join('') : '<div class="merchant-editor-name-empty">جرّب اسمًا أقرب أو رقم OEM.</div>';
+    return `<div class="merchant-editor-name-picker${editorNameOpen ? ' is-open' : ''}"><input type="hidden" name="nameId" value="${escText(nameId)}"><button type="button" class="merchant-editor-combobox" data-action="supplier-name-toggle" aria-haspopup="listbox" aria-expanded="${editorNameOpen}" aria-label="اسم القطعة أو رقم OEM من القائمة"><span class="merchant-editor-combobox__icon">${selected ? `<img src="${img(selected.img || 'tag', 'tile', 31)}" alt="">` : ico('tag', 18)}</span><span class="merchant-editor-combobox__copy"><b>${escText(selected?.name || 'اختَر اسم القطعة')}</b><small>${escText(selectedMeta)}</small></span><span class="merchant-editor-combobox__chevron">${ico('chevron', 16)}</span></button>${editorNameOpen ? `<div class="merchant-editor-name-menu" role="dialog" aria-label="اختيار اسم القطعة"><label class="merchant-editor-name-search">${ico('search', 17)}<span class="sr-only">ابحث عن اسم القطعة أو رقم OEM</span><input id="supplier-editor-name-search" type="search" value="${escText(editorNameQuery)}" placeholder="اكتب اسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث عن اسم القطعة أو رقم OEM"><button type="button" class="merchant-editor-name-search__clear" data-action="supplier-name-clear" aria-label="مسح البحث"${editorNameQuery ? '' : ' disabled'}>${ico('plus', 15, 'is-close')}</button></label><div class="merchant-editor-name-menu__meta"><span>${digits(matches.length)} أسماء متاحة</span><small>الرقم المرتبط يظهر تلقائيًا</small></div><div class="merchant-editor-name-options" role="listbox" aria-label="أسماء القطع">${options}</div></div>` : ''}</div>`;
+  };
+
   const editor = () => {
+    // The catalog no longer owns the editor surface; add/edit always navigates to edit.html.
+    return '';
     if (editorId === null) return '';
-    const product = editorId === 'new' ? { id: 'new', min: 10, tiers: [[10, 0], [50, 0], [100, 0]], category: 'فرامل' } : findProduct(editorId);
+    const product = editorId === 'new' ? { id: 'new', min: 0, tiers: [], basePrice: '', category: 'جديد', warranty: '', description: '' } : findProduct(editorId);
     if (!product) return '';
-    const part = editorId === 'new' ? { brand: '', oem: '' } : partInfo(product);
-    const name = editorId === 'new' ? '' : partName(product);
-    return `<div class="supplier-editor-backdrop" data-action="close-editor"></div><section class="supplier-editor" role="dialog" aria-modal="true" aria-labelledby="supplier-editor-title"><div class="supplier-editor__handle" aria-hidden="true"></div><div class="supplier-editor__head"><div><span>بيانات المورد</span><h2 id="supplier-editor-title">${editorId === 'new' ? 'أضف صنفًا جديدًا' : 'تعديل الصنف'}</h2></div><button type="button" data-action="close-editor" aria-label="إغلاق">${ico('plus', 20, 'is-close')}</button></div><form id="supplier-product-form"><label>اسم الصنف<input name="name" value="${escText(name)}" placeholder="مثال: فحمات الفرامل الأمامية" required></label><label>الماركة<input name="brand" value="${escText(part.brand || '')}" placeholder="مثال: Hyundai Mobis"></label><div class="supplier-editor__grid"><label>الحد الأدنى<input name="min" type="number" min="1" value="${product.min}" required><small>قطع لكل صنف</small></label><label>رقم OEM<input name="oem" value="${escText(part.oem || '')}" placeholder="اختياري" dir="ltr"></label></div><div class="supplier-editor__section"><div><b>شرائح سعر الجملة</b><small>السعر يطبّق على كل قطعة عند بلوغ الكمية</small></div>${product.tiers.map(([quantity, price], index) => `<div class="supplier-editor-tier"><label>من <input name="tierQty${index}" type="number" min="1" value="${quantity}"></label><span>د.أ / قطعة</span><label><input name="tierPrice${index}" type="number" min="0" step="0.01" value="${price || ''}" placeholder="0.00" dir="ltr"></label></div>`).join('')}</div><label>مدة الخصم<input name="discountUntil" value="${escText(product.expiry || '')}" placeholder="مثال: 30 تشرين الثاني"><small>تظهر للتاجر مع الخصم الساري فقط</small></label><label class="supplier-editor-check"><input name="discount" type="checkbox" ${product.discount ? 'checked' : ''}><span><b>أظهره ضمن الخصومات</b><small>فعّلها بعد تحديد مدة انتهاء واضحة</small></span></label><p class="supplier-editor-error" id="supplier-editor-error" role="alert" hidden></p><div class="supplier-editor__actions"><button type="button" class="supplier-catalog-secondary" data-action="close-editor">إلغاء</button><button type="submit" class="supplier-catalog-primary" data-action="save">حفظ التغييرات</button></div></form></section>`;
+    const source = editorId === 'new' ? null : sourcePart(product);
+    const nameId = editorNameId || productNameId(product);
+    const part = partInfo(product);
+    const selectedName = NAMES.find(item => item.id === nameId);
+    const fitment = nameFitment(nameId);
+    const universal = nameIsUniversal(nameId) || !fitment;
+    const make = MAKES.find(item => item.id === (source?.mk || fitment?.make));
+    const model = make?.models?.find(item => item.id === (source?.md || fitment?.model));
+    const fitmentLabel = universal ? 'يناسب معظم السيارات' : [make?.name, model?.name, source?.cars?.match(/\d{4}–\d{4}/)?.[0] || fitment?.years].filter(Boolean).join(' · ');
+    const basePrice = product.basePrice ?? product.tiers?.[0]?.[1] ?? '';
+    const rows = [0, 1, 2].map(index => product.tiers?.[index] || ['', '']);
+    const hasTiers = Boolean(product.tiers?.length);
+    const expiry = String(product.expiry || '').replace(/^ينتهي\s*/, '');
+    const warranty = product.warranty || product.war || '';
+    return `<div class="supplier-editor-backdrop" data-action="close-editor"></div><section class="supplier-editor merchant-editor-active" role="dialog" aria-modal="true" aria-labelledby="supplier-editor-title"><div class="supplier-editor__handle" aria-hidden="true"></div><header class="merchant-editor-header supplier-editor-merchant-header"><button class="merchant-editor-header__back" type="button" data-action="close-editor" aria-label="رجوع">${ico('arrowRight', 19)}</button><div class="merchant-editor-header__title"><span>كتالوج المورد</span><h1 id="supplier-editor-title">${editorId === 'new' ? 'إضافة قطعة' : 'تعديل قطعة'}</h1></div><span class="merchant-editor-header__status">${editorId === 'new' ? 'مسودة محلية' : 'تعديل محفوظ'}</span></header><main class="merchant-part-editor-page supplier-merchant-editor-page"><section class="merchant-editor-hero"><div><span class="merchant-editor-eyebrow">SUPPLIER PART</span><h2>${editorId === 'new' ? 'أضف القطعة،' : 'حدّث القطعة،'} <em>وخلي عرضك واضحًا.</em></h2><p>اختر اسمًا رسميًا من الكتالوج، ثم حدّد السعر وشروط الجملة التي يراها التاجر المقبول.</p></div><span class="merchant-editor-hero-mark">${ico(editorId === 'new' ? 'plus' : 'edit', 22)}</span></section><form id="supplier-product-form" class="merchant-editor-form" novalidate>
+      <section class="merchant-editor-card" aria-labelledby="supplier-basic-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">الخطوة 1</span><h2 id="supplier-basic-title">عرّف القطعة باسم واضح.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field merchant-editor-name-field"><span class="merchant-editor-field__label">اسم القطعة أو رقم OEM<i>مطلوب</i></span>${supplierNamePicker(nameId)}<small class="merchant-editor-field__hint">اختيار الاسم يربط رقم OEM والتوافق تلقائيًا؛ لا نطلب إدخال الرقم مرة ثانية.</small></div><div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">حالة القطعة<i>مطلوب</i></span><div class="merchant-editor-segment" role="radiogroup" aria-label="حالة القطعة"><button type="button" role="radio" aria-checked="${editorCondition === 'new'}" class="${editorCondition === 'new' ? 'is-selected' : ''}" data-editor-choice="condition" data-value="new">جديدة</button><button type="button" role="radio" aria-checked="${editorCondition === 'used'}" class="${editorCondition === 'used' ? 'is-selected' : ''}" data-editor-choice="condition" data-value="used">مستعملة</button></div></div><div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">الأصالة</span><div class="merchant-editor-segment" role="radiogroup" aria-label="أصالة القطعة"><button type="button" role="radio" aria-checked="${editorOriginality === 'original'}" class="${editorOriginality === 'original' ? 'is-selected' : ''}" data-editor-choice="originality" data-value="original">أصلي</button><button type="button" role="radio" aria-checked="${editorOriginality === 'commercial'}" class="${editorOriginality === 'commercial' ? 'is-selected' : ''}" data-editor-choice="originality" data-value="commercial">تجاري</button><button type="button" role="radio" aria-checked="${editorOriginality === 'aftermarket'}" class="${editorOriginality === 'aftermarket' ? 'is-selected' : ''}" data-editor-choice="originality" data-value="aftermarket">بديل</button></div></div></section>
+      <section class="merchant-editor-card" aria-labelledby="supplier-fitment-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">من الكتالوج</span><h2 id="supplier-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">تلقائي</span></div><div class="merchant-editor-fitment-preview"><span class="merchant-editor-fitment-icon">${ico('car', 19)}</span><div><b>${escText(selectedName?.name || 'اختَر الاسم أولًا')}</b><small>${escText(fitmentLabel || 'سيظهر التوافق بعد اختيار الاسم')}</small></div><span class="merchant-editor-fitment-type merchant-editor-fitment-type--${universal ? 'universal' : 'specific'}">${universal ? 'قطعة عامة' : 'توافق سيارة'}</span></div><p class="merchant-editor-helper-box">التوافق ورقم OEM يأتيان من الاسم الرسمي في كتالوج Spary، حتى يبقى العرض موحّدًا عند التاجر.</p></section>
+      <section class="merchant-editor-card" aria-labelledby="supplier-pricing-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">الخطوة 2</span><h2 id="supplier-pricing-title">جهّز سعر الجملة.</h2></div><span class="merchant-editor-section-count">للتاجر</span></div><div class="merchant-editor-field-grid merchant-editor-field-grid--price"><label class="merchant-editor-field is-required"><span class="merchant-editor-field__label">السعر الأساسي<i>مطلوب</i></span><div class="merchant-editor-input-with-suffix"><input name="basePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${escText(basePrice)}" placeholder="0.00" dir="ltr" required><span>د.أ</span></div><small class="merchant-editor-field__hint">يُستخدم عندما لا تضيف شرائح جملة.</small></label><label class="merchant-editor-field"><span class="merchant-editor-field__label">الحد الأدنى للطلب</span><div class="merchant-editor-input-with-suffix"><input name="min" type="number" min="0" step="1" inputmode="numeric" value="${product.min || ''}" placeholder="بدون حد أدنى" dir="ltr"><span>قطع</span></div><small class="merchant-editor-field__hint">اتركه فارغًا إذا لا يوجد حد أدنى.</small></label></div><div class="supplier-editor-wholesale"><div class="merchant-editor-section-head"><div><h3>شرائح سعر الجملة</h3><small>اختيارية؛ السعر يطبّق على كل قطعة عند بلوغ الكمية.</small></div><span class="supplier-editor-optional">اختياري</span></div>${rows.map(([quantity, price], index) => `<div class="supplier-editor-tier merchant-editor-tier-row"><label class="merchant-editor-field"><span class="merchant-editor-field__label">من كمية</span><input name="tierQty${index}" type="number" min="1" step="1" inputmode="numeric" value="${escText(quantity)}" placeholder="مثال 10" dir="ltr"><small class="merchant-editor-field__hint">قطع</small></label><label class="merchant-editor-field"><span class="merchant-editor-field__label">السعر لكل قطعة</span><div class="merchant-editor-input-with-suffix"><input name="tierPrice${index}" type="number" min="0" step="0.01" inputmode="decimal" value="${escText(price)}" placeholder="0.00" dir="ltr"><span>د.أ</span></div></label></div>`).join('')}</div><label class="merchant-editor-field supplier-editor-duration" id="supplier-editor-duration"${hasTiers ? '' : ' hidden'}><span class="merchant-editor-field__label">مدة عرض الجملة<i>مطلوب عند إضافة الشرائح</i></span><input name="discountUntil" value="${escText(expiry)}" placeholder="مثال: 30 تشرين الثاني"><small class="merchant-editor-field__hint">شرائح الجملة هي العرض بحد ذاته؛ لا حاجة لخيار «إظهار ضمن الخصومات».</small></label><div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>تسعير واضح = طلبات أقل إلغاءً.</b><small>يمكن نشر القطعة بسعر أساسي فقط، أو إضافة شرائح جملة مع مدة عرض واضحة.</small></span></div></section>
+      <section class="merchant-editor-card" aria-labelledby="supplier-details-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">اختياري</span><h2 id="supplier-details-title">أكمل التفاصيل المفيدة.</h2></div><span class="merchant-editor-section-count">للمراجعة</span></div><div class="merchant-editor-field-grid"><label class="merchant-editor-field"><span class="merchant-editor-field__label">الكفالة</span><input name="warranty" value="${escText(warranty)}" placeholder="مثال: أسبوعان"><small class="merchant-editor-field__hint">تظهر للتاجر كما تكتبها.</small></label><label class="merchant-editor-field"><span class="merchant-editor-field__label">الماركة</span><input name="brand" value="${escText(part.brand || '')}" placeholder="تأتي من بيانات القطعة" readonly><small class="merchant-editor-field__hint">مرتبطة بالقطعة المختارة.</small></label></div><label class="merchant-editor-field"><span class="merchant-editor-field__label">وصف القطعة</span><textarea name="description" maxlength="240" placeholder="مثال: قطعة جديدة، علبة مغلقة، ومناسبة للتوافق المحدد.">${escText(product.description || '')}</textarea><small class="merchant-editor-field__hint">اكتب ما يحتاجه التاجر قبل إضافة القطعة للسلة.</small></label></section>
+      <p class="supplier-editor-error" id="supplier-editor-error" role="alert" hidden></p><footer class="merchant-editor-actions"><div><span>${editorId === 'new' ? 'مسودة محلية' : 'آخر تعديل محفوظ محليًا'}</span><small>يمكنك الرجوع بدون فقدان البيانات.</small></div><div class="merchant-editor-actions__buttons"><button type="button" class="merchant-editor-secondary" data-action="close-editor">إلغاء</button><button type="submit" class="merchant-editor-primary" data-action="save">${editorId === 'new' ? 'حفظ ونشر القطعة' : 'حفظ التعديلات'}${ico('chevron', 15)}</button></div></footer>
+    </form></main></section>`;
   };
 
   const runtime = data => `<main class="supplier-catalog-runtime supplier-catalog-runtime--${data.tone}" role="${data.tone === 'error' ? 'alert' : 'status'}"><span class="supplier-catalog-runtime__icon">${ico(data.icon, 30)}</span><h2>${data.title}</h2><p>${data.copy}</p><small>${data.meta}</small><div class="supplier-catalog-runtime__actions"><button type="button" class="supplier-catalog-primary" data-action="${data.action}">${ico(data.action === 'back' ? 'arrowRight' : data.action === 'shop' ? 'cart' : 'check', 17)}${data.primary}</button>${data.secondary === false ? '' : `<button type="button" class="supplier-catalog-secondary" data-action="${data.secondaryAction || 'back'}">${data.secondary || 'العودة لمساحة المورد'}</button>`}</div></main>`;
-  const customerGuard = () => runtime({ tone: 'permission', icon: 'shield', title: 'كتالوج المورد للتجّار المقبولين فقط', copy: 'أنت في تجربة الزبون، لذلك لا نعرض أصناف المورد أو أسعار الجملة هنا.', meta: 'بدّل إلى دور المورد المقبول لإدارة الكتالوج والأسعار.', primary: 'أتسوّق لنفسي', action: 'shop', secondary: 'العودة إلى حسابي', secondaryAction: 'account' });
-  const loading = () => `<main class="supplier-catalog-skeleton" aria-label="جارٍ تحميل كتالوج المورد" aria-busy="true"><div class="supplier-catalog-skeleton__top"><i></i><i></i></div><i class="supplier-catalog-skeleton__search"></i><div class="supplier-catalog-skeleton__chips"><i></i><i></i><i></i></div>${[1, 2, 3].map(() => `<div class="supplier-catalog-skeleton__card"><i></i><span><b></b><small></small><em></em></span></div>`).join('')}<p>عم نحمّل آخر حالة للأصناف والأسعار…</p></main>`;
-  const empty = () => `<section class="supplier-catalog-runtime supplier-catalog-runtime--empty"><span class="supplier-catalog-runtime__icon">${ico('box', 30)}</span><h2>ابدأ كتالوجك من أول صنف.</h2><p>حدّد الحد الأدنى وسلّم السعر، وبعدها يراه التجّار المقبولون فقط داخل سوق الموردين.</p><small>القيم الحالية في المعاينة تجريبية.</small><div class="supplier-catalog-runtime__actions"><button type="button" class="supplier-catalog-primary" data-action="add" ${isLocked() ? 'disabled' : ''}>${ico('plus', 17)}أضف أول صنف</button><button type="button" class="supplier-catalog-secondary" data-action="back">العودة لمساحة المورد</button></div></section>`;
-  const topActions = () => `<div class="supplier-catalog-top-actions"><button type="button" class="supplier-catalog-add" data-action="add" ${isLocked() ? 'disabled' : ''}>${ico('plus', 17)} أضف صنف</button><span class="supplier-catalog-data-note">بيانات تجريبية</span></div>`;
+  const customerGuard = () => runtime({ tone: 'permission', icon: 'shield', title: 'كتالوج المورد للتجّار المقبولين فقط', copy: 'أنت في تجربة الزبون، لذلك لا نعرض قطع المورد أو أسعار الجملة هنا.', meta: 'بدّل إلى دور المورد المقبول لإدارة الكتالوج والأسعار.', primary: 'أتسوّق لنفسي', action: 'shop', secondary: 'العودة إلى حسابي', secondaryAction: 'account' });
+  const loading = () => `<main class="supplier-catalog-skeleton" aria-label="جارٍ تحميل كتالوج المورد" aria-busy="true"><div class="supplier-catalog-skeleton__top"><i></i><i></i></div><i class="supplier-catalog-skeleton__search"></i><div class="supplier-catalog-skeleton__chips"><i></i><i></i><i></i></div>${[1, 2, 3].map(() => `<div class="supplier-catalog-skeleton__card"><i></i><span><b></b><small></small><em></em></span></div>`).join('')}<p>عم نحمّل آخر حالة للقطع والأسعار…</p></main>`;
+  const empty = () => `<section class="supplier-catalog-runtime supplier-catalog-runtime--empty"><span class="supplier-catalog-runtime__icon">${ico('box', 30)}</span><h2>ابدأ كتالوجك من أول قطعة.</h2><p>حدّد السعر الأساسي، ثم أضف الحد الأدنى أو شرائح الجملة إذا لزم؛ بعدها يراها التجّار المقبولون فقط داخل سوق الموردين.</p><small>القيم الحالية في المعاينة تجريبية.</small><div class="supplier-catalog-runtime__actions"><button type="button" class="supplier-catalog-primary" data-action="add">${ico('plus', 17)}أضف أول قطعة</button><button type="button" class="supplier-catalog-secondary" data-action="back">العودة لمساحة المورد</button></div></section>`;
+  const topActions = () => `<div class="supplier-catalog-top-actions"><button type="button" class="supplier-catalog-add" data-action="add">${ico('plus', 17)} أضف قطعة</button><span class="supplier-catalog-data-note">بيانات تجريبية</span></div>`;
   const dockIcon = (name, size = 22, className = '') => ico(name, size, `supplier-icon ${className}`.trim());
-  const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog" aria-current="page">${dockIcon('box')}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="orders">${dockIcon('clipboard')}<span class="nav-label">الطلبات</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${dockIcon('store', 40)}</span><span class="nav-label">المورّد</span></button><button class="nav-item" type="button" data-action="subscription">${dockIcon('shield')}<span class="nav-label">الباقة</span></button><button class="nav-item" type="button" data-action="account">${dockIcon('user')}<span class="nav-label">حسابي</span></button></nav>`;
+  const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog" aria-current="page">${dockIcon('box')}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="add-piece">${dockIcon('plus')}<span class="nav-label">إضافة قطعة</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${dockIcon('store', 40)}</span><span class="nav-label">المورّد</span></button><button class="nav-item" type="button" data-action="orders">${dockIcon('clipboard')}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${dockIcon('user')}<span class="nav-label">حسابي</span></button></nav>`;
 
   function render() {
     const scrollTop = app.querySelector('.supplier-catalog-scroll')?.scrollTop || 0;
@@ -170,17 +250,16 @@
     const filterScroll = app.querySelector('.supplier-catalog-filters')?.scrollLeft || 0;
     const protectedView = isCustomerView || state === 'unauthorized';
     const runtimeData = {
-      error: { tone: 'error', icon: 'alert', title: 'تعذّر تحميل الكتالوج', copy: 'صار عطل مؤقت أثناء جلب أصنافك. ما غيّرنا أي سعر أو حالة محليًا.', meta: 'جرّب مرة ثانية وسيعود المصدر المعتمد لتحديث البيانات.', primary: 'إعادة المحاولة', action: 'retry' },
+      error: { tone: 'error', icon: 'alert', title: 'تعذّر تحميل الكتالوج', copy: 'صار عطل مؤقت أثناء جلب قطعك. ما غيّرنا أي سعر أو حالة محليًا.', meta: 'جرّب مرة ثانية وسيعود المصدر المعتمد لتحديث البيانات.', primary: 'إعادة المحاولة', action: 'retry' },
       offline: { tone: 'warm', icon: 'wifi', title: 'أنت دون اتصال', copy: 'نعرض آخر نسخة محفوظة للقراءة فقط؛ لا نؤكد تعديلًا أو سعرًا دون اتصال.', meta: 'تحقق من الشبكة ثم أعد المحاولة.', primary: 'إعادة المحاولة', action: 'retry' },
-      expired: { tone: 'warm', icon: 'clock', title: 'كتالوجك محفوظ، والنشر متوقف', copy: 'انتهت مهلة اشتراك المورد. تبقى الأصناف والأسعار السابقة قابلة للمراجعة، لكن الإضافة والتعديل والإخفاء مقفلة حتى التجديد.', meta: 'الطلبات الجديدة والعروض لا تُستقبل خلال الانتهاء.', primary: 'راجع الاشتراك', action: 'subscription' },
-      unauthorized: { tone: 'error', icon: 'shield', title: 'كتالوج المورد للتاجر المقبول فقط', copy: 'لا يمكن عرض الأصناف أو أسعار الجملة لهذا الحساب. الوصول الحقيقي يُحسم على الخادم.', meta: 'ارجع لحسابك أو بدّل إلى دور مقبول.', primary: 'العودة لحسابي', action: 'account' }
+      unauthorized: { tone: 'error', icon: 'shield', title: 'كتالوج المورد للتاجر المقبول فقط', copy: 'لا يمكن عرض القطع أو أسعار الجملة لهذا الحساب. الوصول الحقيقي يُحسم على الخادم.', meta: 'ارجع لحسابك أو بدّل إلى دور مقبول.', primary: 'العودة لحسابي', action: 'account' }
     };
     let body = '';
     if (isCustomerView) body = customerGuard();
     else if (state === 'loading') body = loading();
-    else if (state === 'empty') body = `<main class="supplier-catalog-main">${catalogIntro()}${plan()}${privacyCallout()}${empty()}</main>`;
-    else if (runtimeData[state] && state !== 'expired') body = runtime(runtimeData[state]);
-    else body = `<main class="supplier-catalog-main">${state === 'expired' ? `<aside class="supplier-catalog-notice">${ico('clock', 17)}<span><b>الاشتراك منتهٍ:</b> الكتالوج محفوظ للمراجعة، وتجديد الباقة يعيد التعديل والنشر.</span></aside>` : ''}${catalogIntro()}${plan()}${privacyCallout()}${toolbar()}<div class="supplier-catalog-results">${catalogList()}</div></main>`;
+    else if (state === 'empty') body = `<main class="supplier-catalog-main">${catalogIntro()}${privacyCallout()}${empty()}</main>`;
+    else if (runtimeData[state]) body = runtime(runtimeData[state]);
+    else body = `<main class="supplier-catalog-main">${state === 'review' ? `<aside class="supplier-catalog-notice supplier-catalog-notice--review">${ico('tag', 17)}<span><b>مراجعة عروض التجار:</b> تأكد من شرائح الكمية والأسعار والمدة قبل النشر.</span></aside>` : ''}${catalogIntro()}${privacyCallout()}${toolbar()}<div class="supplier-catalog-results">${catalogList()}</div></main>`;
     app.innerHTML = `<div class="supplier-catalog-shell${protectedView ? ' is-protected' : ''}"><div class="supplier-catalog-scroll" ${editorId !== null ? 'inert' : ''}>${protectedView ? body : `${header()}${body}`}</div>${protectedView ? '' : dock()}${editor()}${toast ? `<div class="supplier-catalog-toast" role="status">${ico('check', 16)}${escText(toast)}</div>` : ''}<p class="supplier-catalog-sr-only" aria-live="polite">${escText(announcement)}</p></div>`;
     app.querySelector('.supplier-catalog-scroll').scrollTop = scrollTop;
     const filterStrip = app.querySelector('.supplier-catalog-filters');
@@ -204,6 +283,7 @@
     toast = message; announcement = message; clearTimeout(toastTimer); render(); toastTimer = window.setTimeout(() => { toast = ''; render(); }, 3600);
   };
   const route = path => window.location.assign(new URL(path, location.href).toString());
+  const openEditorPage = (mode, id = '') => route(`./edit.html?mode=${mode}${id ? `&id=${encodeURIComponent(id)}` : ''}&from=catalog`);
   const refreshList = () => {
     // Keep the search field and filter controls mounted while results change.
     const results = app.querySelector('.supplier-catalog-results');
@@ -222,22 +302,26 @@
     if (editorId === null) return;
     if (event.key === 'Escape') { editorId = null; render(); return; }
     if (event.key !== 'Tab') return;
-    const controls = [...app.querySelectorAll('.supplier-editor button, .supplier-editor input')].filter(node => !node.disabled);
+    const controls = [...app.querySelectorAll('.supplier-editor button, .supplier-editor input, .supplier-editor select, .supplier-editor textarea')].filter(node => !node.disabled && !node.hidden);
     const first = controls[0], last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
 
   app.addEventListener('input', event => {
-    if (event.target.id !== 'supplier-catalog-search') return;
-    query = event.target.value; refreshList();
+    if (event.target.id === 'supplier-catalog-search') { query = event.target.value; refreshList(); return; }
+    if (event.target.id === 'supplier-editor-name-search') { editorNameQuery = event.target.value; render(); requestAnimationFrame(() => document.querySelector('#supplier-editor-name-search')?.focus({ preventScroll: true })); return; }
+    if (editorId !== null && /^tier(?:Qty|Price)\d+$/.test(event.target.name || '')) {
+      const duration = app.querySelector('#supplier-editor-duration');
+      if (duration) duration.hidden = [...app.querySelectorAll('input[name^="tierQty"], input[name^="tierPrice"]')].some(input => String(input.value).trim() !== '') === false;
+    }
   });
   app.addEventListener('change', event => {
     if (event.target.id !== 'supplier-catalog-sort') return;
     sort = event.target.value; refreshList();
   });
   app.addEventListener('click', event => {
-    const button = event.target.closest('[data-action]');
+    const button = event.target.closest('[data-action],[data-editor-choice]');
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'filter') { filter = button.dataset.value; refreshList(); return; }
@@ -249,50 +333,59 @@
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier-catalog'); return; }
     if (action === 'shop') { route('../../index.html#as=customer'); return; }
     if (action === 'retry') { state = 'loading'; announcement = 'جارٍ إعادة تحميل الكتالوج'; render(); window.setTimeout(() => { state = 'default'; announcement = 'تم تحديث الكتالوج'; render(); }, 700); return; }
-    if (action === 'subscription') { route(`../SUP-05-supplier-subscription/index.html?from=supplier-catalog${state === 'expired' ? '&state=expired' : ''}`); return; }
     if (action === 'orders') { route('../SUP-04-supplier-orders/index.html?from=supplier-catalog'); return; }
-    if (action === 'discounts') { filter = 'discounted'; sort = 'discount'; query = ''; refreshList(); say('عرضنا الأصناف التي عليها خصم.'); app.querySelector('.supplier-catalog-toolbar')?.scrollIntoView({ block: 'start' }); return; }
+    if (action === 'add-piece') { openEditorPage('add'); return; }
+    if (action === 'discounts') { filter = 'discounted'; sort = 'discount'; query = ''; refreshList(); say('عرضنا القطع التي عليها عرض.'); app.querySelector('.supplier-catalog-toolbar')?.scrollIntoView({ block: 'start' }); return; }
     if (action === 'catalog') { say('أنت في كتالوج المورد الآن.'); return; }
-    if (action === 'close-editor') { editorId = null; render(); return; }
-    if (action === 'add') { if (isLocked()) { say('جدّد الاشتراك حتى تتمكن من تعديل الكتالوج.'); return; } editorTrigger = { action }; toast = ''; editorId = 'new'; render(); return; }
-    if (action === 'edit') { if (isLocked()) { say('التعديل مقفل حتى تجديد الاشتراك.'); return; } editorTrigger = { action, id: button.dataset.id }; toast = ''; editorId = Number(button.dataset.id); render(); return; }
+    if (action === 'close-editor') { route('./index.html?state=default'); return; }
+    if (action === 'add') { openEditorPage('add'); return; }
+    if (action === 'edit') { openEditorPage('edit', button.dataset.id); return; }
+    if (action === 'supplier-name-toggle') { editorNameOpen = !editorNameOpen; if (!editorNameOpen) editorNameQuery = ''; render(); if (editorNameOpen) requestAnimationFrame(() => document.querySelector('#supplier-editor-name-search')?.focus({ preventScroll: true })); return; }
+    if (action === 'supplier-name-clear') { editorNameQuery = ''; render(); requestAnimationFrame(() => document.querySelector('#supplier-editor-name-search')?.focus({ preventScroll: true })); return; }
+    if (action === 'supplier-name-select') { editorNameId = button.dataset.value || ''; editorNameOpen = false; editorNameQuery = ''; render(); return; }
+    if (button.dataset.editorChoice) { if (button.dataset.editorChoice === 'condition') editorCondition = button.dataset.value; if (button.dataset.editorChoice === 'originality') editorOriginality = button.dataset.value; render(); return; }
     if (action === 'toggle') {
-      if (isLocked()) { say('النشر والإخفاء مقفلان حتى تجديد الاشتراك.'); return; }
       const product = findProduct(button.dataset.id); if (!product) return;
       product.status = product.status === 'hidden' ? 'published' : 'hidden';
-      say(product.status === 'hidden' ? 'تم إخفاء الصنف من سوق التجار.' : 'عاد الصنف للظهور أمام التجار المقبولين.'); render(); return;
+      try { sessionStorage.setItem(catalogStorageKey, JSON.stringify(products)); } catch {}
+      say(product.status === 'hidden' ? 'تم إخفاء القطعة من سوق التجار.' : 'عادت القطعة للظهور أمام التجار المقبولين.'); render(); return;
     }
   });
   app.addEventListener('submit', event => {
     if (event.target.id !== 'supplier-product-form') return;
     event.preventDefault();
-    if (isLocked()) { say('التعديل مقفل حتى تجديد الاشتراك.'); return; }
     const data = new FormData(event.target);
-    const tiers = [0, 1, 2].map(index => [Number(data.get(`tierQty${index}`)) || 1, Number(data.get(`tierPrice${index}`)) || 0]);
-    const name = String(data.get('name') || '').trim();
+    const tierRows = [0, 1, 2].map(index => ({ quantity: String(data.get(`tierQty${index}`) || '').trim(), price: String(data.get(`tierPrice${index}`) || '').trim() }));
+    const tiers = tierRows.filter(row => row.quantity || row.price).map(row => [Number(row.quantity), Number(row.price)]);
+    const nameId = String(data.get('nameId') || editorNameId || '').trim();
+    const selectedName = NAMES.find(item => item.id === nameId);
+    const name = selectedName?.name || '';
+    const basePrice = Number(data.get('basePrice')) || 0;
     const minimum = Number(data.get('min')) || 0;
-    const discountEnabled = Boolean(data.get('discount'));
     const discountUntil = String(data.get('discountUntil') || '').trim();
     let validation = '';
-    if (name.length < 2) validation = 'اكتب اسمًا واضحًا للصنف حتى يستطيع التاجر تمييزه.';
-    else if (minimum < 1) validation = 'الحد الأدنى يجب أن يكون قطعة واحدة على الأقل.';
-    else if (tiers.some(([, price]) => price <= 0)) validation = 'أدخل سعرًا أكبر من صفر لكل شريحة.';
-    else if (tiers[0][0] < minimum) validation = 'أول شريحة سعر يجب أن تبدأ من الحد الأدنى أو أكثر.';
-    else if (!(tiers[0][0] < tiers[1][0] && tiers[1][0] < tiers[2][0])) validation = 'رتّب كميات الشرائح تصاعديًا، بدون تكرار.';
-    else if (discountEnabled && !discountUntil) validation = 'حدّد مدة انتهاء للخصم قبل نشره ضمن الخصومات.';
+    if (!selectedName) validation = 'اختَر اسم القطعة من القائمة حتى نربط رقم OEM والتوافق تلقائيًا.';
+    else if (basePrice <= 0) validation = 'أدخل سعرًا أساسيًا أكبر من صفر.';
+    else if (tierRows.some(row => Boolean(row.quantity) !== Boolean(row.price))) validation = 'أكمل كمية وسعر الشريحة أو اتركها فارغة.';
+    else if (tiers.some(([quantity, price]) => quantity < 1 || price <= 0)) validation = 'أدخل كمية وسعرًا صحيحين لكل شريحة.';
+    else if (minimum > 0 && tiers.length && tiers[0][0] < minimum) validation = 'أول شريحة سعر يجب أن تبدأ من الحد الأدنى أو أكثر.';
+    else if (tiers.some((tier, index) => index > 0 && tier[0] <= tiers[index - 1][0])) validation = 'رتّب كميات الشرائح تصاعديًا، بدون تكرار.';
+    else if (tiers.length && !discountUntil) validation = 'حدّد مدة عرض الجملة بعد إضافة الشرائح.';
     if (validation) {
       const error = event.target.querySelector('#supplier-editor-error');
       if (error) { error.textContent = validation; error.hidden = false; }
-      event.target.querySelector('input[name="name"]')?.focus();
+      (selectedName ? event.target.querySelector('input[name="basePrice"]') : event.target.querySelector('.merchant-editor-combobox'))?.focus();
       return;
     }
+    const reference = L.find(part => part.n === nameId);
+    const savedProduct = { nameId, condition: editorCondition, originality: editorOriginality, min: minimum, tiers, basePrice, expiry: tiers.length ? `ينتهي ${discountUntil}` : '', discount: tiers.length ? 'عرض جملة' : '', customName: name, customBrand: reference?.brand || '', customOem: nameOem(nameId), customCars: reference?.cars || (nameIsUniversal(nameId) ? 'قطعة عامة لكل السيارات' : ''), warranty: String(data.get('warranty') || '').trim(), description: String(data.get('description') || '').trim(), updated: 'الآن' };
     if (editorId === 'new') {
       const id = Math.max(...products.map(product => product.id)) + 1;
-      products.unshift({ id, status: 'published', category: 'جديد', min: Number(data.get('min')) || tiers[0][0], tiers, discount: data.get('discount') ? 'خصم جديد' : '', expiry: String(data.get('discountUntil') || ''), stock: 'متوفر', updated: 'الآن', customName: String(data.get('name') || 'صنف جديد'), customBrand: String(data.get('brand') || ''), customOem: String(data.get('oem') || '') });
+      products.unshift({ id, status: 'published', category: 'جديد', stock: 'متوفر', ...savedProduct });
     } else {
-      const product = findProduct(editorId); if (product) { product.customName = name; product.min = minimum || product.min; product.tiers = tiers; product.discount = data.get('discount') ? (product.discount || 'خصم جديد') : ''; product.expiry = discountUntil; product.customBrand = String(data.get('brand') || ''); product.customOem = String(data.get('oem') || ''); product.updated = 'الآن'; }
+      const product = findProduct(editorId); if (product) Object.assign(product, savedProduct);
     }
-    editorId = null; say('تم حفظ بيانات الصنف كمسودة معاينة.'); render();
+    editorId = null; editorNameOpen = false; editorNameQuery = ''; editorNameId = ''; say('تم حفظ بيانات القطعة كمسودة معاينة.'); render();
   });
 
   render();
