@@ -556,6 +556,37 @@
   color:var(--sp-color-warm);
 }
 
+/* Two-minute undo window after the merchant confirms availability or apologizes. */
+.merchant-order-undo{
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:8px;
+  margin:0 16px 14px;
+  padding:10px 12px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-surface);
+}
+.merchant-order-undo__icon{
+  display:grid;
+  width:30px;
+  height:30px;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(216,255,88,.2);
+  color:var(--sp-color-brand-charcoal);
+}
+.merchant-order-undo__copy{display:grid;min-width:0;gap:2px}
+.merchant-order-undo__copy b{color:var(--sp-color-text);font-size:11px;line-height:1.45}
+.merchant-order-undo__copy small{color:var(--sp-color-muted);font-size:9px;line-height:1.55}
+.merchant-order-undo>strong{font:700 16px/1 var(--sp-font-family-numeric);color:var(--sp-color-brand-charcoal);direction:ltr;letter-spacing:.5px}
+.merchant-order-undo button{min-height:36px;padding-inline:10px;font-size:10px}
+.merchant-order-undo--active{border-color:color-mix(in srgb,var(--sp-color-signal-lime) 55%,var(--sp-color-line));background:color-mix(in srgb,var(--sp-color-signal-lime) 10%,var(--sp-color-surface))}
+.merchant-order-undo--expired{border-color:#edd9bc;background:#fffaf1}
+.merchant-order-undo--expired .merchant-order-undo__icon{background:#fff1d9;color:var(--sp-color-warm)}
+.merchant-order-undo--expired>strong{color:var(--sp-color-warm);font-size:10px;letter-spacing:0}
+
 /* Decision Action Buttons (Confirm / Apologize) */
 .merchant-order-actions{
   display:grid;
@@ -749,6 +780,8 @@
   .merchant-orders-route-switcher button small{font-size:9px}
   .merchant-order-actions{grid-template-columns:1fr;gap:8px}
   .merchant-orders-primary,.merchant-orders-secondary,.merchant-orders-danger{min-height:48px}
+  .merchant-order-undo{grid-template-columns:30px minmax(0,1fr) auto;}
+  .merchant-order-undo button{grid-column:2 / -1;width:100%;}
 }
 @media(prefers-reduced-motion:reduce){
   .merchant-orders-hero:after{display:none}

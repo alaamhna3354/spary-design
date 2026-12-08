@@ -174,7 +174,7 @@ const SVC_TYPES = ['ونش وسحب سيارات','سطحة بين المحاف�
 // Service providers (SVC-3: photo, type, area and location, information, free text). Illustrative; the photos are
 // Unsplash stock (assets/services/), the phone numbers are not real. km is the distance used for «الأقرب» (SVC-4).
 const SVCS = [
-  {id:1, name:'ونش أبو خليل', type:'ونش وسحب سيارات', gov:'عمّان', area:'طبربور', km:2.1, icon:'truck', photo:'tow', phone:'079 000 6101', info:'سحب داخل عمّان على مدار الساعة.', text:'نوصل خلال 30 دقيقة داخل عمّان الشرقية. السحب للكراج أو للبيت.'},
+  {id:1, name:'ونش أبو خليل', type:'ونش وسحب سيارات', gov:'عمّان', area:'طبربور', km:2.1, icon:'tow', photo:'tow', phone:'079 000 6101', info:'سحب داخل عمّان على مدار الساعة.', text:'نوصل خلال 30 دقيقة داخل عمّان الشرقية. السحب للكراج أو للبيت.'},
   {id:2, name:'بنشر الوحدات 24 ساعة', type:'بنشر وإطارات وبلانص', gov:'عمّان', area:'الوحدات', km:4.8, icon:'tire', photo:'tire', phone:'078 000 6102', info:'تبديل كوشوك، ترصيص، بلانص.', text:'مفتوح 24 ساعة. خدمة متنقّلة للبيت بأجرة إضافية.'},
   {id:3, name:'غسيل وتلميع النخبة', type:'غسيل وتلميع', gov:'عمّان', area:'خلدا', km:6.3, available:false, icon:'sparkle', photo:'wash', phone:'077 000 6103', info:'غسيل خارجي وداخلي وتلميع.', text:'مواعيد من 8 الصبح لـ 10 المسا.'},
   {id:4, name:'كراج المهندس للهايبرد', type:'كراج ميكانيك', gov:'الزرقاء', area:'الزرقاء الجديدة', km:15.2, icon:'wrench', photo:'garage', phone:'079 000 6104', info:'فحص وصيانة سيارات الهايبرد.', text:'فحص بطارية الهايبرد بالجهاز. صيانة بريوس وسوناتا وفيوجن.'},

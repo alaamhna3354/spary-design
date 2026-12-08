@@ -8,6 +8,8 @@ let merchantOrderConfirmAction = '';
 let merchantOrderRatingId = 0;
 let merchantOrderRatingValue = 0;
 let merchantOrderRatingPosted = 0;
+const MERCHANT_ORDER_UNDO_MS = 120000;
+const merchantOrderUndo = Object.create(null);
 
 function merchantOrdersState(){
   const params = new URLSearchParams(location.search);
@@ -137,9 +139,20 @@ function merchantOrdersCard(order){
     '<div class="merchant-order-card__head"><div><span class="merchant-order-number">طلب <b class="num">' + order.id + '</b></span><span class="merchant-order-status ' + statusClass + '">' + ic(icon,13) + label + '</span></div><time>' + (waiting ? 'وصل الآن' : 'تمت المعالجة') + '</time></div>' +
     '<div class="merchant-order-customer"><span class="merchant-order-customer__avatar" aria-hidden="true">' + merchantOrdersEsc(order.who.slice(0,1)) + '</span><div><b>' + merchantOrdersEsc(order.who) + '</b><small>' + merchantOrdersEsc(order.area) + '</small></div><span class="merchant-order-privacy">' + ic('shield',12) + 'بيانات محدودة</span></div>' +
     '<div class="merchant-order-part"><span class="merchant-order-part__media"><img src="' + photo(l) + '" alt=""></span><div><b>' + merchantOrdersEsc(nm(l.n).name) + '</b><small>' + merchantOrdersEsc(l.cars) + '</small><span class="merchant-order-part__price"><strong class="num">' + price(lp(l)) + '</strong> د.أ · قطعة واحدة</span></div></div>' +
-    (waiting ? '<div class="merchant-order-deadline"><span>' + ic(nearLimit ? 'alert' : 'clock',15) + '<span><b>' + (nearLimit ? 'اقتربت نهاية المهلة' : 'مهلة الرد من أوقات العمل') + '</b><small>التذكير يُرسل تلقائيًا بعد 10 دقائق عمل</small></span></span><strong class="num" data-merchant-order-clock="' + order.id + '">' + mmss(remaining) + '</strong></div>' : ratingOpen ? merchantOrdersRatingForm(order) : '<div class="merchant-order-result merchant-order-result--' + cardState + '" role="status"><span class="merchant-order-result__icon">' + ic(icon,16) + '</span><span class="merchant-order-result__copy"><b>' + resultTitle + '</b><small>' + result + '</small></span></div>') +
+    (waiting ? '<div class="merchant-order-deadline"><span>' + ic(nearLimit ? 'alert' : 'clock',15) + '<span><b>' + (nearLimit ? 'اقتربت نهاية المهلة' : 'مهلة الرد من أوقات العمل') + '</b><small>التذكير يُرسل تلقائيًا بعد 10 دقائق عمل</small></span></span><strong class="num" data-merchant-order-clock="' + order.id + '">' + mmss(remaining) + '</strong></div>' : ratingOpen ? merchantOrdersRatingForm(order) : '<div class="merchant-order-result merchant-order-result--' + cardState + '" role="status"><span class="merchant-order-result__icon">' + ic(icon,16) + '</span><span class="merchant-order-result__copy"><b>' + resultTitle + '</b><small>' + result + '</small></span></div>' + merchantOrderUndoMarkup(order)) +
     (waiting && !offline ? '<div class="merchant-order-actions"><button type="button" class="merchant-orders-secondary" data-action="merchant-order-decline" data-id="' + order.id + '">اعتذر</button><button type="button" class="merchant-orders-primary" data-action="merchant-order-accept" data-id="' + order.id + '">' + ic('check',15) + 'متوفرة، أكّد</button></div>' : ratingEligible && !ratingOpen && cardState !== 'rated' ? '<div class="merchant-order-actions merchant-order-actions--single"><button type="button" class="merchant-orders-primary" data-action="merchant-order-rate-open" data-id="' + order.id + '">' + ic('star',15) + 'قيّم الزبون</button></div>' : '') +
   '</article>';
+}
+
+function merchantOrderUndoMarkup(order){
+  const record = merchantOrderUndo[order.id];
+  if (!record) return '';
+  const remaining = Math.max(0, Math.ceil((record.expiresAt - Date.now()) / 1000));
+  if (!record.expired && remaining > 0) {
+    return '<div class="merchant-order-undo merchant-order-undo--active" role="status"><span class="merchant-order-undo__icon">' + ic('ret',15) + '</span><span class="merchant-order-undo__copy"><b>فيك تتراجع عن الإجراء</b><small>بعد انتهاء المهلة، تواصل مع دعم Spary لأي تعديل.</small></span><strong class="num" data-merchant-order-undo-clock="' + order.id + '">' + mmss(remaining) + '</strong><button type="button" class="merchant-orders-secondary" data-action="merchant-order-undo" data-id="' + order.id + '">تراجع</button></div>';
+  }
+  record.expired = true;
+  return '<div class="merchant-order-undo merchant-order-undo--expired" role="status"><span class="merchant-order-undo__icon">' + ic('shield',15) + '</span><span class="merchant-order-undo__copy"><b>انتهت مهلة التراجع</b><small>إذا احتجت تعديل هذا الإجراء، تواصل مع دعم Spary.</small></span><strong class="merchant-order-undo__ended">منتهٍ</strong></div>';
 }
 
 function merchantOrdersOffline(){
@@ -191,6 +204,13 @@ function merchantOrdersUpdateClock(){
   merchantOrdersItems().filter(order => order.state === 'wait').forEach(order => {
     document.querySelectorAll('[data-merchant-order-clock="' + order.id + '"]').forEach(node => node.textContent = mmss(leftOf(order)));
   });
+  let shouldRender = false;
+  Object.keys(merchantOrderUndo).forEach(id => {
+    const record = merchantOrderUndo[id];
+    if (!record.expired && record.expiresAt <= Date.now()) { record.expired = true; shouldRender = true; }
+    if (!record.expired) document.querySelectorAll('[data-merchant-order-undo-clock="' + id + '"]').forEach(node => node.textContent = mmss(Math.max(0, Math.ceil((record.expiresAt - Date.now()) / 1000))));
+  });
+  if (shouldRender) merchantOrdersRender();
 }
 
 document.addEventListener('click', event => {
@@ -232,9 +252,23 @@ document.addEventListener('click', event => {
     if (order) {
       const accepting = merchantOrderConfirmAction === 'accept';
       order.state = accepting ? 'done' : 'sorry';
+      merchantOrderUndo[id] = { action: accepting ? 'accept' : 'decline', expiresAt: Date.now() + MERCHANT_ORDER_UNDO_MS, expired: false };
       merchantOrderConfirmId = 0;
       merchantOrderConfirmAction = '';
       merchantOrdersFeedback = accepting ? {type:'good',text:'تم تأكيد توفر القطعة، وبلغنا الزبون.'} : {type:'notice',text:'اعتذرت عن الطلب، وبلغنا الزبون بخيار التاجر البديل.'};
+      merchantOrdersRender();
+    }
+  } else if (action === 'merchant-order-undo') {
+    const order = merchantOrdersItems().find(item => item.id === id);
+    const record = merchantOrderUndo[id];
+    if (order && record && !record.expired && record.expiresAt > Date.now()) {
+      order.state = 'wait';
+      delete merchantOrderUndo[id];
+      merchantOrdersFeedback = {type:'good',text:'تم التراجع عن الإجراء، وعاد الطلب بانتظار ردّك.'};
+      merchantOrdersRender();
+    } else {
+      if (record) record.expired = true;
+      merchantOrdersFeedback = {type:'notice',text:'انتهت مهلة التراجع. تواصل مع دعم Spary لأي تعديل.'};
       merchantOrdersRender();
     }
   } else if (action === 'merchant-order-rate-open') {
