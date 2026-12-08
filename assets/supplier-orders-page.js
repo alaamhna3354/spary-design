@@ -150,7 +150,7 @@
     return `<main class="supplier-orders-main"><section class="supplier-orders-content">${hero(list)}${state === 'offline' ? offline() : ''}${summary(list)}<div class="supplier-orders-list-head"><div><span>سجل التوريد</span><h2>طلبات التجار <em>بخطوتك التالية.</em></h2></div><small>${visible.length} طلب</small></div>${filters(list)}<section class="supplier-orders-list" aria-label="قائمة طلبات التجار" aria-live="polite">${visible.length ? visible.map(card).join('') : empty(filtered)}</section><p class="supplier-orders-privacy-note">${ico('shield', 15)}<span>المورد وأسعاره لا يظهران للزبون. الدفع، النقص، والتالف تبقى بالاتفاق بين المورد والتاجر خارج المنصة.</span></p></section></main>`;
   };
 
-  const dock = () => `<nav class="dock supplier-orders-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${ico('box', 22)}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="add-piece">${ico('plus', 22)}<span class="nav-label">إضافة قطعة</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${ico('store', 40)}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders" aria-current="page">${ico('clipboard', 22)}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${ico('user', 22)}<span class="nav-label">حسابي</span></button></nav>`;
+  const dock = () => `<nav class="dock supplier-orders-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${ico('box', 22)}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="offers">${ico('tag', 22)}<span class="nav-label">العروض</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${ico('store', 40)}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders" aria-current="page">${ico('clipboard', 22)}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${ico('user', 22)}<span class="nav-label">حسابي</span></button></nav>`;
 
   function render() {
     const scrollTop = app.querySelector('.supplier-orders-scroll')?.scrollTop || 0;
@@ -213,7 +213,7 @@
     if (action === 'notifications') { route('../SH-07-notifications/index.html?from=header&role=supplier'); return; }
     if (action === 'back' || action === 'home') { route('../SUP-02-supplier-space/index.html'); return; }
     if (action === 'catalog') { route('../SUP-03-supplier-catalog/index.html?from=supplier-orders'); return; }
-    if (action === 'add-piece') { route('../SUP-03-supplier-catalog/edit.html?mode=add&from=supplier-orders'); return; }
+    if (action === 'offers') { route('../SUP-06-supplier-offers/index.html?from=supplier-orders'); return; }
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier-orders'); return; }
     if (action === 'shop') { route('../../index.html#as=customer'); return; }
     if (action === 'orders') { say('أنت في طلبات التجار الآن.'); }

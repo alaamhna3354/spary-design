@@ -4,6 +4,7 @@
 // decline the merchant's part, while exposing only the customer data allowed by ORD-14.
 let merchantOrdersFeedback = null;
 let merchantOrderConfirmId = 0;
+let merchantOrderConfirmAction = '';
 let merchantOrderRatingId = 0;
 let merchantOrderRatingValue = 0;
 let merchantOrderRatingPosted = 0;
@@ -113,7 +114,6 @@ function merchantOrdersCard(order){
   const waiting = cardState === 'wait';
   const remaining = waiting ? leftOf(order) : 0;
   const nearLimit = waiting && remaining <= 300;
-  const confirm = merchantOrderConfirmId === order.id;
   const offline = merchantOrdersState() === 'offline';
   const ratingEligible = !offline && ['delivered','refused','rating'].includes(cardState);
   const ratingOpen = ratingEligible && merchantOrderRatingId === order.id;
@@ -125,12 +125,20 @@ function merchantOrdersCard(order){
     refused: 'سجّلت شركة التوصيل رفض الاستلام؛ التقييم متاح وفق هذا الحدث.',
     rated: 'نشرت تقييم الزبون من حسابك. لا يمكن تعديله من هنا.',
   }[cardState] || 'تمت معالجة الطلب.';
+  const resultTitle = {
+    done: 'تم تأكيد التوفّر',
+    sorry: 'تم تسجيل الاعتذار',
+    late: 'انتهت مهلة الرد',
+    delivered: 'تم تسجيل التسليم',
+    refused: 'تم تسجيل رفض الاستلام',
+    rated: 'تم نشر التقييم',
+  }[cardState] || 'تمت معالجة الطلب';
   return '<article class="merchant-order-card merchant-order-card--' + cardState + (nearLimit ? ' is-near-limit' : '') + '" data-order-id="' + order.id + '">' +
     '<div class="merchant-order-card__head"><div><span class="merchant-order-number">طلب <b class="num">' + order.id + '</b></span><span class="merchant-order-status ' + statusClass + '">' + ic(icon,13) + label + '</span></div><time>' + (waiting ? 'وصل الآن' : 'تمت المعالجة') + '</time></div>' +
     '<div class="merchant-order-customer"><span class="merchant-order-customer__avatar" aria-hidden="true">' + merchantOrdersEsc(order.who.slice(0,1)) + '</span><div><b>' + merchantOrdersEsc(order.who) + '</b><small>' + merchantOrdersEsc(order.area) + '</small></div><span class="merchant-order-privacy">' + ic('shield',12) + 'بيانات محدودة</span></div>' +
     '<div class="merchant-order-part"><span class="merchant-order-part__media"><img src="' + photo(l) + '" alt=""></span><div><b>' + merchantOrdersEsc(nm(l.n).name) + '</b><small>' + merchantOrdersEsc(l.cars) + '</small><span class="merchant-order-part__price"><strong class="num">' + price(lp(l)) + '</strong> د.أ · قطعة واحدة</span></div></div>' +
-    (waiting ? '<div class="merchant-order-deadline"><span>' + ic(nearLimit ? 'alert' : 'clock',15) + '<span><b>' + (nearLimit ? 'اقتربت نهاية المهلة' : 'مهلة الرد من أوقات العمل') + '</b><small>التذكير يُرسل تلقائيًا بعد 10 دقائق عمل</small></span></span><strong class="num" data-merchant-order-clock="' + order.id + '">' + mmss(remaining) + '</strong></div>' : ratingOpen ? merchantOrdersRatingForm(order) : '<p class="merchant-order-result">' + ic(icon,15) + result + '</p>') +
-    (waiting && !offline && confirm ? '<div class="merchant-order-confirm" role="alert"><b>متأكد من الاعتذار؟</b><span>سنبلغ الزبون ليختار تاجرًا بديلًا أو يلغي الجزء.</span><div><button type="button" class="merchant-orders-secondary" data-action="merchant-order-decline-cancel" data-id="' + order.id + '">رجوع</button><button type="button" class="merchant-orders-danger" data-action="merchant-order-decline-confirm" data-id="' + order.id + '">نعم، اعتذر</button></div></div>' : waiting && !offline ? '<div class="merchant-order-actions"><button type="button" class="merchant-orders-secondary" data-action="merchant-order-decline" data-id="' + order.id + '">اعتذر</button><button type="button" class="merchant-orders-primary" data-action="merchant-order-accept" data-id="' + order.id + '">' + ic('check',15) + 'متوفرة، أكّد</button></div>' : ratingEligible && !ratingOpen && cardState !== 'rated' ? '<div class="merchant-order-actions merchant-order-actions--single"><button type="button" class="merchant-orders-primary" data-action="merchant-order-rate-open" data-id="' + order.id + '">' + ic('star',15) + 'قيّم الزبون</button></div>' : '') +
+    (waiting ? '<div class="merchant-order-deadline"><span>' + ic(nearLimit ? 'alert' : 'clock',15) + '<span><b>' + (nearLimit ? 'اقتربت نهاية المهلة' : 'مهلة الرد من أوقات العمل') + '</b><small>التذكير يُرسل تلقائيًا بعد 10 دقائق عمل</small></span></span><strong class="num" data-merchant-order-clock="' + order.id + '">' + mmss(remaining) + '</strong></div>' : ratingOpen ? merchantOrdersRatingForm(order) : '<div class="merchant-order-result merchant-order-result--' + cardState + '" role="status"><span class="merchant-order-result__icon">' + ic(icon,16) + '</span><span class="merchant-order-result__copy"><b>' + resultTitle + '</b><small>' + result + '</small></span></div>') +
+    (waiting && !offline ? '<div class="merchant-order-actions"><button type="button" class="merchant-orders-secondary" data-action="merchant-order-decline" data-id="' + order.id + '">اعتذر</button><button type="button" class="merchant-orders-primary" data-action="merchant-order-accept" data-id="' + order.id + '">' + ic('check',15) + 'متوفرة، أكّد</button></div>' : ratingEligible && !ratingOpen && cardState !== 'rated' ? '<div class="merchant-order-actions merchant-order-actions--single"><button type="button" class="merchant-orders-primary" data-action="merchant-order-rate-open" data-id="' + order.id + '">' + ic('star',15) + 'قيّم الزبون</button></div>' : '') +
   '</article>';
 }
 
@@ -142,6 +150,22 @@ function merchantOrdersEmpty(filtered){
   return '<section class="merchant-orders-empty" aria-live="polite"><span>' + ic(filtered ? 'filter' : 'bell',25) + '</span><h2>' + (filtered ? 'ما في طلبات بهالحالة' : 'طابورك هادئ حاليًا') + '</h2><p>' + (filtered ? 'بدّل الفلتر حتى تشوف كل الطلبات.' : 'لما يطلب زبون قطعة من متجرك، رح تظهر هون مع مهلة الرد.') + '</p>' + (filtered ? '' : '<button type="button" class="merchant-orders-secondary" data-action="merchant-orders-parts">راجع قطع متجرك' + ic('chev',15) + '</button>') + '</section>';
 }
 
+function merchantOrdersConfirmDialog(){
+  if (!merchantOrderConfirmId) return '';
+  const accepting = merchantOrderConfirmAction === 'accept';
+  const title = accepting ? 'تأكيد توفر القطعة' : 'تأكيد الاعتذار عن الطلب';
+  const copy = accepting ? 'سيتم إبلاغ الزبون بأن القطعة متوفرة، ثم ينتقل الطلب للخطوة التالية.' : 'سيتم إبلاغ الزبون بأن القطعة غير متوفرة ليختار بديلًا أو يلغي الجزء.';
+  const actionLabel = accepting ? 'نعم، أكّد التوفر' : 'نعم، اعتذر';
+  return '<div class="merchant-orders-confirm-backdrop" data-action="merchant-order-confirm-cancel" aria-hidden="true"></div>' +
+    '<section class="merchant-orders-confirm" role="dialog" aria-modal="true" aria-labelledby="merchant-orders-confirm-title">' +
+      '<span class="merchant-orders-confirm__icon ' + (accepting ? '' : 'merchant-orders-confirm__icon--danger') + '">' + ic(accepting ? 'check' : 'x',21) + '</span>' +
+      '<span class="merchant-orders-confirm__eyebrow">' + (accepting ? 'تأكيد التوفّر' : 'قرار الطلب') + '</span>' +
+      '<h2 id="merchant-orders-confirm-title">' + title + '</h2>' +
+      '<p>' + copy + '</p>' +
+      '<div class="merchant-orders-confirm__actions"><button type="button" class="merchant-orders-secondary" data-action="merchant-order-confirm-cancel">رجوع</button><button type="button" class="' + (accepting ? 'merchant-orders-primary' : 'merchant-orders-danger') + '" data-action="merchant-order-confirm-submit" data-id="' + merchantOrderConfirmId + '">' + actionLabel + '</button></div>' +
+    '</section>';
+}
+
 function merchantOrdersPage(){
   const state = merchantOrdersState();
   if (['loading','permission','error'].includes(state)) return merchantOrdersHeader() + merchantOrdersRuntime(state);
@@ -151,7 +175,7 @@ function merchantOrdersPage(){
   const current = S.merchantOrdersFilter || 'all';
   const visible = current === 'pending' ? displayItems.filter(order => order.state === 'wait') : current === 'closed' ? displayItems.filter(order => ['done','sorry','late','delivered','refused','rating','rated'].includes(order.state)) : displayItems;
   const reminder = state === 'reminder' || merchantOrdersPending(displayItems).some(order => leftOf(order) <= 300);
-  return merchantOrdersHeader() + '<main class="merchant-orders-page"><section class="merchant-orders-content">' + merchantOrdersHero(displayItems) + merchantOrdersRouteSwitcher() + (merchantOrdersFeedback ? '<div class="merchant-orders-feedback merchant-orders-feedback--' + merchantOrdersFeedback.type + '" role="status">' + ic(merchantOrdersFeedback.type === 'good' ? 'check' : 'info',16) + '<span>' + merchantOrdersEsc(merchantOrdersFeedback.text) + '</span></div>' : '') + (state === 'offline' ? merchantOrdersOffline() : '') + (reminder ? '<div class="merchant-orders-reminder" role="status">' + ic('bell',16) + '<span><b>تذكير طلب غير مجاب</b><small>التذكير تلقائي بعد 10 دقائق عمل، والمهلة تُحسب ضمن ساعات العمل المعتمدة.</small></span></div>' : '') + merchantOrdersSummary(displayItems) + '<div class="merchant-orders-list-head"><div><span>طابور الطلبات</span><h2>راجع، ثم <em>جاوب بوضوح.</em></h2></div><small>' + visible.length + ' طلب</small></div>' + merchantOrdersFilter(displayItems) + '<section class="merchant-orders-list" aria-label="قائمة طلبات الزبائن">' + (visible.length ? visible.map(merchantOrdersCard).join('') : merchantOrdersEmpty(current !== 'all')) + '</section><p class="merchant-orders-privacy-note">' + ic('shield',15) + '<span>خصوصية الزبون محفوظة: يظهر الاسم والمنطقة فقط. رقم الهاتف والعنوان التفصيلي يصلان لشركة التوصيل وحدها.</span></p></section></main>';
+  return merchantOrdersHeader() + '<main class="merchant-orders-page"><section class="merchant-orders-content">' + merchantOrdersHero(displayItems) + merchantOrdersRouteSwitcher() + (merchantOrdersFeedback ? '<div class="merchant-orders-feedback merchant-orders-feedback--' + merchantOrdersFeedback.type + '" role="status">' + ic(merchantOrdersFeedback.type === 'good' ? 'check' : 'info',16) + '<span>' + merchantOrdersEsc(merchantOrdersFeedback.text) + '</span></div>' : '') + (state === 'offline' ? merchantOrdersOffline() : '') + (reminder ? '<div class="merchant-orders-reminder" role="status">' + ic('bell',16) + '<span><b>تذكير طلب غير مجاب</b><small>التذكير تلقائي بعد 10 دقائق عمل، والمهلة تُحسب ضمن ساعات العمل المعتمدة.</small></span></div>' : '') + merchantOrdersSummary(displayItems) + '<div class="merchant-orders-list-head"><div><span>طابور الطلبات</span><h2>راجع، ثم <em>جاوب بوضوح.</em></h2></div><small>' + visible.length + ' طلب</small></div>' + merchantOrdersFilter(displayItems) + '<section class="merchant-orders-list" aria-label="قائمة طلبات الزبائن">' + (visible.length ? visible.map(merchantOrdersCard).join('') : merchantOrdersEmpty(current !== 'all')) + '</section><p class="merchant-orders-privacy-note">' + ic('shield',15) + '<span>خصوصية الزبون محفوظة: يظهر الاسم والمنطقة فقط. رقم الهاتف والعنوان التفصيلي يصلان لشركة التوصيل وحدها.</span></p></section></main>' + merchantOrdersConfirmDialog();
 }
 
 const merchantOrdersEsc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -179,7 +203,7 @@ document.addEventListener('click', event => {
     return;
   }
   const target = event.target.closest('[data-action]');
-  if (!target || S?.page !== 'merchant-orders' || !target.closest('.merchant-orders-page, .merchant-orders-header')) return;
+  if (!target || S?.page !== 'merchant-orders' || !target.closest('.merchant-orders-page, .merchant-orders-header, .merchant-orders-confirm, .merchant-orders-confirm-backdrop')) return;
   const action = target.dataset.action;
   const id = Number(target.dataset.id);
   if (action === 'merchant-orders-back') {
@@ -189,19 +213,30 @@ document.addEventListener('click', event => {
   } else if (action === 'merchant-orders-filter') {
     S.merchantOrdersFilter = target.dataset.value || 'all';
     merchantOrderConfirmId = 0;
+    merchantOrderConfirmAction = '';
     merchantOrdersRender();
   } else if (action === 'merchant-order-accept') {
-    const order = merchantOrdersItems().find(item => item.id === id);
-    if (order) { order.state = 'done'; merchantOrderConfirmId = 0; merchantOrdersFeedback = {type:'good',text:'تم تأكيد توفر القطعة، وبلغنا الزبون.'}; merchantOrdersRender(); }
+    merchantOrderConfirmId = id;
+    merchantOrderConfirmAction = 'accept';
+    merchantOrdersRender();
   } else if (action === 'merchant-order-decline') {
     merchantOrderConfirmId = id;
+    merchantOrderConfirmAction = 'decline';
     merchantOrdersRender();
-  } else if (action === 'merchant-order-decline-cancel') {
+  } else if (action === 'merchant-order-confirm-cancel') {
     merchantOrderConfirmId = 0;
+    merchantOrderConfirmAction = '';
     merchantOrdersRender();
-  } else if (action === 'merchant-order-decline-confirm') {
+  } else if (action === 'merchant-order-confirm-submit') {
     const order = merchantOrdersItems().find(item => item.id === id);
-    if (order) { order.state = 'sorry'; merchantOrderConfirmId = 0; merchantOrdersFeedback = {type:'notice',text:'اعتذرت عن الطلب، وبلغنا الزبون بخيار التاجر البديل.'}; merchantOrdersRender(); }
+    if (order) {
+      const accepting = merchantOrderConfirmAction === 'accept';
+      order.state = accepting ? 'done' : 'sorry';
+      merchantOrderConfirmId = 0;
+      merchantOrderConfirmAction = '';
+      merchantOrdersFeedback = accepting ? {type:'good',text:'تم تأكيد توفر القطعة، وبلغنا الزبون.'} : {type:'notice',text:'اعتذرت عن الطلب، وبلغنا الزبون بخيار التاجر البديل.'};
+      merchantOrdersRender();
+    }
   } else if (action === 'merchant-order-rate-open') {
     merchantOrderRatingId = id;
     merchantOrderRatingValue = 0;

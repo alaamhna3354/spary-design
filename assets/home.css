@@ -329,6 +329,14 @@
 @keyframes laneRun{from{background-position:-160px 0}to{background-position:0 0}}
 @media(max-width:360px){.hivis-head h2{font-size:29px}.hivis-types{padding-inline:10px;gap:6px}.hivis-types button{padding:9px 10px;column-gap:8px}.hivis-ico{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.hivis.armed .hivis-truck{transform:none;opacity:1}.hivis-truck,.hivis-road:before{animation:none!important}}
+/* Platform advertising note: administration is the only publishing path for merchant and supplier banners. */
+.platform-ad-note{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin:26px 16px 0;padding:14px;border:1px solid color-mix(in srgb,var(--signal) 32%,var(--line));border-radius:22px;background:color-mix(in srgb,var(--signal) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--signal) 8%,transparent)}
+.platform-ad-note__mark{display:grid;width:44px;height:44px;place-items:center;border-radius:15px;background:var(--brand);color:var(--signal)}
+.platform-ad-note__mark svg{width:20px;height:20px}
+.platform-ad-note__copy{display:grid;min-width:0;gap:2px}
+.platform-ad-note__kicker{color:var(--muted);font-size:var(--fs-xs);font-weight:600}
+.platform-ad-note__copy b{color:var(--text);font-size:var(--fs-md);font-weight:600;line-height:1.45}
+.platform-ad-note__copy p{margin:0;color:var(--muted);font-size:var(--fs-xs);line-height:1.75}
 /* Page end 2026-10-26 (owner: a touch on the last section). A light signature, not another block:
    two dashed route lines meet at the mark, then «كل قطعة. إلها وصلة.» with the signal highlight. */
 .home-sign{display:flex;flex-direction:column;align-items:center;gap:14px;margin:40px 16px 0;padding-bottom:6px;text-align:center}

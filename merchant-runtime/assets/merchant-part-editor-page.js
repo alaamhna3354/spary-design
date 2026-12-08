@@ -151,13 +151,17 @@ function merchantEditorPhotoBlock(draft){
   '</section>';
 }
 
+function merchantEditorOriginalityLabel(draft){
+  return draft.condition === 'used' ? 'بلدي' : 'بديل';
+}
+
 function merchantEditorBasicBlock(draft){
   return '<section class="merchant-editor-card" aria-labelledby="merchant-editor-basic-title">' +
     '<div class="merchant-editor-section-head"><div><h2 id="merchant-editor-basic-title">عرّف القطعة باسم واضح.</h2></div><span class="merchant-editor-section-count">أساسي</span></div>' +
     '<div class="merchant-editor-field merchant-editor-name-field"><span class="merchant-editor-field__label">اسم القطعة أو رقم OEM<i>مطلوب</i></span>' + merchantEditorNamePicker(draft.name) + '<small class="merchant-editor-field__hint">ابحث بالاسم أو رقم OEM؛ الرقم المرتبط يظهر تلقائيًا ولا يحتاج إدخالًا منفصلًا.</small></div>' +
     '<button class="merchant-editor-inline-link" type="button" data-action="merchant-editor-name-request">ما لقيت الاسم؟ اطلب إضافته للإدارة ' + ic('chev',14) + '</button>' +
     '<div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">حالة القطعة<i>مطلوب</i></span><div class="merchant-editor-segment" role="radiogroup" aria-label="حالة القطعة"><button type="button" role="radio" aria-checked="' + (draft.condition === 'new') + '" class="' + (draft.condition === 'new' ? 'is-selected' : '') + '" data-editor-choice="condition" data-value="new">جديدة</button><button type="button" role="radio" aria-checked="' + (draft.condition === 'used') + '" class="' + (draft.condition === 'used' ? 'is-selected' : '') + '" data-editor-choice="condition" data-value="used">مستعملة</button></div></div>' +
-    '<div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">الأصالة</span><div class="merchant-editor-segment" role="radiogroup" aria-label="أصالة القطعة"><button type="button" role="radio" aria-checked="' + (draft.originality === 'original') + '" class="' + (draft.originality === 'original' ? 'is-selected' : '') + '" data-editor-choice="originality" data-value="original">أصلي</button><button type="button" role="radio" aria-checked="' + (draft.originality === 'commercial') + '" class="' + (draft.originality === 'commercial' ? 'is-selected' : '') + '" data-editor-choice="originality" data-value="commercial">تجاري</button><button type="button" role="radio" aria-checked="' + (draft.originality === 'aftermarket') + '" class="' + (draft.originality === 'aftermarket' ? 'is-selected' : '') + '" data-editor-choice="originality" data-value="aftermarket">بلدي</button></div></div>' +
+    '<div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">الأصالة</span><div class="merchant-editor-segment" role="radiogroup" aria-label="أصالة القطعة"><button type="button" role="radio" aria-checked="' + (draft.originality === 'original') + '" class="' + (draft.originality === 'original' ? 'is-selected' : '') + '" data-editor-choice="originality" data-value="original">أصلي</button><button type="button" role="radio" aria-checked="' + (draft.originality === 'commercial') + '" class="' + (draft.originality === 'commercial' ? 'is-selected' : '') + '" data-editor-choice="originality" data-value="commercial">تجاري</button><button type="button" role="radio" aria-checked="' + (draft.originality === 'aftermarket') + '" class="' + (draft.originality === 'aftermarket' ? 'is-selected' : '') + '" data-editor-choice="originality" data-value="aftermarket">' + merchantEditorOriginalityLabel(draft) + '</button></div></div>' +
     '</section>';
 }
 

@@ -237,7 +237,6 @@
 .supplier-catalog-toast{font-size:13px}
 .supplier-catalog-app .supplier-dock .nav-item{font-size:var(--fs-xs);font-weight:500}
 .supplier-catalog-app .supplier-dock .nav-label{font-size:var(--fs-xs);line-height:1.4;white-space:nowrap}
-.supplier-catalog-app .supplier-dock [data-action="add-piece"] .nav-label{font-size:10px;letter-spacing:-.2px}
 .supplier-catalog-app .supplier-catalog-topbar button{width:44px;height:44px}
 .supplier-catalog-empty p,.supplier-catalog-runtime p{font-size:13px}
 .supplier-catalog-runtime>small{font-size:12px}

@@ -61,7 +61,7 @@
       : [['customer', 'أتسوّق لنفسي', icons.cart], ['supplier', 'المورّد', icons.box]];
     const commercialClass = state === 'expired' ? ' supplier-commercial--review' : '';
     const commercialNote = state === 'expired'
-      ? 'راجع شرائح الكمية والخصومات المنشورة قبل استقبال طلبات جديدة.'
+      ? 'راجع شرائح الكمية والعروض المنشورة قبل استقبال طلبات جديدة.'
       : 'يعمل المورد بنظام عمولة على القطع المباعة عبر Spary، بدون باقات.';
     return `<section class="st-hero supplier-hero">
       <img class="st-cover" src="../../assets/supplier-cover.webp" alt="">
@@ -86,8 +86,13 @@
   const toastView = () => toast ? `<div class="supplier-toast" role="status">${icons.check}<span>${toast}</span></div>` : '';
   const primary = (label, action, icon = '') => `<button class="supplier-primary" type="button" data-action="${action}">${icon ? icons[icon] : ''}${label}</button>`;
   const secondary = (label, action) => `<button class="supplier-secondary" type="button" data-action="${action}">${label}</button>`;
+  const supplierAdSupport = () => `<aside class="supplier-ad-support" aria-label="إضافة بانر إعلاني"><span class="supplier-ad-support__mark">${icons.tag}</span><span class="supplier-ad-support__copy"><small>إعلانات المنصة</small><b>بدك تضيف بانر إعلاني؟</b><span>تواصل مع دعم المنصة حتى نراجع إعلانك وننشره للتجّار.</span></span></aside>`;
+  const supplierSign = () => {
+    const mark = typeof MARK_PATH === 'string' ? `<svg width="34" height="34" viewBox="8 8 84 84" fill="currentColor" aria-hidden="true"><path d="${MARK_PATH}"/><path d="${MARK_PATH}" transform="rotate(180 50 50)"/></svg>` : icons.store;
+    return `<footer class="home-sign supplier-home-sign"><div class="sign-route" aria-hidden="true"><i></i><span class="sign-mark">${mark}</span><i></i></div><p class="sign-line">كل قطعة. <em>إلها وصلة.</em></p><span class="sign-word">SPARY / THE CONNECTION</span></footer>`;
+  };
 
-  const notice = () => state === 'ending' ? `<aside class="supplier-notice">${icons.tag}<span><strong>مراجعة خصومات التجار:</strong> تأكد من شرائح الكمية والأسعار المنشورة قبل استقبال طلبات جديدة.</span></aside>` : '';
+  const notice = () => state === 'ending' ? `<aside class="supplier-notice">${icons.tag}<span><strong>مراجعة عروض التجار:</strong> تأكد من شرائح الكمية والأسعار والبونص المنشور قبل استقبال طلبات جديدة.</span></aside>` : '';
   const priority = () => ordersView === 'empty' ? `<section class="section st-orders supplier-orders supplier-orders--empty" aria-labelledby="supplier-focus-title">
     <div class="st-head"><div><span class="st-label">${icons.clipboard}طلبات التجّار</span><h2 id="supplier-focus-title">طابورك <em>هادئ.</em></h2></div><span class="st-count supplier-order-count supplier-order-count--quiet"><b>0</b>طلب</span></div>
     <p class="st-sub">ما في طلبات بانتظار ردّك الآن. سننبهك عند وصول طلب جديد من تاجر مقبول.</p>
@@ -103,25 +108,26 @@
   const overview = () => `<section class="section st-pulse supplier-pulse" aria-labelledby="supplier-pulse-title">
     <span class="st-pulse-watermark supplier-pulse-watermark" aria-hidden="true">${icons.box}</span>
     <div class="st-pulse-head"><h2 id="supplier-pulse-title">نشاط <em>التوريد</em></h2></div>
-    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}خصومات سارية</span><b class="num">3</b></div></div>
+    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}عروض سارية</span><b class="num">3</b></div></div>
   </section>`;
   const dashboard = () => `<main class="supplier-main">
     ${notice()}
     ${priority()}
     ${overview()}
-    <aside class="supplier-boundary"><span class="supplier-boundary__mark">${icons.shield}</span><span class="supplier-boundary__copy"><b>خصوصية التوريد محفوظة</b><small>الكتالوج والأسعار يظهران للتجّار المقبولين فقط، ويؤكّد الخادم كل طلب وصول قبل عرض البيانات.</small></span><em>للتجّار المقبولين</em></aside>
+    ${supplierAdSupport()}
+    ${supplierSign()}
   </main>`;
   const empty = () => `<main class="supplier-state supplier-state--good"><span class="supplier-state__icon">${icons.box}</span><h2>ابدأ بكتالوج يراه التجّار.</h2><p>لم تنشر أصنافًا بعد. أضف أول صنف وحده الأدنى وشرائح الكمية، ثم يصبح جاهزًا للتجّار المقبولين فقط.</p><p class="supplier-state__meta">لا يظهر أي صنف أو سعر في تجربة الزبون.</p><div class="supplier-state__actions">${primary('فتح الكتالوج', 'catalog', 'box')}${secondary('العودة إلى حسابي', 'account')}</div></main>`;
   const runtime = data => `<main class="supplier-state supplier-state--${data.tone}"><span class="supplier-state__icon">${icons[data.icon]}</span><h2>${data.title}</h2><p>${data.copy}</p><p class="supplier-state__meta">${data.meta}</p><div class="supplier-state__actions">${primary(data.primary, data.action, data.action === 'shop' ? 'cart' : data.icon)}${secondary(data.secondary, data.secondaryAction)}</div></main>`;
   const customerGuard = () => runtime({ tone: 'permission', icon: 'shield', title: 'مساحة المورد غير متاحة للزبون', copy: 'أنت الآن في تجربة الزبون، لذلك لا نعرض كتالوج المورد أو أسعاره أو طلبات التجار هنا.', meta: 'بدّل إلى دور المورد المقبول من مفتاح الأدوار عندما تريد إدارة التوريد.', primary: 'أتسوّق لنفسي', action: 'shop', secondary: 'العودة إلى حسابي', secondaryAction: 'account' });
   const loading = () => `<main class="supplier-skeleton" aria-label="جارٍ تحميل مساحة المورد" aria-busy="true"><span class="supplier-skeleton__line supplier-skeleton__line--short"></span><span class="supplier-skeleton__line"></span><span class="supplier-skeleton__hero"></span><span class="supplier-skeleton__line supplier-skeleton__line--short"></span><span class="supplier-skeleton__row"></span><span class="supplier-skeleton__row"></span></main>`;
-  const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${icons.box}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="add-piece">${icons.plus}<span class="nav-label">إضافة قطعة</span></button><button class="nav-item nav-home" type="button" data-action="home" aria-current="page"><span class="home-disc">${icons.store}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders">${icons.clipboard}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${icons.user}<span class="nav-label">حسابي</span></button></nav>`;
+  const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${icons.box}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="offers">${icons.tag}<span class="nav-label">العروض</span></button><button class="nav-item nav-home" type="button" data-action="home" aria-current="page"><span class="home-disc">${icons.store}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders">${icons.clipboard}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${icons.user}<span class="nav-label">حسابي</span></button></nav>`;
 
   function render() {
     const runtimeData = {
       error: { tone: 'error', icon: 'alert', title: 'تعذّر تحميل مساحة المورد', copy: 'حدث خلل مؤقت أثناء جلب النشاط. لم نغيّر حالة الطلبات أو الكتالوج محليًا.', meta: 'جرّب مرة ثانية، وسيعود المصدر المعتمد لتحديث الحالة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
       offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'نعرض سياقك الأخير عندما يتوفر، لكن لا نؤكد طلبًا أو نحدّث سعرًا دون اتصال.', meta: 'تحقق من الشبكة ثم أعد المحاولة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
-      expired: { tone: 'warm', icon: 'tag', title: 'شرائح السعر تحتاج مراجعة', copy: 'راجع شرائح الكمية والأسعار المنشورة قبل استقبال طلبات جديدة من التجّار.', meta: 'يبقى الكتالوج والطلبات السابقة محفوظة أثناء المراجعة.', primary: 'فتح الكتالوج', action: 'catalog', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
+      expired: { tone: 'warm', icon: 'tag', title: 'العروض تحتاج مراجعة', copy: 'راجع شرائح الكمية والبونص المنشورين قبل استقبال طلبات جديدة من التجّار.', meta: 'يبقى الكتالوج والطلبات السابقة محفوظة أثناء المراجعة.', primary: 'فتح العروض', action: 'offers', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
       unauthorized: { tone: 'error', icon: 'lock', title: 'لا تملك صلاحية مساحة المورد', copy: 'هذه المساحة مرتبطة بحساب مورد مقبول. لا نعتمد على إخفاء الواجهة لحماية البيانات.', meta: 'تحقق من الحساب الحالي؛ الخادم هو مصدر قرار الوصول.', primary: 'العودة إلى حسابي', action: 'account', secondary: 'العودة للتسوّق', secondaryAction: 'shop' }
     };
     const isProtected = isCustomerView || state === 'unauthorized';
@@ -170,9 +176,9 @@
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier'); return; }
     if (action === 'shop') { route(rootFor('customer')); return; }
     if (action === 'catalog') { route(`../SUP-03-supplier-catalog/index.html?from=supplier-space${state === 'empty' ? '&state=empty' : ''}`); return; }
-    if (action === 'add-piece') { route('../SUP-03-supplier-catalog/edit.html?mode=add&from=supplier-space'); return; }
+    if (action === 'offers') { route('../SUP-06-supplier-offers/index.html?from=supplier-space'); return; }
     if (action === 'orders') { route(`../SUP-04-supplier-orders/index.html?from=supplier-space${ordersView === 'empty' ? '&state=empty' : ''}`); return; }
-    const labels = { orders: 'طلبات التجّار', catalog: 'كتالوج المورد وأسعاره', 'add-piece': 'إضافة قطعة', notifications: 'إشعارات المورد' };
+    const labels = { orders: 'طلبات التجّار', catalog: 'كتالوج المورد وأسعاره', offers: 'العروض', notifications: 'إشعارات المورد' };
     if (labels[action]) say(`${labels[action]} هي الواجهة التالية ضمن المسار، وتحفظ هذه الصفحة سياق المورد.`);
   });
 
