@@ -103,9 +103,7 @@
     origin: initialPart?.origin || '',
     universal: Boolean(initialNameId && (nameIsUniversal(initialNameId) || (!initialPart?.mk && !initialFitment))),
     min: selectedProduct && Number(selectedProduct.min) > 0 ? String(selectedProduct.min) : '',
-    tiers: [0, 1, 2].map(index => selectedProduct?.tiers?.[index] || ['', '']),
     basePrice: selectedProduct ? String(selectedProduct.basePrice ?? selectedProduct.tiers?.[0]?.[1] ?? '') : '',
-    expiry: String(selectedProduct?.expiry || '').replace(/^ينتهي\s*/, ''),
     warranty: selectedProduct?.warranty || selectedProduct?.war || '',
     description: selectedProduct?.description || '',
     photos: selectedProduct ? [productPhoto(selectedProduct)] : []
@@ -122,7 +120,6 @@
     const universal = nameIsUniversal(draft.nameId) || draft.universal;
     return { universal, label: universal ? 'قطعة عامة لكل السيارات' : [makeName(draft.mk), modelName(draft.mk, draft.md), draft.years].filter(Boolean).join(' · ') || 'اختَر الماركة والموديل والسنوات' };
   };
-  const hasTierInputs = () => draft.tiers.some(([quantity, price]) => String(quantity || '').trim() || String(price || '').trim());
 
   const header = () => `<header class="merchant-editor-header merchant-surface-header supplier-editor-merchant-header"><button class="merchant-editor-header__back merchant-surface-header__back" type="button" data-action="back" aria-label="العودة إلى الكتالوج">${ico('arrowRight', 21)}</button><div class="merchant-surface-header__brand" aria-label="Spary">${typeof LOCKUP === 'string' ? LOCKUP : '<span class="supplier-surface-header__brand--word">Spary</span>'}</div><div class="merchant-surface-header__actions"><button type="button" class="surface-top-action surface-top-action--notification" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${ico('bell', 19)}<span class="cart-badge notification-badge">3</span></button></div></header>`;
 
@@ -157,11 +154,7 @@
   };
   const priceInput = (name, value, placeholder, suffix) => `<div class="merchant-editor-input-with-suffix"><input name="${name}" type="number" min="0" step="0.01" inputmode="decimal" value="${escText(value)}" placeholder="${placeholder}" dir="ltr"><span>${suffix}</span></div>`;
   const quantityInput = (name, value, placeholder, suffix) => `<div class="merchant-editor-input-with-suffix"><input name="${name}" type="number" min="0" step="1" inputmode="numeric" value="${escText(value)}" placeholder="${placeholder}" dir="ltr"><span>${suffix}</span></div>`;
-  const pricingBlock = () => {
-    const rows = draft.tiers;
-    const hasTiers = hasTierInputs();
-    return `<section class="merchant-editor-card" aria-labelledby="supplier-pricing-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">الخطوة 2</span><h2 id="supplier-pricing-title">جهّز سعر الجملة.</h2></div><span class="merchant-editor-section-count">للتاجر</span></div><div class="merchant-editor-field-grid merchant-editor-field-grid--price">${field('السعر الأساسي', priceInput('basePrice', draft.basePrice, '0.00', 'د.أ'), 'يُستخدم عندما لا تضيف شرائح جملة.', true)}${field('الحد الأدنى للطلب', quantityInput('min', draft.min, 'بدون حد أدنى', 'قطع'), 'اتركه فارغًا إذا لا يوجد حد أدنى.')}</div><div class="supplier-editor-wholesale"><div class="merchant-editor-section-head"><div><h3>شرائح سعر الجملة</h3><small>اختيارية؛ السعر يطبّق على كل قطعة عند بلوغ الكمية.</small></div><span class="supplier-editor-optional">اختياري</span></div>${rows.map(([quantity, price], index) => `<div class="supplier-editor-tier merchant-editor-tier-row"><label class="merchant-editor-field"><span class="merchant-editor-field__label">من كمية</span><input name="tierQty${index}" type="number" min="1" step="1" inputmode="numeric" value="${escText(quantity)}" placeholder="مثال 10" dir="ltr"><small class="merchant-editor-field__hint">قطع</small></label><label class="merchant-editor-field"><span class="merchant-editor-field__label">السعر لكل قطعة</span>${priceInput(`tierPrice${index}`, price, '0.00', 'د.أ')}</label></div>`).join('')}</div><label class="merchant-editor-field supplier-editor-duration" id="supplier-editor-duration"${hasTiers ? '' : ' hidden'}><span class="merchant-editor-field__label">مدة عرض الجملة<i>مطلوب عند إضافة الشرائح</i></span><input name="discountUntil" value="${escText(draft.expiry)}" placeholder="مثال: 30 تشرين الثاني"><small class="merchant-editor-field__hint">شرائح الجملة هي العرض بحد ذاته؛ لا حاجة لخيار «إظهار ضمن الخصومات».</small></label><div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>تسعير واضح = طلبات أقل إلغاءً.</b><small>يمكن نشر القطعة بسعر أساسي فقط، أو إضافة شرائح جملة مع مدة عرض واضحة.</small></span></div></section>`;
-  };
+  const pricingBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-pricing-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">الخطوة 2</span><h2 id="supplier-pricing-title">حدّد سعر القطعة.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field-grid merchant-editor-field-grid--price">${field('السعر الأساسي', priceInput('basePrice', draft.basePrice, '0.00', 'د.أ'), 'السعر المرجعي قبل أي شرائح أو بونص.', true)}${field('الحد الأدنى للطلب', quantityInput('min', draft.min, 'بدون حد أدنى', 'قطع'), 'اتركه فارغًا إذا لا يوجد حد أدنى.')}</div><div class="merchant-editor-helper-box">تُدار شرائح سعر الجملة والعروض من صفحة «العروض» بعد نشر القطعة، حتى تبقى بيانات القطعة منفصلة عن عروضها.</div><div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>قطعة واضحة أولًا.</b><small>أضف السعر الأساسي هنا، ثم اختر القطعة من صفحة العروض لإضافة شرائح السعر أو البونص.</small></span></div></section>`;
   const detailsBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-details-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-details-title">خلّي القرار سهلًا للتاجر.</h2></div><span class="merchant-editor-section-count">اختياري</span></div>${field('الكفالة', `<select name="warranty"><option value="">اختَر عند توفرها</option>${WARRANTIES.map(item => `<option value="${escText(item)}"${draft.warranty === item ? ' selected' : ''}>${escText(item)}</option>`).join('')}</select>`, 'اختياري — اخترها فقط إذا كانت متاحة عند التسليم.')}${field('وصف القطعة', `<textarea name="description" maxlength="240" placeholder="مثال: قطعة جديدة، علبة مغلقة، ومناسبة للتوافق المحدد.">${escText(draft.description)}</textarea>`, 'اكتب ما يحتاجه التاجر قبل إضافة القطعة للسلة.') }<div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>بيانات واضحة = طلبات أقل إلغاءً.</b><small>سعر واضح، توافق واضح، وصور حقيقية تساعد التاجر على اتخاذ القرار.</small></span></div></section>`;
   const feedbackMarkup = () => feedback ? `<div class="merchant-editor-feedback merchant-editor-feedback--good" role="status">${ico('check', 18)}<span>${escText(feedback)}</span></div>` : '';
   const errorMarkup = () => error ? `<div class="supplier-editor-error" role="alert">${ico('alert', 17)}<span>${escText(error)}</span></div>` : '';
@@ -179,30 +172,19 @@
     draft.md = form.elements.md ? form.elements.md.value : draft.md;
     draft.years = form.elements.years ? form.elements.years.value : draft.years;
     draft.origin = form.elements.origin ? form.elements.origin.value : draft.origin;
-    draft.expiry = form.elements.discountUntil?.value || '';
     draft.warranty = form.elements.warranty?.value || '';
     draft.description = form.elements.description?.value || '';
-    draft.tiers = [0, 1, 2].map(index => [form.elements[`tierQty${index}`]?.value || '', form.elements[`tierPrice${index}`]?.value || '']);
   };
   const validate = () => {
     readForm();
-    const tierRows = draft.tiers.map(([quantity, price]) => ({ quantity: String(quantity).trim(), price: String(price).trim() }));
-    const tiers = tierRows.filter(row => row.quantity || row.price).map(row => [Number(row.quantity), Number(row.price)]);
     if (!selectedName()) return 'اختَر اسم القطعة من القائمة حتى نربط رقم OEM والتوافق تلقائيًا.';
     if (!selectedFitment().universal && (!draft.mk || !draft.md || !draft.years || !draft.origin)) return 'أكمل الماركة والموديل وسنوات الصنع وبلد المنشأ.';
     if (Number(draft.basePrice) <= 0) return 'أدخل سعرًا أساسيًا أكبر من صفر.';
-    if (tierRows.some(row => Boolean(row.quantity) !== Boolean(row.price))) return 'أكمل كمية وسعر الشريحة أو اتركها فارغة.';
-    if (tiers.some(([quantity, price]) => quantity < 1 || price <= 0)) return 'أدخل كمية وسعرًا صحيحين لكل شريحة.';
-    const minimum = Number(draft.min) || 0;
-    if (minimum > 0 && tiers.length && tiers[0][0] < minimum) return 'أول شريحة سعر يجب أن تبدأ من الحد الأدنى أو أكثر.';
-    if (tiers.some((tier, index) => index > 0 && tier[0] <= tiers[index - 1][0])) return 'رتّب كميات الشرائح تصاعديًا، بدون تكرار.';
-    if (tiers.length && !String(draft.expiry).trim()) return 'حدّد مدة عرض الجملة بعد إضافة الشرائح.';
     return '';
   };
   const save = () => {
     const name = selectedName();
     const reference = typeof L !== 'undefined' ? L.find(part => part.n === draft.nameId) : null;
-    const tiers = draft.tiers.filter(([quantity, price]) => String(quantity).trim() && String(price).trim()).map(([quantity, price]) => [Number(quantity), Number(price)]);
     const current = selectedProduct || {};
     const fitment = selectedFitment();
     const savedProduct = {
@@ -214,10 +196,10 @@
       condition: draft.condition,
       originality: draft.originality,
       min: Number(draft.min) || 0,
-      tiers,
+      tiers: Array.isArray(current.tiers) ? current.tiers : [],
       basePrice: Number(draft.basePrice) || 0,
-      expiry: tiers.length ? `ينتهي ${String(draft.expiry).trim()}` : '',
-      discount: tiers.length ? 'عرض جملة' : '',
+      expiry: current.expiry || '',
+      discount: current.discount || '',
       customName: name.name,
       customBrand: reference?.brand || current.customBrand || '',
       customOem: nameOem(draft.nameId),
@@ -252,12 +234,6 @@
       const meta = app.querySelector('.merchant-editor-name-menu__meta span');
       if (meta) meta.textContent = `${digits(matches.length)} أسماء متاحة`;
       return;
-    }
-    const form = target.closest('#supplier-product-form');
-    if (!form) return;
-    if (/^tier(?:Qty|Price)\d+$/.test(target.name || '')) {
-      const duration = app.querySelector('#supplier-editor-duration');
-      if (duration) duration.hidden = ![...form.querySelectorAll('input[name^="tierQty"], input[name^="tierPrice"]')].some(input => String(input.value).trim());
     }
   });
   app.addEventListener('change', event => {

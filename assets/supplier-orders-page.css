@@ -147,4 +147,3 @@
 .supplier-order-total strong{font-size:21px}
 .supplier-order-detail-actions--single{grid-template-columns:1fr}
 .supplier-orders-dock .nav-label{white-space:nowrap}
-.supplier-orders-dock [data-action="add-piece"] .nav-label{font-size:10px;letter-spacing:-.2px}

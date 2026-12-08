@@ -4,6 +4,18 @@ function productsPageHero(){return `<header class="surface-page-hero surface-pag
 
 function isPublicStorePage(){return S.page==='store';}
 function publicStoreId(){return isPublicStorePage()?S.publicStoreId:(S.query?.tr||'');}
+const MERCHANT_ADS_STORAGE_KEY='spary-merchant-ads-v1';
+const STORE_ADS_FALLBACK={
+ nash:[
+  {id:'nash-demo-1',title:'اشترِ 5 قطع واحصل على خصم 2%',description:'عرض خاص على طلباتك من متجر النشامى.',image:'offers/offer-2.webp',status:'active'},
+  {id:'nash-demo-2',title:'قطعك الكورية أقرب',description:'تصفّح القطع المنشورة واطلبها مع توصيل Spary.',image:'offers/offer-3.webp',status:'active'}
+ ]
+};
+let storeAdIndex=0;
+function readStoreAds(id){try{const saved=JSON.parse(localStorage.getItem(MERCHANT_ADS_STORAGE_KEY)||'null');if(saved&&Array.isArray(saved[id]))return saved[id].filter(ad=>ad&&ad.status!=='paused');}catch{}return (STORE_ADS_FALLBACK[id]||[]).slice();}
+function storeAdAsset(value){return String(value||'').startsWith('data:')?value:`assets/${value||'offers/offer-2.webp'}`;}
+function storeAdvertisingBanner(id){const ads=readStoreAds(id);if(!ads.length)return '';const current=Math.min(storeAdIndex,ads.length-1);return `<section class="store-ads" aria-label="إعلانات ${TR[id]?.name||'المتجر'}" aria-roledescription="عارض شرائح"><div class="store-ads__head"><div><span class="store-ads__eyebrow">من المتجر</span><h2>رسائل <em>لإلك.</em></h2></div><span class="store-ads__count">${current+1} / ${ads.length}</span></div><div class="store-ads__stage">${ads.map((ad,index)=>`<article class="store-ad-slide" data-store-ad-slide="${index}" role="group" aria-roledescription="شريحة" aria-label="${index+1} من ${ads.length}" ${index!==current?'hidden':''}><button type="button" class="store-ad-slide__button" data-action="store-ad-open" aria-label="${esc(ad.title)}"><div class="store-ad-slide__copy"><span>إعلان من ${esc(TR[id]?.name||'المتجر')}</span><h3>${esc(ad.title)}</h3><p>${esc(ad.description)}</p><b>تسوّق من المتجر${ic('chev',14)}</b></div><div class="store-ad-slide__media"><img src="${esc(storeAdAsset(ad.image))}" alt="" loading="lazy"></div></button></article>`).join('')}</div>${ads.length>1?`<div class="store-ads__controls"><div class="store-ads__dots" role="group" aria-label="اختيار إعلان المتجر">${ads.map((ad,index)=>`<button type="button" data-action="store-ad-dot" data-id="${index}" aria-label="الإعلان ${index+1}: ${esc(ad.title)}" ${index===current?'aria-current="true"':''}><span></span></button>`).join('')}</div><span>اسحب أو اختر إعلانًا</span></div>`:''}</section>`;}
+function changeStoreAd(index){const slides=[...document.querySelectorAll('[data-store-ad-slide]')];if(!slides.length)return;const next=(Number(index)+slides.length)%slides.length;storeAdIndex=next;slides.forEach((slide,i)=>{slide.hidden=i!==next;});document.querySelectorAll('[data-action="store-ad-dot"]').forEach((dot,i)=>{if(i===next)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});const count=document.querySelector('.store-ads__count');if(count)count.textContent=`${next+1} / ${slides.length}`;}
 function storePageHero(id){
  const t=TR[id];
  if(!t)return productsPageHero();

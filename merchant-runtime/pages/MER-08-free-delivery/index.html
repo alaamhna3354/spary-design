@@ -10,31 +10,33 @@
   <script src="../preview-embed.js"></script>
   <link rel="stylesheet" href="../preview.css?v=20261115-embed">
   <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
-  <link rel="stylesheet" href="../../assets/merchant-commercial-page.css?v=20261130-free-delivery-polish2">
+  <link rel="stylesheet" href="../../assets/merchant-commercial-page.css?v=20261208-free-delivery-rollback">
   <link rel="stylesheet" href="../../assets/navigation-dock.css">
 </head>
 <body>
-  <main class="page-preview" aria-label="تسليم شاشة إعدادات التوصيل المجاني">
+  <main class="page-preview" aria-label="تسليم شاشة التوصيل المجاني للتاجر">
     <aside class="page-preview__notes" aria-labelledby="screen-title">
       <span class="page-preview__kicker">MER-08 / FREE DELIVERY</span>
       <h1 id="screen-title">التوصيل<br>المجاني</h1>
-      <p>إعداد تجاري داخل تجربة «متجري». يحدد التاجر الحد الأدنى الذي يجعل حصة متجره من التوصيل مجانية.</p>
+      <p>إعداد تجاري داخل تجربة «متجري». يحدد التاجر متى يتحمل المتجر حصته من أجرة التوصيل للزبون.</p>
       <div class="page-preview__rule"></div>
       <ul class="handoff-list">
-        <li><strong>النطاق</strong><span>التفعيل يخص قطع هذا المتجر فقط، والطلب متعدد التجار يعرض حصة كل متجر بصورة مستقلة.</span></li>
-        <li><strong>القرار المؤجل</strong><span>قيمة الأجرة وقواعد التوزيع النهائية تبقى من إعداد صاحب المشروع قبل التشغيل الفعلي.</span></li>
-        <li><strong>المعاينة</strong><span>المبلغ الظاهر توضيحي حتى يرى التاجر أثر الحد على متجره دون ادعاء أن الحساب النهائي جاهز.</span></li>
+        <li><strong>القرار</strong><span>يفعّل التاجر التوصيل المجاني أو يوقفه من نفس الصفحة.</span></li>
+        <li><strong>الحد الأدنى</strong><span>يحدد قيمة الشراء التي عندها تظهر للزبون حصة متجره المجانية.</span></li>
+        <li><strong>الوضوح</strong><span>المعاينة تشرح أثر الحد على مجموع قطع المتجر قبل الحفظ.</span></li>
         <li><strong>الحالات</strong><span>مفعّل، متوقف، تحميل، انقطاع، خطأ، وبدون صلاحية للتاجر المقبول.</span></li>
       </ul>
       <nav class="page-preview__links" aria-label="مراجع الصفحة">
-        <a href="../../../merchant.html">مركز مراجعة التاجر</a>
+        <a href="handoff.md">ملاحظات handoff</a>
         <a href="../MER-02-merchant-space/index.html">مساحة التاجر</a>
-        <a href="../MER-10-offers/index.html">عروضك</a>
+        <a href="../MER-03-merchant-public-store/index.html?store=nash">واجهة المتجر للزبون</a>
+        <a href="../MER-10-offers/index.html">إدارة العروض</a>
+        <a href="../../DESIGN-SCREEN-MAP.md">خريطة الصفحات</a>
       </nav>
       <nav class="merchant-state-nav" aria-label="حالات معاينة MER-08">
         <span>حالات المعاينة</span>
-        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>مفعّل</b><small>حد الشراء ظاهر</small></span></a>
-        <a class="merchant-state-card merchant-state-card--empty" href="?enabled=0"><i aria-hidden="true">×</i><span><b>متوقف</b><small>بدون وعد شحن</small></span></a>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>مفعّل</b><small>الإعداد جاهز</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?enabled=0"><i aria-hidden="true">×</i><span><b>متوقف</b><small>بدون توصيل مجاني</small></span></a>
         <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب الإعدادات</small></span></a>
         <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>انقطاع</b><small>قراءة فقط</small></span></a>
         <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
@@ -48,9 +50,6 @@
     </div>
   </main>
   <script src="../../assets/identity.js"></script>
-  <script src="../../assets/merchant-commercial-page.js?v=20261130-free-delivery-polish2"></script>
+  <script src="../../assets/merchant-commercial-page.js?v=20261208-free-delivery-rollback"></script>
 </body>
 </html>
-
-
-
