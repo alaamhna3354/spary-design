@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <meta name="description" content="Spary — مركز مراجعة مسار المورد">
+  <title>Spary — مركز مراجعة المورد</title>
+  <link rel="stylesheet" href="assets/design-tokens.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <main class="review-shell">
+    <header class="review-hero">
+      <a class="review-brand" href="index.html">spary</a>
+      <p class="review-kicker">CLIENT HANDOFF · SUPPLIER PATH</p>
+      <h1>مركز مراجعة <em>المورّد.</em></h1>
+      <p class="review-lead">مسار المورد من تقديم النشاط وقبول الصفة، إلى إدارة القطع والعروض والبونص، ثم استقبال طلبات التجار وتسليمها عبر شركة التوصيل داخل المنصة.</p>
+      <div class="review-actions">
+        <a class="review-button" href="merchant-runtime/pages/SUP-02-supplier-space/index.html?state=default&amp;roles=supplier&amp;from=supplier-handoff">ابدأ من مساحة المورد</a>
+        <a class="review-button--quiet" href="merchant.html">مركز مراجعة التاجر</a>
+      </div>
+      <div class="review-notice"><b>مهم</b><span>هذه معاينات UI/UX محلية ثابتة للمراجعة فقط. لا يوجد Backend أو طلب حقيقي، ولا تظهر بيانات المورد أو أسعاره إلا للتجار المقبولين. النموذج الحالي يعتمد العمولة على القطع المباعة؛ صفحة SUP-05 مرفقة كمرجع أرشيفي للتصاميم القديمة فقط.</span></div>
+    </header>
+
+    <section class="review-section" aria-labelledby="start-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">SUPPLIER PATH</span>
+          <h2 id="start-title">نقطة البداية</h2>
+        </div>
+        <p>ابدأ بطلب قبول صفة المورد، ثم افتح المساحة التي تجمع الكتالوج والعروض وطلبات التجار.</p>
+      </div>
+      <nav class="review-path" aria-label="نقطة بداية مسار المورد">
+        <a href="merchant-runtime/pages/SUP-01-supplier-application/index.html?state=default"><b>SUP-01</b><span>طلب فتح نشاط مورد</span></a>
+        <a href="merchant-runtime/pages/SUP-02-supplier-space/index.html?state=default&amp;roles=supplier&amp;from=supplier-handoff"><b>SUP-02</b><span>مساحة المورد</span></a>
+        <a href="merchant-runtime/pages/SUP-04-supplier-orders/index.html?state=default&amp;from=supplier-handoff"><b>SUP-04</b><span>طلبات التجار</span></a>
+      </nav>
+    </section>
+
+    <section class="review-section" aria-labelledby="catalog-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">CATALOG &amp; OFFERS</span>
+          <h2 id="catalog-title">القطع والعروض</h2>
+        </div>
+        <p>أضف القطع الأساسية في الكتالوج، ثم أدر الخصومات وشرائح البونص من صفحة العروض دون خلطها ببيانات القطعة.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="merchant-runtime/pages/SUP-03-supplier-catalog/index.html?state=default&amp;from=supplier-handoff">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">SUP-03</span><h3>كتالوج المورد</h3><p>القطع المنشورة، البحث، حالات الظهور، والحد الأدنى الاختياري للطلب.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/SUP-03-supplier-catalog/edit.html?mode=add&amp;from=supplier-handoff">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">SUP-03 · EDIT</span><h3>إضافة وتعديل قطعة</h3><p>صفحة مستقلة قريبة من إضافة القطعة لدى التاجر، مع بيانات المورد الأساسية.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/SUP-06-supplier-offers/index.html?state=default&amp;from=supplier-handoff">
+          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">SUP-06</span><h3>عروض المورد</h3><p>إدارة الخصومات وشرائح سعر الجملة، مدة العرض، وشرائح البونص على قطعة منشورة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/SUP-06-supplier-offers/index.html?state=default&amp;tab=bonus&amp;from=supplier-handoff">
+          <span class="review-card__number">04</span><span class="review-card__copy"><span class="review-card__id">SUP-06 · BONUS</span><h3>عروض البونص</h3><p>معاينة قاعدة «اشترِ كمية واحصل على قطع مجانًا» كما يراها التاجر.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="orders-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">SUPPLIER OPERATIONS</span>
+          <h2 id="orders-title">طلبات التجار</h2>
+        </div>
+        <p>راجع طلبات التجار المقبولين، أكد التوفر أو اعتذر، ثم سلّم الطلب لشركة التوصيل داخل المنصة فقط.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="merchant-runtime/pages/SUP-04-supplier-orders/index.html?state=default&amp;from=supplier-handoff">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">SUP-04</span><h3>طلبات التجار</h3><p>الطلبات الجديدة، القبول والاعتذار المؤكد، التسليم، والحالات التشغيلية المختلفة.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="merchant-runtime/pages/SUP-04-supplier-orders/index.html?state=empty&amp;from=supplier-handoff">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">SUP-04 · EMPTY</span><h3>حالة بلا طلبات</h3><p>حالة الفراغ الهادئة عندما لا يوجد طلب تاجر بانتظار قرار المورد.</p></span><span class="review-card__open">فتح الحالة</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="related-title">
+      <div class="review-section__head">
+        <div>
+          <span class="review-section__eyebrow">RELATED SURFACES</span>
+          <h2 id="related-title">مراجع مرتبطة</h2>
+        </div>
+        <p>مرجع الاشتراك القديم محفوظ للمراجعة فقط، مع روابط العودة إلى مساري التاجر والزبون.</p>
+      </div>
+      <div class="review-cards">
+        <a class="review-card" href="merchant-runtime/pages/SUP-05-supplier-subscription/index.html?state=free&amp;from=supplier-handoff">
+          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">SUP-05 · ARCHIVE</span><h3>أرشيف الاشتراك والباقات</h3><p>تصاميم قديمة محفوظة فقط؛ المورد يعمل حاليًا بنظام العمولة على القطع المباعة.</p></span><span class="review-card__open">فتح المرجع</span>
+        </a>
+        <a class="review-card" href="merchant.html">
+          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MERCHANT PATH</span><h3>مسار التاجر</h3><p>العودة إلى مسار التاجر لتجربة علاقة التاجر بالمورد والطلبات المرتبطة بها.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+        <a class="review-card" href="index.html">
+          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">CUSTOMER PATH</span><h3>مسار الزبون</h3><p>العودة إلى مركز مراجعة صفحات الزبون والضيف.</p></span><span class="review-card__open">فتح الصفحة</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="review-footer">
+      <span>مسار المورد مستقل عن وثائق المشروع الداخلية، وجميع الحالات المعروضة محاكاة محلية للمراجعة.</span>
+      <a href="index.html">العودة إلى مركز مراجعة الزبون</a>
+    </footer>
+  </main>
+  <script>
+    document.querySelectorAll('a[href]').forEach((link) => {
+      if (!link.getAttribute('href').startsWith('#')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    });
+  </script>
+</body>
+</html>

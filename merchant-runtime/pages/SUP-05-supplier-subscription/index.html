@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — اشتراك المورد</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/typography.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/home.css?v=20261111-merchant-empty">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/supplier-space-page.css?v=20261111">
+  <link rel="stylesheet" href="../../assets/supplier-subscription-page.css?v=20261116-supplier-plan">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة اشتراك المورد وانتهاء المهلة">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SUP-05 / SUPPLIER SUBSCRIPTION</span>
+      <h1 id="surface-title">اشتراك<br>المورّد</h1>
+      <p>مسار هادئ يوضح الباقة الحالية، ما الذي يتوقف بعد الانتهاء، وكيف يرسل المورد طلب التجديد دون أن يتفعل شيء قبل قرار الإدارة.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الحالة أولًا</strong><span>الباقة الحالية، حد الأصناف، العروض، والمدة تظهر قبل أي خطوة تجديد.</span></li>
+        <li><strong>مهلة ما بعد الاشتراك</strong><span>بعد الانتهاء تبقى البيانات والطلبات السابقة محفوظة؛ تختفي العروض وتتوقف الطلبات الجديدة حتى التجديد.</span></li>
+        <li><strong>تجديد يدوي</strong><span>التحويل أو النقد خارج التطبيق، والمرجع/الإيصال يرسلان للمراجعة. لا تفعيل تلقائي.</span></li>
+        <li><strong>حالات كاملة</strong><span>فعّالة، قرب الانتهاء، منتهية، تحويل، مراجعة، تحميل، دون اتصال، خطأ، وصلاحية مرفوضة.</span></li>
+        <li><strong>الحدود</strong><span>الباقات ديناميكية؛ الاسم والمدة والسعر والمزايا النهائية مصدرها الإدارة، والقيم هنا للمعاينة.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="handoff.md">ملاحظات handoff</a>
+        <a href="../../../supplier.html">مركز مراجعة المورد</a>
+        <a href="../../../README.md">دليل النسخة</a>
+        <a href="../SUP-02-supplier-space/index.html">مساحة المورد</a>
+        <a href="../SUP-03-supplier-catalog/index.html">كتالوج المورد</a>
+        <a href="../SUP-04-supplier-orders/index.html">طلبات التجّار</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة SUP-05">
+        <span>حالات اشتراك المورد</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=active"><i aria-hidden="true">✓</i><span><b>مفعّل</b><small>21 يومًا</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?state=ending"><i aria-hidden="true">◷</i><span><b>قرب الانتهاء</b><small>ابدأ التجديد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--expired" href="?state=expired"><i aria-hidden="true">!</i><span><b>منتهٍ</b><small>مهلة 5 أيام</small></span></a>
+        <a class="merchant-state-card merchant-state-card--pending" href="?state=transfer"><i aria-hidden="true">↗</i><span><b>إرسال التحويل</b><small>مرجع أو إيصال</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?state=review"><i aria-hidden="true">◌</i><span><b>قيد المراجعة</b><small>قرار الإدارة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب الحالة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>دون اتصال</b><small>قراءة فقط</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?state=permission"><i aria-hidden="true">⌁</i><span><b>صلاحية</b><small>مورد مقبول فقط</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?as=customer"><i aria-hidden="true">◌</i><span><b>تجربة الزبون</b><small>الباقة محجوبة</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device supplier-subscription-preview-device">
+        <div id="supplier-subscription-app" class="supplier-subscription-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/supplier-subscription-page.js?v=20261116-supplier-plan"></script>
+</body>
+</html>

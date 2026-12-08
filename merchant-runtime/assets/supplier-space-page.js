@@ -173,7 +173,7 @@
     const action = button.dataset.action;
     if (action === 'retry') { state = 'loading'; announcement = 'جارٍ إعادة تحميل مساحة المورد'; render(); window.setTimeout(() => { state = 'default'; announcement = 'تم تحميل مساحة المورد'; render(); }, 650); return; }
     if (action === 'home') { app.querySelector('.supplier-screen')?.scrollTo?.({ top: 0, behavior: 'smooth' }); say('أنت في الصفحة الرئيسية للمورد.'); return; }
-    if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier'); return; }
+    if (action === 'account') { route('../../../pages/SH-05-account/index.html?state=logged&from=supplier'); return; }
     if (action === 'shop') { route(rootFor('customer')); return; }
     if (action === 'catalog') { route(`../SUP-03-supplier-catalog/index.html?from=supplier-space${state === 'empty' ? '&state=empty' : ''}`); return; }
     if (action === 'offers') { route('../SUP-06-supplier-offers/index.html?from=supplier-space'); return; }

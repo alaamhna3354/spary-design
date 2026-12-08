@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — عروض المورد</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/typography.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/home.css?v=20261208-merchant-bonus-rails">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/supplier-space-page.css?v=20261111-supplier-states-v4">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
+  <link rel="stylesheet" href="../../assets/supplier-offers-page.css?v=20261208-bonus-tiers4">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة عروض المورد">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SUP-06 / OFFERS</span>
+      <h1 id="surface-title">عروض<br>المورّد</h1>
+      <p>صفحة واحدة لإدارة عروض الجملة والبونص على قطع منشورة مسبقًا، مع فصل واضح بين بيانات القطعة والعرض الذي يراه التاجر.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>الخصومات</strong><span>يختار المورد قطعة موجودة ويضيف سعرًا لكل كمية، مثل 10 و50 و100 قطعة.</span></li>
+        <li><strong>بونص</strong><span>عرض مستقل يوضّح ما يشتريه التاجر وما يحصل عليه مجانًا، مثل اشترِ 10 واحصل على 2.</span></li>
+        <li><strong>الفصل</strong><span>إضافة القطعة تبقى للبيانات الأساسية؛ العروض ومدة العرض تُدار من هنا فقط.</span></li>
+        <li><strong>الحماية</strong><span>العروض وأسعار المورد تظهر للتجّار المقبولين فقط، والوصول الحقيقي يقرّره الخادم.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="handoff.md">ملاحظات handoff</a>
+        <a href="../../../supplier.html">مركز مراجعة المورد</a>
+        <a href="../../../README.md">دليل النسخة</a>
+        <a href="../SUP-02-supplier-space/index.html">مساحة المورد</a>
+        <a href="../SUP-03-supplier-catalog/index.html">كتالوج المورد</a>
+        <a href="../SUP-03-supplier-catalog/edit.html?mode=add&amp;from=supplier-offers">إضافة قطعة أساسية</a>
+        <a href="../SUP-04-supplier-orders/index.html">طلبات التجار</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة SUP-06">
+        <span>حالات عروض المورد</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?state=default"><i aria-hidden="true">✓</i><span><b>الخصومات</b><small>العروض الحالية</small></span></a>
+        <a class="merchant-state-card merchant-state-card--agency" href="?state=default&amp;tab=bonus"><i aria-hidden="true">＋</i><span><b>البونص</b><small>اشترِ واحصل مجانًا</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?state=empty&amp;tab=bonus"><i aria-hidden="true">—</i><span><b>بونص فارغ</b><small>قبل إضافة أول عرض</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب القطع والعروض</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>دون اتصال</b><small>آخر نسخة محفوظة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?state=permission"><i aria-hidden="true">⌁</i><span><b>بلا صلاحية</b><small>مورد مقبول فقط</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device supplier-offers-preview-device">
+        <div id="supplier-offers-app" class="supplier-offers-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/supplier-offers-page.js?v=20261208-bonus-tiers4"></script>
+</body>
+</html>

@@ -152,7 +152,7 @@ function merchantEditorPhotoBlock(draft){
 }
 
 function merchantEditorOriginalityLabel(draft){
-  return draft.condition === 'used' ? 'بلدي' : 'بديل';
+  return draft.condition === 'used' ? 'بلدي' : 'نخب أول';
 }
 
 function merchantEditorBasicBlock(draft){

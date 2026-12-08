@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — مساحة المورّد</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/typography.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/home.css?v=20261111-orders-preview">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/supplier-space-page.css?v=20261208-supplier-ad-note">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة مساحة المورّد">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SUP-02 / SUPPLIER SPACE</span>
+      <h1 id="surface-title">مساحة<br>المورّد</h1>
+      <p>بداية تشغيلية هادئة: الطلب الذي يحتاج قرارًا أولًا، ثم الكتالوج والعروض. مفتاح الصفة ظاهر دائمًا كي لا يضيع الحساب متعدد الأدوار.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>مورد فقط</strong><span>يظهر زران فقط: «أتسوّق لنفسي» و«المورّد». الزبون صفة تلقائية ولا يحتاج تبويبًا ثالثًا باسم مختلف.</span></li>
+        <li><strong>ثلاث صفات</strong><span>عند قبول التاجر أيضًا يتبدّل المفتاح إلى «زبون / متجري / مورّد»؛ كل اختيار يفتح مساحته ولا يغيّر الصلاحيات محليًا.</span></li>
+        <li><strong>الأولوية</strong><span>طابور طلبات التجّار له حالتان متكاملتان: طلب يحتاج ردًا، أو حالة هادئة عندما لا توجد طلبات بعد؛ تفاصيل القرار تكمل في SUP-04.</span></li>
+        <li><strong>الحد الواضح</strong><span>المورد يبيع للتجّار المقبولين فقط. لا تدخل بياناته أو أسعاره إلى تجربة الزبون، والخادم هو صاحب قرار الوصول.</span></li>
+        <li><strong>النموذج التجاري</strong><span>لا توجد باقات في مسار المورد؛ تُحتسب العمولة على كل قطعة مباعة، وتُدار شرائح السعر والبونص من صفحة العروض.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="handoff.md">ملاحظات handoff</a>
+        <a href="../../../supplier.html">مركز مراجعة المورد</a>
+        <a href="../../../README.md">دليل النسخة</a>
+        <a href="../SUP-01-supplier-application/index.html?state=approved">قبول صفة المورد</a>
+        <a href="../MER-02-merchant-space/index.html">مساحة التاجر</a>
+        <a href="../SUP-04-supplier-orders/index.html">طلبات التجّار</a>
+        <a href="../SUP-06-supplier-offers/index.html?from=supplier-space">عروض المورد</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة SUP-02">
+        <span>حالات مساحة المورد</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?roles=supplier"><i aria-hidden="true">2</i><span><b>مورد فقط</b><small>مفتاح من زرين</small></span></a>
+        <a class="merchant-state-card merchant-state-card--default" href="?roles=multi"><i aria-hidden="true">3</i><span><b>عدة صفات</b><small>زبون + متجر + مورد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--default" href="?roles=supplier&amp;orders=active"><i aria-hidden="true">1</i><span><b>هناك طلبات</b><small>بانتظار ردّ المورد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?roles=supplier&amp;orders=empty"><i aria-hidden="true">0</i><span><b>لا توجد طلبات</b><small>طابور هادئ</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب مساحة المورد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?state=empty"><i aria-hidden="true">＋</i><span><b>بداية فارغة</b><small>قبل نشر الكتالوج</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?state=offline"><i aria-hidden="true">↯</i><span><b>دون اتصال</b><small>سياق محفوظ</small></span></a>
+        <a class="merchant-state-card merchant-state-card--ending" href="?state=ending"><i aria-hidden="true">◷</i><span><b>مراجعة العروض</b><small>تنبيه قبل الطلبات</small></span></a>
+        <a class="merchant-state-card merchant-state-card--expired" href="?state=expired"><i aria-hidden="true">×</i><span><b>عروض تحتاج مراجعة</b><small>مراجعة الأسعار والشرائح</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?state=unauthorized"><i aria-hidden="true">⌁</i><span><b>بلا صلاحية</b><small>وصول مقيّد</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?as=customer"><i aria-hidden="true">◌</i><span><b>تجربة الزبون</b><small>المورد غير ظاهر</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device supplier-space-preview-device">
+        <div id="supplier-space-app" class="supplier-space-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/role-context.js?v=20261115a"></script>
+  <script src="../../assets/supplier-space-page.js?v=20261208-supplier-ad-note"></script>
+</body>
+</html>

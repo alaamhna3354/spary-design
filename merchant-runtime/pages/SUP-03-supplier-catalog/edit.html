@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — إضافة وتعديل قطعة المورد</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/typography.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261107">
+  <link rel="stylesheet" href="../../assets/home.css?v=20261111-merchant-empty">
+  <link rel="stylesheet" href="../../assets/merchant-part-editor-page.css?v=20261203-supplier-editor">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/supplier-space-page.css?v=20261111">
+  <link rel="stylesheet" href="../../assets/supplier-catalog-page.css?v=20261203-supplier-editor-page">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة إضافة وتعديل قطعة المورد">
+    <aside class="page-preview__notes" aria-labelledby="surface-title">
+      <span class="page-preview__kicker">SUP-03 / SUPPLIER PART EDITOR</span>
+      <h1 id="surface-title">إضافة وتعديل<br>قطعة المورد</h1>
+      <p>صفحة مستقلة بنفس لغة محرر قطعة التاجر، مع حقول المورد الخاصة بالسعر الأساسي والحد الأدنى؛ تدار العروض لاحقًا من SUP-06.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>مسار واضح</strong><span>الإضافة والتعديل يفتحان صفحة مستقلة؛ لا توجد نافذة سفلية فوق الكتالوج.</span></li>
+        <li><strong>بيانات القطعة</strong><span>اختيار الاسم يبحث بالاسم أو رقم OEM، ثم يربط رقم OEM والتوافق تلقائيًا.</span></li>
+        <li><strong>سعر القطعة</strong><span>السعر الأساسي والحد الأدنى هنا فقط؛ شرائح الكمية ومدة العرض والبونص من صفحة العروض.</span></li>
+        <li><strong>العودة</strong><span>زر العودة يعيد المورد إلى كتالوجه، والحفظ يرجع إلى الكتالوج مع إشعار واضح.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="index.html?state=default">كتالوج المورد</a>
+        <a href="index.html?state=default&from=editor">مسار العودة</a>
+        <a href="handoff.md">ملاحظات handoff</a>
+        <a href="../MER-05-merchant-part/index.html">مرجع إضافة قطعة التاجر</a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device supplier-editor-preview-device">
+        <div id="supplier-part-editor-app" class="supplier-part-editor-app"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/supplier-part-editor-page.js?v=20261203-supplier-editor-page"></script>
+</body>
+</html>
