@@ -46,8 +46,6 @@
   const savedSupply = window.SparyShopping?.read('supply');
   if (Array.isArray(savedSupply)) merchantGroups = savedSupply.filter(group => Array.isArray(group.items) && group.items.length);
   if (role === 'merchant' && state === 'validation' && merchantGroups[0]?.items[0]) merchantGroups[0].items[0].qty = 2;
-  let reviewing = false;
-
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const app = options.app || $('#cart-app');
@@ -105,10 +103,10 @@
     const groups = customer ? customerGroups().length : merchantGroups.length;
     const accountLabel = account === 'dual' ? (customer ? 'حساب بدورين · أتسوّق لنفسي' : 'حساب بدورين · متجري') : account === 'merchant' ? 'متجري · تاجر مقبول' : 'مساحة الزبون';
     const roleCopy = workflowSurface
-      ? customer ? 'كل متجر بحصّة واضحة، والتوصيل ينحسب قبل التأكيد.' : 'كمية كل صنف وسعر شريحته قدامك قبل ما ترسل.'
+      ? customer ? 'كل متجر بحصّة واضحة، والتوصيل ينحسب قبل التأكيد.' : 'راجع الكميات والحد الأدنى قبل إرسال طلب التوريد.'
       : customer ? 'راجِع القطع والتاجر والتوصيل قبل ما تكمل.' : 'كمية واضحة، سعر شريحة واضح، وقرار جاهز للمورّد.';
     const heading = workflowSurface
-      ? customer ? 'سلّتك.<br><em>جاهزة تكمل.</em>' : 'توريد متجرك.<br><em>مرتب وواضح.</em>'
+      ? customer ? 'سلّتك.<br><em>جاهزة تكمل.</em>' : 'عربة التوريد.<br><em>جاهزة للمراجعة.</em>'
       : customer ? 'سلّتك جاهزة.' : 'جهّز طلب التوريد.';
     return `<header class="cart-topbar cart-topbar--${role}">
       <div class="cart-topbar__row">
@@ -130,6 +128,9 @@
   }
 
   function roleContext() {
+    if (workflowSurface && role === 'merchant') {
+      return `<p class="cart-account-note cart-account-note--merchant" aria-label="عربة التوريد الخاصة بمتجرك">${icon('store', 15)}<span>عربة التوريد الخاصة بمتجرك</span></p>`;
+    }
     if (account !== 'dual') {
       if (workflowSurface) return '';
       return `<p class="cart-account-note">${icon(role === 'merchant' ? 'store' : 'user', 15)}${role === 'merchant' ? 'هذه عربة التوريد الخاصة بمتجرك.' : 'هذه سلة الشراء الخاصة بحسابك.'}</p>`;
@@ -146,7 +147,8 @@
 
   function itemBadges(item) {
     const mediaTag = (kind, label, iconName) => `<span class="media-tag media-tag--${kind}">${icon(iconName, 11)}<span>${label}</span></span>`;
-    return `<div class="cart-item__badges">${mediaTag(item.cond === 'new' ? 'new' : 'used', item.cond === 'new' ? 'جديدة' : 'مستعملة', item.cond === 'new' ? 'sparkle' : 'ret')}${mediaTag(item.auth === 'agency' ? 'agency' : 'trader', item.auth === 'agency' ? 'وكالة' : 'تاجر', item.auth === 'agency' ? 'shield' : 'store')}${item.special ? mediaTag('special', 'شحن خاص', 'truck') : ''}</div>`;
+    const tags = typeof partTagInfo === 'function' ? partTagInfo(item) : [{ kind: item.cond === 'used' ? 'used' : 'new', label: item.cond === 'used' ? 'مستعملة' : 'جديدة', icon: item.cond === 'used' ? 'ret' : 'sparkle' }];
+    return `<div class="cart-item__badges">${tags.map(tag => mediaTag(tag.kind, tag.label, tag.icon)).join('')}</div>`;
   }
 
   function customerItem(entry, readonly = false) {
@@ -249,7 +251,7 @@
         <div class="cart-item__footer">
           <div class="cart-qty" aria-label="كمية توريد ${safe(productTitle(item))}">
             <button type="button" data-action="merchant-qty" data-group="${group.id}" data-id="${item.id}" data-delta="1" ${readonly ? 'disabled' : ''} aria-label="زيادة الكمية">${icon('plus', 15)}</button>
-            <b dir="ltr">${entry.qty}</b>
+            <input class="cart-qty__input" type="number" inputmode="numeric" min="1" step="1" value="${entry.qty}" data-action="merchant-qty-input" data-group="${group.id}" data-id="${item.id}" ${readonly ? 'disabled' : ''} aria-label="الكمية المطلوبة من ${safe(productTitle(item))}">
             <button type="button" data-action="merchant-qty" data-group="${group.id}" data-id="${item.id}" data-delta="-1" ${readonly || entry.qty <= 1 ? 'disabled' : ''} aria-label="إنقاص الكمية">${icon('minus', 15)}</button>
           </div>
           <strong class="cart-item__price"><small class="cart-item__price-label">إجمالي الصنف</small><span dir="ltr">${format(unit * entry.qty)} <em>د.أ</em></span></strong>
@@ -262,16 +264,13 @@
 
   function merchantGroup(group, readonly = false) {
     const invalid = group.items.some(entry => entry.qty < entry.min);
-    const total = group.items.reduce((sum, entry) => sum + merchantUnitPrice(entry) * entry.qty, 0);
     return `<section class="cart-party cart-party--merchant ${invalid ? 'has-error' : ''}" aria-labelledby="merchant-supplier-${group.id}">
       <header class="cart-party__header">
         <span class="cart-party__icon cart-party__icon--merchant">${icon('box', 21)}</span>
         <div><h2 id="merchant-supplier-${group.id}">${safe(group.name)}</h2><p>${safe(group.area)} · مورّد</p></div>
-        <span class="cart-party__count">${itemCount(group.items)} وحدة</span>
       </header>
       <div class="cart-party__items">${group.items.map(entry => merchantItem(group, entry, readonly)).join('')}</div>
-      <div class="cart-supplier-footer"><span>مجموع هذا المورّد</span><strong dir="ltr">${format(total)} د.أ</strong></div>
-      <p class="cart-external-note">${icon('phone', 15)}التسليم، الدفع، النقص والتالف يتم الاتفاق عليها مباشرة مع المورّد.</p>
+      <p class="cart-external-note">${icon('shield', 15)}التوصيل والنقص والتالف تتم متابعتها ضمن مسار Spary وشركات التوصيل المرتبطة بالتطبيق. لا يظهر تواصل مباشر.</p>
     </section>`;
   }
 
@@ -283,11 +282,11 @@
       <div class="cart-summary__rows">
         <div><span>عدد الوحدات</span><strong dir="ltr">${merchantGroups.reduce((sum, group) => sum + itemCount(group.items), 0)}</strong></div>
         <div><span>الإجمالي التقريبي</span><strong dir="ltr">${format(total)} د.أ</strong></div>
-        <div class="is-total"><span>الدفع والتسليم</span><b>خارج المنصة</b></div>
+        <div class="is-total"><span>التوصيل والتأكيد</span><b>عبر مسار Spary</b></div>
       </div>
-      <p class="cart-payment-note">${icon('shield', 17)}السعر المعروض بحسب شريحة الكمية الحالية؛ المصدر يؤكد الطلب والتوفر قبل التوريد.</p>
+      <p class="cart-payment-note">${icon('shield', 17)}السعر المعروض تقريبي بحسب الشريحة الحالية؛ يراجع المورد التوفر والتفاصيل قبل التوريد.</p>
       ${state === 'offline' ? `<div class="cart-state-note cart-state-note--offline">${icon('info', 16)}آخر نسخة محفوظة. لا يمكن إرسال طلب توريد دون اتصال.</div>` : ''}
-      <button class="cart-primary-action" type="button" data-action="primary" ${readonly || invalid ? 'disabled' : ''}>${icon(invalid ? 'alert' : 'chev', 17)}${invalid ? 'عدّل الكميات أولًا' : 'راجع طلب التوريد'}</button>
+      <button class="cart-primary-action" type="button" data-action="primary" ${readonly || invalid ? 'disabled' : ''}>${invalid ? icon('alert', 17) : icon('check', 17)}${invalid ? 'عدّل الكميات أولًا' : 'تأكيد طلب التوريد'}</button>
     </section>`;
   }
 
@@ -329,7 +328,10 @@
       : state === 'offline'
         ? `<div class="cart-inline-alert cart-inline-alert--offline">${icon('info', 17)}آخر نسخة محفوظة للقراءة فقط. لا نرسل طلبات جديدة دون اتصال.</div>`
         : '';
-    return `<main class="cart-main cart-main--merchant">${stateBanner}<section class="cart-section-intro"><div><h2>أصنافك مرتّبة حسب المورّد</h2><p>كل حد أدنى وسعر شريحة ظاهر قبل الإرسال.</p></div><span>${merchantGroups.length} مورّدين</span></section><div class="cart-parties">${merchantGroups.map(group => merchantGroup(group, readonly)).join('')}</div>${merchantSummary(readonly)}</main>`;
+    const units = merchantGroups.reduce((sum, group) => sum + itemCount(group.items), 0);
+    const invalid = merchantGroups.some(group => group.items.some(entry => entry.qty < entry.min));
+    const total = merchantTotal(merchantGroups);
+    return `<main class="cart-main cart-main--merchant">${stateBanner}<div class="cart-merchant-quickbar" aria-label="ملخص سريع للتوريد"><div><span>${invalid ? 'يحتاج تعديلًا' : 'جاهز للتأكيد'}</span><strong><b dir="ltr">${units}</b> وحدات <i aria-hidden="true"></i> <b dir="ltr">${format(total)}</b> د.أ</strong></div><button class="cart-merchant-quickbar__action" type="button" data-action="primary" ${readonly || invalid ? 'disabled' : ''}>${invalid ? icon('alert', 15) : icon('check', 15)}${invalid ? 'عدّل الكميات' : 'تأكيد التوريد'}</button></div><section class="cart-section-intro"><div><h2>أصنافك حسب المورّد</h2><p>راجع كل حد أدنى وشريحة سعر قبل التأكيد.</p></div><span>${merchantGroups.length} مورّدين</span></section><div class="cart-parties">${merchantGroups.map(group => merchantGroup(group, readonly)).join('')}</div>${merchantSummary(readonly)}</main>`;
   }
 
   function toast(message) {
@@ -354,16 +356,20 @@
       history.replaceState({},'',current);
     }
     app.dataset.role = role;
-    app.dataset.review = String(reviewing);
     app.classList.toggle('cart-app--workflow', workflowSurface);
-    app.innerHTML = `${topbar()}${reviewing ? merchantReview() : role === 'customer' ? customerSurface() : merchantSurface()}<div class="cart-toast" aria-live="polite" hidden></div>`;
+    app.classList.toggle('cart-app--merchant', workflowSurface && role === 'merchant');
+    app.classList.toggle('cart-app--customer', workflowSurface && role === 'customer');
+    app.innerHTML = `${topbar()}${role === 'customer' ? customerSurface() : merchantSurface()}<div class="cart-toast" aria-live="polite" hidden></div>`;
     wire();
     app.scrollTop = scrollTop;
     if (focusKey) [...app.querySelectorAll('[data-action]')].find(node => Object.entries(focusKey).every(([key,value]) => node.dataset[key] === value))?.focus({ preventScroll: true });
   }
 
-  function merchantReview() {
-    return `<main class="cart-main"><section class="cart-section-intro"><div><h2 tabindex="-1" id="supply-review-title">راجع طلب التوريد</h2><p>الخطوة 2 من 2 · تأكيد الأصناف والكميات</p></div></section>${merchantGroups.map(group => merchantGroup(group, true)).join('')}<section class="cart-summary"><h2>تأكيد طلب المعاينة</h2><p class="cart-payment-note">${icon('info',18)}الدفع والتسليم بالاتفاق مع المورد خارج المنصة. هذا التأكيد ينشئ طلب معاينة محليًا، ولا يرسل طلبًا فعليًا.</p><div class="cart-summary__rows"><div class="is-total"><span>إجمالي الأصناف</span><strong dir="ltr">${format(merchantTotal(merchantGroups))} د.أ</strong></div></div><button type="button" class="cart-primary-action" data-action="confirm-supply">تأكيد طلب التوريد${icon('check',18)}</button><button type="button" class="cart-secondary-action" data-action="edit-supply">تعديل السلة</button></section></main>`;
+  function confirmMerchantSupply() {
+    const snapshot = merchantGroups.map(group => ({...group,items:group.items.map(entry => ({...entry,product:{...product(entry.id),title:productTitle(product(entry.id))}}))}));
+    window.SparyShopping.save('supplyOrder', snapshot);
+    window.SparyShopping.save('supply', []);
+    window.SparyShopping.go('pages/MER-12-supplier-orders/index.html', {account,role:'merchant',created:'1'});
   }
 
   function navigate(action) {
@@ -374,8 +380,7 @@
       if (state === 'offline' || state === 'permission') return;
       if (role === 'merchant') {
         if (!merchantGroups.length || merchantGroups.some(group => group.items.some(entry => entry.qty < entry.min))) return;
-        reviewing = true; render(); app.scrollTop = 0;
-        app.querySelector('#supply-review-title')?.focus({preventScroll:true}); return;
+        confirmMerchantSupply(); return;
       }
       if (!customerItems.length) return;
       flow.go('pages/CUS-06-checkout/index.html', { ...extra, state: state === 'guest' ? 'guest' : 'default' }); return;
@@ -388,7 +393,6 @@
     $$('[data-action="switch-role"]', app).forEach(button => button.addEventListener('click', () => {
       const nextRole = button.dataset.role;
       role = nextRole;
-      reviewing = false;
       state = ['offline','loading','error'].includes(state) ? state : nextRole === 'merchant' && requestedState === 'permission' ? 'permission' : 'default';
       updateUrl(role);
       render();
@@ -417,6 +421,28 @@
       render();
       toast('تحدّثت كمية التوريد وسعر الشريحة');
     }));
+    $$('[data-action="merchant-qty-input"]', app).forEach(input => {
+      const commit = () => {
+        const group = merchantGroups.find(item => item.id === input.dataset.group);
+        const entry = group?.items.find(item => item.id === Number(input.dataset.id));
+        if (!entry) return;
+        const nextQty = Number(input.value);
+        if (!Number.isFinite(nextQty) || !Number.isInteger(nextQty) || nextQty < 1) {
+          input.value = entry.qty;
+          return;
+        }
+        entry.qty = nextQty;
+        render();
+        toast('تحدّثت كمية التوريد وسعر الشريحة');
+      };
+      input.addEventListener('change', commit);
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          input.blur();
+        }
+      });
+    });
     $$('[data-action="merchant-remove"]', app).forEach(button => button.addEventListener('click', () => {
       const group = merchantGroups.find(item => item.id === button.dataset.group);
       if (!group) return;
@@ -433,13 +459,6 @@
     $$('[data-action="primary"]', app).forEach(button => button.addEventListener('click', () => {
       navigate('primary');
     }));
-    app.querySelector('[data-action="edit-supply"]')?.addEventListener('click', () => { reviewing = false; render(); app.scrollTop = 0; });
-    app.querySelector('[data-action="confirm-supply"]')?.addEventListener('click', () => {
-      const snapshot = merchantGroups.map(group => ({...group,items:group.items.map(entry => ({...entry,product:{...product(entry.id),title:productTitle(product(entry.id))}}))}));
-      window.SparyShopping.save('supplyOrder', snapshot);
-      window.SparyShopping.save('supply', []);
-      window.SparyShopping.go('pages/MER-12-supplier-orders/index.html', {account,role:'merchant',created:'1'});
-    });
     $$('[data-action="notifications"]', app).forEach(button => button.addEventListener('click', () => {
       if (dispatch('notifications')) return;
       toast('تظهر إشعاراتك هنا');

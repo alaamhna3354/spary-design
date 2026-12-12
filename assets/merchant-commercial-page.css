@@ -349,6 +349,7 @@
 .merchant-commercial-toolbar__head > strong { color: var(--muted); font-size: 9px; white-space: nowrap; }
 .merchant-commercial-search-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; margin-top: 11px; }
 .merchant-commercial-supplier-toolbar .merchant-commercial-search-row { grid-template-columns: minmax(0, 1fr); }
+.merchant-commercial-supplier-toolbar--filterable .merchant-commercial-search-row { grid-template-columns: minmax(0, 1fr) 92px; }
 .merchant-commercial-search { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 46px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--muted); }
 .merchant-commercial-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 34%, transparent); }
 .merchant-commercial-search input { width: 100%; min-width: 0; height: 36px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 11px; }
@@ -369,9 +370,24 @@
 .merchant-commercial-supplier-card .sup-oem { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-height: 22px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); color: var(--muted); line-height: 1; }
 .merchant-commercial-supplier-card .sup-oem__label { color: var(--brand); font-size: 8px; font-weight: var(--sp-font-weight-semibold); letter-spacing: .04em; }
 .merchant-commercial-supplier-card .sup-oem b { color: var(--text); font-size: 9px; font-weight: 700; letter-spacing: .02em; }
+.merchant-commercial-supplier-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 7px; }
+.merchant-commercial-supplier-tag { display: inline-flex; align-items: center; gap: 3px; min-height: 23px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--text); font-size: 8px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.merchant-commercial-supplier-tag > svg { flex: none; width: 11px; height: 11px; }
+.merchant-commercial-supplier-tag--new { border-color: #d4df8f; background: color-mix(in srgb, var(--signal) 30%, var(--surface)); color: var(--brand); }
+.merchant-commercial-supplier-tag--used { border-color: #c9dce9; background: #dce9f2; color: #1e4354; }
+.merchant-commercial-supplier-tag--agency { border-color: #b9d7bd; background: #e1efe2; color: #23513d; }
+.merchant-commercial-supplier-tag--trader { border-color: #e3c6aa; background: #f4e6d8; color: #784e2c; }
+.merchant-commercial-supplier-tag--first { border-color: #d4df8f; background: color-mix(in srgb, var(--signal) 30%, var(--surface)); color: var(--brand); }
+.merchant-commercial-supplier-tag--baladi { border-color: #e4c5a5; background: color-mix(in srgb, var(--warm) 16%, var(--surface)); color: var(--brand); }
+.merchant-commercial-supplier-tag--warranty { background: color-mix(in srgb, var(--brand) 8%, var(--surface)); color: var(--brand); }
+.merchant-commercial-supplier-tag--universal { border-color: #b8cbd2; background: #edf3f5; color: var(--brand); }
+.merchant-commercial-supplier-card .sup-pct--bonus,
+.merchant-commercial-supplier-card .sup-pct--discount { min-width: 0; padding: 3px 7px; font-size: 8px; line-height: 1.35; }
+.merchant-commercial-supplier-card .sup-pct--bonus { inset-inline-start: auto; inset-inline-end: 8px; direction: rtl; }
 .merchant-commercial-supplier-card .sup-pricing-label { display: block; margin-top: 10px; color: var(--muted); font-size: 9px; font-weight: var(--sp-font-weight-semibold); }
 .merchant-commercial-supplier-card .sup-bonus { display: flex; align-items: flex-start; gap: 5px; margin-top: 8px; padding: 7px 8px; border: 1px solid color-mix(in srgb, var(--signal) 42%, var(--line)); border-radius: 11px; background: color-mix(in srgb, var(--signal) 10%, var(--surface)); color: var(--brand); font-size: 9px; font-weight: var(--sp-font-weight-semibold); line-height: 1.6; }
 .merchant-commercial-supplier-card .sup-bonus .merchant-commercial-icon { flex: none; margin-top: 1px; color: var(--brand); }
+.merchant-commercial-supplier-card .sup-bonus + .sup-ends { margin-top: 10px; }
 .merchant-commercial-supplier-card .sup-single-price { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 40px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--soft); }
 .merchant-commercial-supplier-card .sup-single-price span { color: var(--muted); font-size: 9px; }
 .merchant-commercial-supplier-card .sup-single-price b { color: var(--text); font-size: 12px; white-space: nowrap; }
@@ -451,6 +467,17 @@
 .merchant-commercial-sheet--offer .merchant-commercial-input-unit { padding-inline-start: 10px; border-inline-start: 1px solid var(--line); font-size: 11px; }
 .merchant-commercial-sheet--offer .merchant-commercial-notice { margin-top: 15px; }
 .merchant-commercial-sheet--offer .merchant-commercial-actions { position: static; margin-inline: 0; margin-bottom: 0; padding: 12px 0 calc(4px + env(safe-area-inset-bottom)); background: none; }
+.merchant-commercial-sheet--filters { max-height: 88%; }
+.merchant-commercial-sheet--filters .merchant-commercial-sheet__copy { margin-top: 10px; }
+.merchant-commercial-filter-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 46px; padding: 0 9px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--text); font-size: 10px; font-weight: var(--sp-font-weight-semibold); }
+.merchant-commercial-filter-button:hover { background: var(--soft); }
+.merchant-commercial-filter-button small { display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 6px; background: var(--signal); color: var(--signal-ink); font: 700 10px/1 var(--sp-font-family-numeric); }
+.merchant-commercial-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 9px; margin-top: 4px; }
+.merchant-commercial-filter-grid .merchant-commercial-field { margin-top: 15px; }
+.merchant-commercial-filter-grid .merchant-commercial-field select { min-height: 48px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 11px; }
+.merchant-commercial-filter-summary { margin-top: 14px; padding: 9px 10px; border-radius: 11px; background: var(--soft); color: var(--muted); font-size: 10px; line-height: 1.65; }
+.merchant-commercial-filter-actions { position: static; grid-template-columns: .8fr 1.2fr; margin-top: 16px; padding: 0 0 calc(4px + env(safe-area-inset-bottom)); background: none; }
+.merchant-commercial-filter-actions button { min-height: 46px; }
 .merchant-offer-mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 16px; padding: 5px; border: 1px solid var(--line); border-radius: 15px; background: var(--soft); }
 .merchant-offer-mode-switch button,
 .merchant-offer-mode-switch a { display: grid; gap: 3px; min-width: 0; min-height: 57px; padding: 9px 10px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--muted); text-align: right; cursor: pointer; }

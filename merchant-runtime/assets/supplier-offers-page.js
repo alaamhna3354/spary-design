@@ -49,10 +49,10 @@
   const ico = (name, size = 18, className = '') => `<svg class="supplier-offers-icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || ''}</svg>`;
 
   const sourceProducts = [
-    { id: 1, name: 'فحمات فرامل أمامية', fit: 'Toyota Corolla 2015–2018', oem: '04465-0D180', image: 'offer-placeholder.webp', basePrice: 18.2, min: 10, tiers: [[10, 18.2], [50, 16.8], [100, 15.5]], bonus: [[10, 2], [50, 6]], expiry: '30 تشرين الثاني' },
-    { id: 4, name: 'مساعدات أمامية', fit: 'Kia Sportage 2016–2019', oem: '54650-D9000', image: 'offer-shock.webp', basePrice: 26, min: 6, tiers: [[6, 26]], bonus: null, expiry: '' },
-    { id: 6, name: 'مصباح أمامي يمين', fit: 'Hyundai Elantra 2011–2015', oem: '92102-3X000', image: 'offer-headlight.webp', basePrice: 338, min: 2, tiers: [[2, 338], [6, 325], [12, 309]], bonus: [[12, 1], [24, 3]], expiry: '15 كانون الأول' },
-    { id: 19, name: 'فلتر زيت المحرك', fit: 'Toyota Corolla 2015–2018', oem: '90915-YZZD1', image: 'offer-placeholder.webp', basePrice: 4.8, min: 10, tiers: [[10, 4.8], [50, 4.2]], bonus: null, expiry: '' }
+    { id: 1, name: 'فحمات فرامل أمامية', fit: 'Toyota Corolla 2015–2018', oem: '04465-0D180', image: 'offer-placeholder.webp', basePrice: 18.2, min: 10, tiers: [[10, 18.2], [50, 16.8], [100, 15.5]], bonus: [[10, 2], [50, 6]], expiry: '30 تشرين الثاني', condition: 'new', originality: 'original', warranty: 'أسبوعين' },
+    { id: 4, name: 'مساعدات أمامية', fit: 'Kia Sportage 2016–2019', oem: '54650-D9000', image: 'offer-shock.webp', basePrice: 26, min: 6, tiers: [[6, 26]], bonus: null, expiry: '', condition: 'new', originality: 'commercial' },
+    { id: 6, name: 'مصباح أمامي يمين', fit: 'Hyundai Elantra 2011–2015', oem: '92102-3X000', image: 'offer-headlight.webp', basePrice: 338, min: 2, tiers: [[2, 338], [6, 325], [12, 309]], bonus: [[12, 1], [24, 3]], expiry: '15 كانون الأول', condition: 'new', originality: 'aftermarket', warranty: 'أسبوع' },
+    { id: 19, name: 'فلتر زيت المحرك', fit: 'Toyota Corolla 2015–2018', oem: '90915-YZZD1', image: 'offer-placeholder.webp', basePrice: 4.8, min: 10, tiers: [[10, 4.8], [50, 4.2]], bonus: null, expiry: '', condition: 'new', originality: 'commercial' }
   ];
   const normalizeBonusTiers = value => {
     const rows = Array.isArray(value) ? value : value && value.buy && value.get ? [[value.buy, value.get]] : [];
@@ -70,6 +70,18 @@
     return { ...source, ...(saved || {}), tiers: Array.isArray(saved?.tiers) ? saved.tiers : source.tiers, bonus: normalizeBonusTiers(hasSavedBonus ? saved.bonus : source.bonus) };
   });
   const bonusTiers = product => normalizeBonusTiers(product?.bonus);
+  const supplierOfferTagInfo = product => {
+    const rawCondition = String(product.condition || '').toLowerCase();
+    const condition = (rawCondition === 'used' || rawCondition === 'مستعملة') ? 'used' : 'new';
+    const rawAuth = String(product.originality || '').toLowerCase();
+    const auth = (rawAuth === 'agency' || rawAuth === 'وكالة') ? ['agency', 'وكالة', 'shield'] : (rawAuth === 'original' || rawAuth === 'أصلي') ? ['agency', 'أصلي', 'shield'] : ['commercial', 'trader', 'تجاري'].includes(rawAuth) ? ['trader', 'تجاري', 'store'] : (rawAuth === 'baladi' || rawAuth === 'local' || rawAuth === 'بلدي') ? ['baladi', 'بلدي', 'store'] : (rawAuth === 'aftermarket' || rawAuth === 'first' || rawAuth === 'nakhb' || rawAuth === 'نخب أول') ? (condition === 'used' ? ['baladi', 'بلدي', 'store'] : ['first', 'نخب أول', 'store']) : null;
+    const tags = [{ kind: condition, label: condition === 'new' ? 'جديدة' : 'مستعملة', icon: condition === 'new' ? 'tag' : 'clock' }];
+    if (auth) tags.push({ kind: auth[0], label: auth[1], icon: auth[2] });
+    if (product.warranty && product.warranty !== 'بلا كفالة') tags.push({ kind: 'warranty', label: `كفالة ${product.warranty}`, icon: 'shield' });
+    if (product.universal || /قطعة عامة|كل السيارات|معظم السيارات|\bعام\b/.test(String(product.fit || ''))) tags.push({ kind: 'universal', label: 'قطعة عامة', icon: 'box' });
+    return tags;
+  };
+  const supplierOfferTags = product => supplierOfferTagInfo(product).map(tag => `<span class="supplier-offers-product-tag supplier-offers-product-tag--${tag.kind}">${ico(tag.icon, 11)}<span>${esc(tag.label)}</span></span>`).join('');
   const selectedProduct = () => products.find(product => product.id === Number(selectedId));
   const saveProducts = () => { try { sessionStorage.setItem(catalogStorageKey, JSON.stringify(products)); } catch {} };
   const say = message => { toast = message; error = ''; render(); window.setTimeout(() => { toast = ''; render(); }, 3200); };
@@ -92,7 +104,7 @@
       ? `<span class="sup-pricing-label">شرائح البونص</span>${hasBonus ? `<ul class="sup-tiers supplier-offers-bonus-tier-list" aria-label="شرائح بونص ${esc(product.name)}">${bonus.map(([buy, get]) => `<li><span>اشترِ ${digits(buy)} قطع</span><b><span class="num" dir="ltr">${digits(get)}</span> <small>مجانًا</small></b></li>`).join('')}</ul>` : `<span class="sup-bonus is-empty">${ico('gift', 14)}<span>لا توجد شرائح بونص على هذه القطعة</span></span>`}`
       : pricing;
     const status = activeTab === 'bonus' ? (hasBonus ? 'بونص فعّال' : 'بدون بونص') : (hasTiers ? 'خصومات مضافة' : 'سعر أساسي فقط');
-    return `<article class="sup-card merchant-commercial-supplier-card supplier-offers-product-card"><span class="sup-photo"><img src="${image(product.image)}" alt="" loading="lazy"><span class="sup-pct">${esc(status)}</span></span><b class="sup-name">${esc(product.name)}</b><span class="sup-from">${ico('box', 13)}من كتالوجك</span><span class="sup-fit"><span class="sup-fit__vehicle">${esc(product.fit)}</span><span class="sup-oem" dir="ltr" aria-label="رقم OEM ${esc(product.oem)}"><span class="sup-oem__label">OEM</span><b>${esc(product.oem)}</b></span></span>${summary}${product.expiry ? `<span class="sup-ends">${ico('clock', 12)} ينتهي ${esc(product.expiry)}</span>` : ''}<div class="supplier-offers-product-actions"><button type="button" class="sup-go" data-action="edit" data-kind="${activeTab}" data-id="${product.id}"><span>${activeTab === 'bonus' ? (hasBonus ? 'تعديل البونص' : 'إضافة بونص') : (hasTiers ? 'تعديل الخصومات' : 'إضافة خصومات')}</span><span class="supplier-cta-mark">${ico('edit', 14)}</span></button><button type="button" class="supplier-offers-cancel" data-action="cancel-offer" data-kind="${activeTab}" data-id="${product.id}">${ico('close', 14)}<span>إلغاء العرض</span></button></div></article>`;
+    return `<article class="sup-card merchant-commercial-supplier-card supplier-offers-product-card"><span class="sup-photo"><img src="${image(product.image)}" alt="" loading="lazy"><span class="sup-pct">${esc(status)}</span></span><div class="supplier-offers-product-tags" aria-label="حالات القطعة">${supplierOfferTags(product)}</div><b class="sup-name">${esc(product.name)}</b><span class="sup-from">${ico('box', 13)}من كتالوجك</span><span class="sup-fit"><span class="sup-fit__vehicle">${esc(product.fit)}</span><span class="sup-oem" dir="ltr" aria-label="رقم OEM ${esc(product.oem)}"><span class="sup-oem__label">OEM</span><b>${esc(product.oem)}</b></span></span>${summary}${product.expiry ? `<span class="sup-ends">${ico('clock', 12)} ينتهي ${esc(product.expiry)}</span>` : ''}<div class="supplier-offers-product-actions"><button type="button" class="sup-go" data-action="edit" data-kind="${activeTab}" data-id="${product.id}"><span>${activeTab === 'bonus' ? (hasBonus ? 'تعديل البونص' : 'إضافة بونص') : (hasTiers ? 'تعديل الخصومات' : 'إضافة خصومات')}</span><span class="supplier-cta-mark">${ico('edit', 14)}</span></button><button type="button" class="supplier-offers-cancel" data-action="cancel-offer" data-kind="${activeTab}" data-id="${product.id}">${ico('close', 14)}<span>إلغاء العرض</span></button></div></article>`;
   };
   const editor = () => {
     if (editorKind === 'create') {

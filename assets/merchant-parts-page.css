@@ -1,4 +1,4 @@
-/* MER-04 — merchant inventory surface.
+/* MER-04 — merchant parts catalogue surface.
    Mobile-first, tuned to Spary Design Tokens and approved visual rhythm.
    Operate mode: dense enough to scan, spacious enough for comfortable 48px touch targets. */
 
@@ -118,7 +118,7 @@
   transform:scale(0.97);
 }
 
-/* Plan card styled like premium loyalty/wallet widget */
+/* Eligibility card for the merchant commission model */
 .merchant-parts-plan{
   position:relative;
   overflow:hidden;
@@ -142,7 +142,7 @@
   display:flex;
   align-items:center;
   gap:6px;
-  color:var(--sp-color-good);
+  color:var(--sp-color-brand-charcoal);
   font-weight:700;
 }
 .merchant-parts-plan__head b{
@@ -165,6 +165,12 @@
   font-size:16px;
   font-weight:700;
 }
+.merchant-parts-eligibility__note{
+  margin:14px 0 0;
+  color:var(--sp-color-muted);
+  font-size:12px;
+  line-height:1.75;
+}
 .merchant-parts-plan__meter i{
   position:absolute;
   right:0;
@@ -180,7 +186,7 @@
   display:block;
   width:calc(var(--meter) * 100%);
   height:100%;
-  background:var(--sp-color-good);
+  background:var(--sp-color-signal-lime);
   border-radius:inherit;
   transition:width .4s ease;
 }
@@ -200,15 +206,8 @@
   cursor:pointer;
 }
 .merchant-parts-plan__link:hover{
-  color:var(--sp-color-good);
+  color:var(--sp-color-brand-charcoal);
 }
-.merchant-parts-plan.is-review .merchant-parts-plan__head span,.merchant-parts-plan.is-expired .merchant-parts-plan__head span{
-  color:var(--sp-color-warm);
-}
-.merchant-parts-plan.is-review .merchant-parts-plan__meter i:after,.merchant-parts-plan.is-expired .merchant-parts-plan__meter i:after{
-  background:var(--sp-color-warm);
-}
-
 /* Request Part Name Callout */
 .merchant-parts-name-request{
   display:flex;
@@ -229,7 +228,7 @@
   flex:none;
   border-radius:var(--sp-radius-md);
   background:var(--sp-color-soft-surface);
-  color:var(--sp-color-good);
+  color:var(--sp-color-brand-charcoal);
 }
 .merchant-parts-name-request div{
   min-width:0;
@@ -282,7 +281,7 @@
 }
 .merchant-parts-directory h2 em{
   font-style:normal;
-  color:var(--sp-color-good);
+  color:var(--sp-color-brand-charcoal);
 }
 .merchant-parts-count{
   display:inline-flex;
@@ -298,7 +297,7 @@
 .merchant-parts-count b{
   font-weight:700;
   font-size:16px;
-  color:var(--sp-color-good);
+  color:var(--sp-color-brand-charcoal);
   font-family:var(--sp-font-family-numeric);
 }
 
@@ -480,24 +479,24 @@
   white-space:nowrap;
 }
 .merchant-part-status--good{
-  background:#e7f2ec;
-  color:var(--sp-color-good);
+  background:color-mix(in srgb,var(--sp-color-signal-lime) 42%,var(--sp-color-surface));
+  color:var(--sp-color-signal-ink);
 }
 .merchant-part-status--neutral{
   background:var(--sp-color-soft-surface);
   color:var(--sp-color-muted);
 }
 .merchant-part-status--warm{
-  background:#fff1df;
+  background:color-mix(in srgb,var(--sp-color-warm) 14%,var(--sp-color-surface));
   color:var(--sp-color-warm);
 }
 .merchant-part-status--info{
-  background:#e8f1f5;
-  color:#42687a;
+  background:color-mix(in srgb,var(--sp-color-brand-charcoal) 8%,var(--sp-color-surface));
+  color:var(--sp-color-brand-charcoal);
 }
 .merchant-part-agency{
-  background:color-mix(in srgb,var(--sp-color-good) 12%,var(--sp-color-soft-surface));
-  color:var(--sp-color-good);
+  background:var(--sp-color-brand-charcoal);
+  color:var(--sp-color-signal-lime);
   font-weight:700;
 }
 
@@ -641,9 +640,8 @@
   cursor:pointer;
 }
 
-.merchant-parts-state--error{border-color:#e6bcb5;background:#fffaf8}.merchant-parts-state--error>span{background:#fff0ed;color:var(--sp-color-error)}
-.merchant-parts-state--permission{border-color:#d9e4e3}.merchant-parts-state--permission>span{background:#e8f1f5;color:#42687a}
-.merchant-parts-state--subscription{border-color:#edd9bc}.merchant-parts-state--subscription>span{background:#fff1df;color:var(--sp-color-warm)}
+.merchant-parts-state--error{border-color:color-mix(in srgb,var(--sp-color-error) 35%,var(--sp-color-line));background:color-mix(in srgb,var(--sp-color-error) 4%,var(--sp-color-surface))}.merchant-parts-state--error>span{background:color-mix(in srgb,var(--sp-color-error) 12%,var(--sp-color-surface));color:var(--sp-color-error)}
+.merchant-parts-state--permission{border-color:color-mix(in srgb,var(--sp-color-brand-charcoal) 18%,var(--sp-color-line))}.merchant-parts-state--permission>span{background:color-mix(in srgb,var(--sp-color-brand-charcoal) 8%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
 
 .merchant-parts-runtime--offline{
   display:flex;
@@ -651,9 +649,9 @@
   gap:12px;
   margin-bottom:16px;
   padding:12px 14px;
-  border:1px solid #edd9bc;
+  border:1px solid color-mix(in srgb,var(--sp-color-warm) 35%,var(--sp-color-line));
   border-radius:var(--sp-radius-lg);
-  background:#fff8ed;
+  background:color-mix(in srgb,var(--sp-color-warm) 7%,var(--sp-color-surface));
   color:var(--sp-color-warm);
 }
 .merchant-parts-runtime--offline>span{
@@ -663,7 +661,7 @@
   width:40px;
   height:40px;
   border-radius:var(--sp-radius-md);
-  background:#fff1df;
+  background:color-mix(in srgb,var(--sp-color-warm) 14%,var(--sp-color-surface));
 }
 .merchant-parts-runtime--offline div{
   flex:1;
@@ -676,7 +674,7 @@
 }
 .merchant-parts-runtime--offline p{
   margin-top:2px;
-  color:#856340;
+  color:var(--sp-color-warm);
   font-size:11px;
   line-height:1.5;
 }
@@ -765,3 +763,88 @@
   .merchant-parts-intro:after{display:none}
   .merchant-parts-loading__row>*{animation:none}
 }
+
+/* MER-04 craft pass: make the page read as a parts catalogue and keep the
+   readiness summary compact enough that the list remains the main event. */
+.merchant-parts-section-label{
+  display:block;
+  margin-bottom:4px;
+  color:var(--sp-color-muted);
+  font-size:10px;
+  font-weight:600;
+}
+.merchant-parts-eligibility .merchant-parts-plan__meter{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+.merchant-parts-eligibility .merchant-parts-plan__meter>span{
+  display:grid;
+  gap:2px;
+  min-height:52px;
+  align-content:center;
+  padding:8px 10px;
+  border-radius:12px;
+  background:var(--sp-color-soft-surface);
+  text-align:right;
+}
+.merchant-parts-eligibility .merchant-parts-plan__meter strong{
+  font-size:18px;
+  line-height:1.2;
+}
+.merchant-parts-eligibility .merchant-parts-plan__meter span{
+  font-size:10px;
+}
+.merchant-parts-eligibility__note{
+  margin-top:11px;
+  font-size:10px;
+  line-height:1.7;
+}
+.merchant-parts-plan__link{
+  min-height:40px;
+  margin-top:8px;
+  padding-inline:4px;
+}
+.merchant-parts-directory__head{
+  align-items:flex-end;
+  margin-top:4px;
+}
+.merchant-parts-directory h2{
+  font-size:19px;
+}
+.merchant-parts-search:focus-within{
+  border-color:#56849a;
+  box-shadow:0 0 0 3px #56849a2b;
+}
+.merchant-part-card:focus-within{
+  border-color:#9db3b5;
+  box-shadow:0 10px 24px -20px #111c2099;
+}
+.merchant-part-card__footer>div{
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+@media(max-width:360px){
+  .merchant-parts-eligibility .merchant-parts-plan__meter>span{padding-inline:8px}
+  .merchant-part-card__footer{align-items:flex-start;flex-direction:column}
+  .merchant-part-card__footer>div{width:100%}
+  .merchant-part-action{flex:1;justify-content:center}
+}
+
+/* Part metadata: keep all add-form states visible without crowding the copy. */
+.merchant-part-card__visual{display:block;flex:0 0 96px;min-width:0}
+.merchant-part-card__visual .merchant-part-card__media{width:96px}
+.merchant-part-card__tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;direction:rtl}
+.merchant-part-card__tags .media-tag{position:relative;display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:4px 5px;border:1px solid var(--sp-color-line);border-radius:7px;background:var(--sp-color-soft-surface);color:var(--sp-color-text);font-size:8px;font-weight:700;line-height:1.2;white-space:nowrap}
+.merchant-part-card__tags .media-tag>svg{width:10px;height:10px;flex:none}
+.merchant-part-card__tags .media-tag--new{background:var(--sp-color-tag-new-bg);color:var(--sp-color-tag-new-ink)}
+.merchant-part-card__tags .media-tag--used{background:var(--sp-color-tag-used-bg);color:var(--sp-color-tag-used-ink)}
+.merchant-part-card__tags .media-tag--agency{background:var(--sp-color-tag-agency-bg);color:var(--sp-color-tag-agency-ink)}
+.merchant-part-card__tags .media-tag--trader{background:var(--sp-color-tag-trader-bg);color:var(--sp-color-tag-trader-ink)}
+.merchant-part-card__tags .media-tag--first{background:color-mix(in srgb,var(--sp-color-signal-lime) 30%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--baladi{background:color-mix(in srgb,var(--sp-color-warm) 16%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--warranty{background:color-mix(in srgb,var(--sp-color-brand-charcoal) 8%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--universal{background:color-mix(in srgb,#1e4354 9%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--special{background:var(--sp-color-brand-charcoal);color:var(--sp-color-hero-text)}
+@media(max-width:360px){.merchant-part-card__visual,.merchant-part-card__visual .merchant-part-card__media{flex-basis:80px;width:80px}.merchant-part-card__tags .media-tag{font-size:7px;padding-inline:4px}}

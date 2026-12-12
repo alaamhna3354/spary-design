@@ -1,6 +1,6 @@
 'use strict';
 
-// MER-04 uses the same illustrative catalog as the customer surfaces, but adds
+// MER-04 uses the same illustrative catalogue as the customer surfaces, but adds
 // merchant-owned lifecycle states so the Flutter handoff can map each row to a
 // real listing record without inventing a second product model.
 const MERCHANT_PARTS = [
@@ -32,28 +32,26 @@ function merchantPartsHeader(){
   </header>`;
 }
 
-function merchantPartsPlan(){
-  const premium=S.merchantPlan==='premium', review=S.merchantPlan==='upgrade-review', expired=S.merchantPartsState==='subscription';
-  const limit=premium?200:20;
+function merchantPartsEligibility(){
   const published=MERCHANT_PARTS.filter(p=>merchantPartOverride(p)==='published').length;
-  const label=expired?'الباقة المميّزة':premium?'الباقة المميّزة':review?'المجانية · طلب ترقية قيد المراجعة':'الباقة المجانية';
-  const status=expired?'انتهت المهلة · القطع محفوظة':premium?'مفعّلة · باقي ٢٣ يومًا':review?'تبقى فعّالة حتى قرار الإدارة':'بدون انتهاء';
-  return `<section class="merchant-parts-plan${premium?' is-premium':''}${review?' is-review':''}${expired?' is-expired':''}" aria-label="حالة باقة التاجر">
-    <div class="merchant-parts-plan__head"><span>${ic('shield',16)}${label}</span><b>${status}</b></div>
-    <div class="merchant-parts-plan__meter"><span><strong>${published}</strong> منشورة</span><span>الحد <strong>${limit}</strong></span><i style="--meter:${Math.min(published/limit,1)}"></i></div>
-    <button type="button" class="merchant-parts-plan__link" data-action="st-plan">إدارة الباقة${ic('chev',14)}</button>
+  const attention=MERCHANT_PARTS.filter(p=>['inactive','draft'].includes(merchantPartOverride(p))).length;
+  return `<section class="merchant-parts-plan merchant-parts-eligibility" aria-label="حالة نشر قطع متجري">
+    <div class="merchant-parts-plan__head"><span>${ic('shield',16)}حالة نشر القطع</span><b>مقبولة</b></div>
+    <div class="merchant-parts-plan__meter"><span><strong>${published}</strong> منشورة</span><span><strong>${attention}</strong> تحتاج متابعة</span></div>
+    <p class="merchant-parts-eligibility__note">العمولة تُحتسب على كل قطعة مباعة عبر Spary، ولا يعتمد نشر القطعة على اشتراك.</p>
+    <button type="button" class="merchant-parts-plan__link" data-action="merchant-commission-info">تفاصيل العمولة${ic('chev',14)}</button>
   </section>`;
 }
 
 function merchantPartCard(part){
   const l=merchantPartSource(part.id); if(!l)return '';
-    const state=merchantPartStatus(part), agency=merchantPartIsAgency(l), current=merchantPartOverride(part), isPublished=current==='published';
-    const statusAction=['published','hidden'].includes(current)?'merchant-part-toggle':'merchant-part-edit';
+    const state=merchantPartStatus(part), current=merchantPartOverride(part), isPublished=current==='published';
+    const statusAction=current==='inactive'?'merchant-part-reason':['published','hidden'].includes(current)?'merchant-part-toggle':'merchant-part-edit';
   const statusLabel=state.tone==='warm'?'راجع السبب':state.action;
   return `<article class="merchant-part-card" data-part-card data-status="${merchantPartOverride(part)}">
     <button type="button" class="merchant-part-card__open" data-action="merchant-part-edit" data-id="${l.id}" aria-label="تعديل ${esc(productName(l))}">
-      <span class="merchant-part-card__media"><img src="${photo(l)}" alt="" loading="lazy">${l.feat?'<i class="merchant-part-card__featured">مميّز</i>':''}</span>
-      <span class="merchant-part-card__copy"><span class="merchant-part-card__topline"><span class="merchant-part-status merchant-part-status--${state.tone}">${ic(state.tone==='good'?'check':state.tone==='warm'?'clock':state.tone==='info'?'alert':'eye',12)}${state.label}</span>${agency?`<span class="merchant-part-agency">${ic('shield',12)}قطعة وكالة</span>`:''}</span><strong>${esc(productName(l))}</strong><small>${esc(l.cars)}</small><span class="merchant-part-meta"><b dir="ltr">${price(lp(l))} د.أ</b><span>${esc(l.brand)} · ${esc(l.origin)}</span></span></span>
+      <span class="merchant-part-card__visual"><span class="merchant-part-card__media"><img src="${photo(l)}" alt="" loading="lazy">${l.feat?'<i class="merchant-part-card__featured">مميّز</i>':''}</span><span class="merchant-part-card__tags">${typeof catalogMediaTags==='function'?catalogMediaTags(l):''}</span></span>
+      <span class="merchant-part-card__copy"><span class="merchant-part-card__topline"><span class="merchant-part-status merchant-part-status--${state.tone}">${ic(state.tone==='good'?'check':state.tone==='warm'?'clock':state.tone==='info'?'alert':'eye',12)}${state.label}</span></span><strong>${esc(productName(l))}</strong><small>${esc(l.cars)}</small><span class="merchant-part-meta"><b dir="ltr">${price(lp(l))} د.أ</b><span>${esc(l.brand)} · ${esc(l.origin)}</span></span></span>
     </button>
       <div class="merchant-part-card__footer"><span>${ic('clock',13)}${esc(part.updated)}</span><div><button type="button" class="merchant-part-action merchant-part-action--edit" data-action="merchant-part-edit" data-id="${l.id}">${ic('edit',14)}تعديل</button><button type="button" class="merchant-part-action ${statusAction==='merchant-part-edit'?'merchant-part-action--quiet':''}" data-action="${statusAction}" data-id="${l.id}">${ic(statusAction==='merchant-part-edit'?'edit':isPublished?'eye':'check',14)}${statusLabel}</button></div></div>
   </article>`;
@@ -68,13 +66,12 @@ function merchantPartsRuntime(state){
     loading:{icon:'clock',title:'عم نحمّل قطعك',copy:'ثواني وبنجيب آخر حالة للنشر والظهور.'},
     error:{icon:'alert',title:'ما قدرنا نجيب القطع',copy:'صار عطل مؤقت. جرّب مرة ثانية بدون ما نخسر سياقك.'},
     offline:{icon:'info',title:'أنت بلا اتصال',copy:'آخر نسخة محفوظة معروضة. ارجع اتصل حتى نطبّق أي تغيير جديد.'},
-    permission:{icon:'shield',title:'إدارة القطع للتاجر المقبول',copy:'لا يمكن عرض قطع المتجر قبل قبول صفة التاجر من الإدارة.'},
-    subscription:{icon:'clock',title:'القطع محفوظة، والنشر متوقف',copy:'انتهت مهلة الباقة. جدّدها حتى تعود القطع للظهور، وتبقى بياناتك محفوظة.'}
+    permission:{icon:'shield',title:'إدارة القطع للتاجر المقبول',copy:'لا يمكن عرض قطع المتجر قبل قبول صفة التاجر من الإدارة.'}
   };
     const item=states[state]; if(!item)return '';
     if(state==='loading')return `<section class="merchant-parts-loading" role="status" aria-live="polite"><div class="merchant-parts-loading__intro"><i></i><i></i><i></i></div>${[1,2,3].map(()=>'<div class="merchant-parts-loading__row"><i></i><span><b></b><small></small><em></em></span></div>').join('')}<p>عم نحمّل آخر حالة لقطعك…</p></section>`;
   if(state==='offline')return `<div class="merchant-parts-runtime merchant-parts-runtime--offline" role="status"><span>${ic(item.icon,25)}</span><div><b>${item.title}</b><p>${item.copy}</p></div><button type="button" data-action="merchant-parts-retry">تحديث${ic('chev',15)}</button></div>`;
-  return `<section class="merchant-parts-state merchant-parts-state--${state}" role="${state==='error'?'alert':'status'}"><span>${ic(item.icon,31)}</span><h2>${item.title}</h2><p>${item.copy}</p><button type="button" class="primary" data-action="${state==='permission'?'account':state==='subscription'?'st-plan':'merchant-parts-retry'}">${state==='permission'?'راجع حسابك':state==='subscription'?'إدارة الباقة':'إعادة المحاولة'}${ic('chev',17)}</button></section>`;
+  return `<section class="merchant-parts-state merchant-parts-state--${state}" role="${state==='error'?'alert':'status'}"><span>${ic(item.icon,31)}</span><h2>${item.title}</h2><p>${item.copy}</p><button type="button" class="primary" data-action="${state==='permission'?'account':'merchant-parts-retry'}">${state==='permission'?'راجع حسابك':'إعادة المحاولة'}${ic('chev',17)}</button></section>`;
 }
 
 function merchantPartsFiltered(){
@@ -101,12 +98,12 @@ function merchantPartsListMarkup(){
   const counts={all:MERCHANT_PARTS.length,published:0,hidden:0,inactive:0,draft:0};
   MERCHANT_PARTS.forEach(part=>counts[merchantPartOverride(part)]++);
   const runtime=merchantPartsRuntime(S.merchantPartsState);
-  return `${runtime||`<section class="merchant-parts-directory" aria-labelledby="merchant-parts-directory-title"><div class="merchant-parts-directory__head"><div><span class="merchant-parts-section-label">مخزون متجرك</span><h2 id="merchant-parts-directory-title">كل القطع <em>بلمحة.</em></h2></div><span class="merchant-parts-count"><b>${counts.all}</b> قطع</span></div><div class="merchant-parts-tools"><label class="merchant-parts-search">${ic('search',18)}<input id="merchant-parts-search" type="search" value="${esc(S.merchantPartsQuery||'')}" placeholder="ابحث باسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث في قطع المتجر"></label><select id="merchant-parts-sort" aria-label="ترتيب القطع"><option value="recent" ${S.merchantPartsSort==='recent'?'selected':''}>الأحدث</option><option value="price" ${S.merchantPartsSort==='price'?'selected':''}>السعر الأعلى</option><option value="status" ${S.merchantPartsSort==='status'?'selected':''}>حسب الحالة</option></select></div><div class="merchant-parts-filters" role="tablist" aria-label="فلترة قطع المتجر">${[['all','الكل'],['published','منشورة'],['hidden','مخفية'],['inactive','غير فعّالة'],['draft','تحتاج إكمال']].map(([value,label])=>`<button type="button" role="tab" data-action="merchant-parts-filter" data-value="${value}" aria-selected="${S.merchantPartsFilter===value}">${label}<small>${counts[value]}</small></button>`).join('')}</div>${merchantPartsList()}</section>`}`;
+  return `${runtime||`<section class="merchant-parts-directory" aria-labelledby="merchant-parts-directory-title"><div class="merchant-parts-directory__head"><div><span class="merchant-parts-section-label">كتالوج متجرك</span><h2 id="merchant-parts-directory-title">قطع متجري <em>بلمحة.</em></h2></div><span class="merchant-parts-count"><b>${counts.all}</b> قطع</span></div><div class="merchant-parts-tools"><label class="merchant-parts-search">${ic('search',18)}<input id="merchant-parts-search" type="search" value="${esc(S.merchantPartsQuery||'')}" placeholder="ابحث باسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث في قطع المتجر"></label><select id="merchant-parts-sort" aria-label="ترتيب القطع"><option value="recent" ${S.merchantPartsSort==='recent'?'selected':''}>الأحدث</option><option value="price" ${S.merchantPartsSort==='price'?'selected':''}>السعر الأعلى</option><option value="status" ${S.merchantPartsSort==='status'?'selected':''}>حسب الحالة</option></select></div><div class="merchant-parts-filters" role="tablist" aria-label="فلترة قطع المتجر">${[['all','الكل'],['published','منشورة'],['hidden','مخفية'],['inactive','غير فعّالة'],['draft','تحتاج إكمال']].map(([value,label])=>`<button type="button" role="tab" data-action="merchant-parts-filter" data-value="${value}" aria-selected="${S.merchantPartsFilter===value}">${label}<small>${counts[value]}</small></button>`).join('')}</div>${merchantPartsList()}</section>`}`;
 }
 
 function merchantPartsPage(){
   const state=S.merchantPartsState;
-  return `${merchantPartsHeader()}<main class="merchant-parts-page"><section class="merchant-parts-intro"><div><h2>قطعك، <em>تحت السيطرة.</em></h2><p>راجع ظهور كل قطعة، وعدّل بياناتها، وخلي الزبون يلاقيها بالوقت الصح.</p></div><button type="button" class="merchant-parts-add" data-action="merchant-part-add">${ic('plus',18)}أضف قطعة</button></section>${merchantPartsPlan()}${state==='offline'?merchantPartsRuntime('offline'):''}<section class="merchant-parts-name-request"><span class="merchant-parts-name-request__icon">${ic('search',20)}</span><div><b>ما لقيت اسم القطعة بالقائمة؟</b><small>اطلب إضافته للإدارة بدون وعد بمدة محددة.</small></div><button type="button" data-action="merchant-name-request" aria-label="اطلب اسم قطعة جديد">${ic('chev',17)}</button></section>${state==='offline'?'':merchantPartsListMarkup()}</main>`;
+  return `${merchantPartsHeader()}<main class="merchant-parts-page"><section class="merchant-parts-intro"><div><h2>قطع متجري، <em>جاهزة للعرض.</em></h2><p>أضف القطعة أو عدّل بياناتها وتحكّم بظهورها للزبون من مكان واحد.</p></div><button type="button" class="merchant-parts-add" data-action="merchant-part-add">${ic('plus',18)}إضافة قطعة</button></section>${merchantPartsEligibility()}${state==='offline'?merchantPartsRuntime('offline'):''}<section class="merchant-parts-name-request"><span class="merchant-parts-name-request__icon">${ic('search',20)}</span><div><b>ما لقيت اسم القطعة بالقائمة؟</b><small>اطلب إضافته للإدارة بدون وعد بمدة محددة.</small></div><button type="button" data-action="merchant-name-request" aria-label="اطلب اسم قطعة جديد">${ic('chev',17)}</button></section>${state==='offline'?'':merchantPartsListMarkup()}</main>`;
 }
 
 function refreshMerchantPartsResults(){

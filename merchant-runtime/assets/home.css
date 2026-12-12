@@ -1007,6 +1007,8 @@
 .st-stat>b small{font-size:var(--fs-sm);font-weight:500;color:var(--muted)}
 .st-stat>b svg{color:#e3a018;fill:currentColor}
 .st-wide{grid-column:span 2}
+.st-stat--sales{background:color-mix(in srgb,var(--signal) 13%,var(--surface));}
+.st-stat--sales>span svg{color:var(--good)}
 .st-bar{display:block;height:8px;margin-top:4px;border-radius:8px;background:linear-gradient(var(--good) 0 0) right/calc(var(--w)*100%) 100% no-repeat,var(--soft)}
 .st-free{grid-template-columns:1fr auto;align-items:center;background:color-mix(in srgb,var(--signal) 26%,var(--surface))}
 .st-free>b{grid-row:2;font-size:var(--fs-xl)}

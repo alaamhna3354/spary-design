@@ -92,6 +92,7 @@
   const ORIGINS = ['الأردن','كوريا','اليابان','تايوان','الصين','ألمانيا','الإمارات','تركيا','الولايات المتحدة'];
   const YEARS = ['كل السنوات','2010–2013','2011–2015','2014–2016','2017–2020','2021–2024'];
   const WARRANTIES = ['يومان','3 أيام','أسبوع','أسبوعين'];
+  const MANUFACTURERS = ['Mobis','Mando','Bosch','Denso','Valeo','Mahle','NGK','Gates','HQ'];
   const draft = {
     id: selectedProduct?.id || 'new',
     nameId: initialNameId,
@@ -100,18 +101,21 @@
     mk: initialPart?.mk || initialFitment?.make || '',
     md: initialPart?.md || initialFitment?.model || '',
     years: initialPart?.cars?.match(/\d{4}[–-]\d{4}/)?.[0] || initialFitment?.years || '',
+    manufacturer: selectedProduct?.manufacturer || selectedProduct?.company || initialPart?.manufacturer || initialPart?.company || '',
     origin: initialPart?.origin || '',
     universal: Boolean(initialNameId && (nameIsUniversal(initialNameId) || (!initialPart?.mk && !initialFitment))),
     min: selectedProduct && Number(selectedProduct.min) > 0 ? String(selectedProduct.min) : '',
     basePrice: selectedProduct ? String(selectedProduct.basePrice ?? selectedProduct.tiers?.[0]?.[1] ?? '') : '',
     warranty: selectedProduct?.warranty || selectedProduct?.war || '',
     description: selectedProduct?.description || '',
-    photos: selectedProduct ? [productPhoto(selectedProduct)] : []
+    photos: selectedProduct ? [productPhoto(selectedProduct)] : [],
+    video: selectedProduct?.video || ''
   };
   let nameOpen = false;
   let nameQuery = '';
   let feedback = '';
   let error = '';
+  let activeTab = 'details';
 
   const selectedName = () => NAMES.find(item => item.id === draft.nameId);
   const makeName = id => MAKES.find(item => item.id === id)?.name || '';
@@ -143,24 +147,43 @@
     return `<section class="merchant-editor-media" aria-labelledby="supplier-media-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-media-title">أضف صورة واضحة للقطعة.</h2></div><span class="merchant-editor-section-count">${draft.photos.length ? `${digits(draft.photos.length)} / 5` : 'اختياري الآن'}</span></div><div class="merchant-editor-photo-grid"><button class="merchant-editor-photo merchant-editor-photo--primary${primary ? ' has-photo' : ''}" type="button" data-action="add-photo" aria-label="إضافة صورة للقطعة">${primary ? `<img src="${primary}" alt=""><i>${ico('edit', 13)}</i>` : `<span>${ico('upload', 24)}</span><b>أضف صورة</b><small>صورة حقيقية للقطعة أفضل</small>`}</button>${[1, 2, 3, 4].map(index => `<button class="merchant-editor-photo merchant-editor-photo--slot" type="button" data-action="add-photo" aria-label="إضافة صورة إضافية">${draft.photos[index] ? `<img src="${draft.photos[index]}" alt="">` : ico('plus', 19)}</button>`).join('')}</div><p class="merchant-editor-media-note">حتى 5 صور. لا تستخدم صورة كتالوج للقطعة المستعملة؛ صوّر القطعة نفسها.</p></section>`;
   };
 
-  const basicBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-basic-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">الخطوة 1</span><h2 id="supplier-basic-title">عرّف القطعة باسم واضح.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field merchant-editor-name-field"><span class="merchant-editor-field__label">اسم القطعة أو رقم OEM<i>مطلوب</i></span>${namePicker()}<small class="merchant-editor-field__hint">ابحث بالاسم أو رقم OEM؛ الرقم المرتبط يظهر تلقائيًا ولا يحتاج إدخالًا منفصلًا.</small></div>${segment('حالة القطعة', 'condition', [['new', 'جديدة'], ['used', 'مستعملة']])}${segment('الأصالة', 'originality', [['original', 'أصلي'], ['commercial', 'تجاري'], ['aftermarket', 'بديل']])}</section>`;
+  const basicBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-basic-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-basic-title">عرّف القطعة باسم واضح.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field merchant-editor-name-field"><span class="merchant-editor-field__label">اسم القطعة أو رقم OEM<i>مطلوب</i></span>${namePicker()}<small class="merchant-editor-field__hint">ابحث بالاسم أو رقم OEM؛ الرقم المرتبط يظهر تلقائيًا ولا يحتاج إدخالًا منفصلًا.</small></div>${segment('حالة القطعة', 'condition', [['new', 'جديدة'], ['used', 'مستعملة']])}${segment('الأصالة', 'originality', [['original', 'أصلي'], ['commercial', 'تجاري'], ['aftermarket', draft.condition === 'used' ? 'بلدي' : 'نخب أول']])}</section>`;
   const fitmentBlock = () => {
     const fitment = selectedFitment();
     const name = selectedName();
     const makeOptions = MAKES.map(make => `<option value="${escText(make.id)}"${draft.mk === make.id ? ' selected' : ''}>${escText(make.name)}</option>`).join('');
     const modelOptions = (MAKES.find(make => make.id === draft.mk)?.models || []).map(model => `<option value="${escText(model.id)}"${draft.md === model.id ? ' selected' : ''}>${escText(model.name)}</option>`).join('');
     const select = (name, value, options, placeholder, disabled = false) => `<select name="${name}" data-field="${name}"${disabled ? ' disabled' : ''}><option value="">${placeholder}</option>${options}</select>`;
-    return `<section class="merchant-editor-card" aria-labelledby="supplier-fitment-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">${fitment.universal ? 'عامّة' : 'توافق محدد'}</span></div><div class="merchant-editor-fitment-preview"><span class="merchant-editor-fitment-icon">${ico('car', 19)}</span><div><b>${escText(name?.name || 'اختَر الاسم أولًا')}</b><small>${escText(fitment.label)}</small></div><span class="merchant-editor-fitment-type merchant-editor-fitment-type--${fitment.universal ? 'universal' : 'specific'}">${fitment.universal ? 'قطعة عامة' : 'توافق سيارة'}</span></div>${fitment.universal ? '<p class="merchant-editor-helper-box">هذه القطعة مصنّفة عامة تلقائيًا من الكتالوج، لذلك لا نطلب ماركة أو موديل أو سنوات. وضّح المقاس أو طريقة التركيب في الوصف.</p>' : `<div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('الماركة', select('mk', draft.mk, makeOptions, 'اختَر الماركة'), 'اختيار من القائمة.', true)}${field('الموديل', select('md', draft.md, modelOptions, draft.mk ? 'اختَر الموديل' : 'اختَر الماركة أولًا', !draft.mk), 'اختيار من القائمة.', true)}</div><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('سنوات الصنع', select('years', draft.years, YEARS.map(year => `<option value="${escText(year)}"${draft.years === year ? ' selected' : ''}>${escText(year)}</option>`).join(''), 'اختَر السنوات'), 'يمكن توسيعها لاحقًا من التعديل.', true)}${field('بلد المنشأ', select('origin', draft.origin, ORIGINS.map(origin => `<option value="${escText(origin)}"${draft.origin === origin ? ' selected' : ''}>${escText(origin)}</option>`).join(''), 'اختَر الدولة'), 'اختيار من القائمة.', true)}</div>`}</section>`;
+    const originOptions = ORIGINS.map(origin => `<option value="${escText(origin)}"${draft.origin === origin ? ' selected' : ''}>${escText(origin)}</option>`).join('');
+    const yearOptions = YEARS.map(year => `<option value="${escText(year)}"${draft.years === year ? ' selected' : ''}>${escText(year)}</option>`).join('');
+    const manufacturerOptions = [...new Set([draft.manufacturer, ...MANUFACTURERS].filter(Boolean))].map(item => `<option value="${escText(item)}"${draft.manufacturer === item ? ' selected' : ''}>${escText(item)}</option>`).join('');
+    const manufacturerInput = select('manufacturer', draft.manufacturer, manufacturerOptions, 'اختياري — اختَر الشركة المصنعة');
+    const fitmentFields = fitment.universal ? `<p class="merchant-editor-helper-box">هذه القطعة مصنّفة عامة تلقائيًا من الكتالوج، لذلك لا نطلب ماركة أو موديل أو سنوات. وضّح المقاس أو طريقة التركيب في الوصف.</p><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('بلد المنشأ', select('origin', draft.origin, originOptions, 'اختَر الدولة'), 'اختيار من القائمة.', true)}${field('الشركة المصنعة', manufacturerInput, 'اختياري — اخترها إذا كانت مكتوبة على القطعة أو العلبة.')}</div>` : `<div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('الماركة', select('mk', draft.mk, makeOptions, 'اختَر الماركة'), 'اختيار من القائمة.', true)}${field('الموديل', select('md', draft.md, modelOptions, draft.mk ? 'اختَر الموديل' : 'اختَر الماركة أولًا', !draft.mk), 'اختيار من القائمة.', true)}</div><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('سنوات الصنع', select('years', draft.years, yearOptions, 'اختَر السنوات'), 'يمكن توسيعها لاحقًا من التعديل.', true)}${field('بلد المنشأ', select('origin', draft.origin, originOptions, 'اختَر الدولة'), 'اختيار من القائمة.', true)}</div><div class="merchant-editor-field-grid merchant-editor-field-grid--manufacturer">${field('الشركة المصنعة', manufacturerInput, 'اختياري — اخترها إذا كانت مكتوبة على القطعة أو العلبة.')}</div>`;
+    return `<section class="merchant-editor-card" aria-labelledby="supplier-fitment-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">${fitment.universal ? 'عامّة' : 'توافق محدد'}</span></div><div class="merchant-editor-fitment-preview"><span class="merchant-editor-fitment-icon">${ico('car', 19)}</span><div><b>${escText(name?.name || 'اختَر الاسم أولًا')}</b><small>${escText(fitment.label)}</small></div><span class="merchant-editor-fitment-type merchant-editor-fitment-type--${fitment.universal ? 'universal' : 'specific'}">${fitment.universal ? 'قطعة عامة' : 'توافق سيارة'}</span></div>${fitmentFields}</section>`;
   };
   const priceInput = (name, value, placeholder, suffix) => `<div class="merchant-editor-input-with-suffix"><input name="${name}" type="number" min="0" step="0.01" inputmode="decimal" value="${escText(value)}" placeholder="${placeholder}" dir="ltr"><span>${suffix}</span></div>`;
   const quantityInput = (name, value, placeholder, suffix) => `<div class="merchant-editor-input-with-suffix"><input name="${name}" type="number" min="0" step="1" inputmode="numeric" value="${escText(value)}" placeholder="${placeholder}" dir="ltr"><span>${suffix}</span></div>`;
-  const pricingBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-pricing-title"><div class="merchant-editor-section-head"><div><span class="merchant-editor-eyebrow">الخطوة 2</span><h2 id="supplier-pricing-title">حدّد سعر القطعة.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field-grid merchant-editor-field-grid--price">${field('السعر الأساسي', priceInput('basePrice', draft.basePrice, '0.00', 'د.أ'), 'السعر المرجعي قبل أي شرائح أو بونص.', true)}${field('الحد الأدنى للطلب', quantityInput('min', draft.min, 'بدون حد أدنى', 'قطع'), 'اتركه فارغًا إذا لا يوجد حد أدنى.')}</div><div class="merchant-editor-helper-box">تُدار شرائح سعر الجملة والعروض من صفحة «العروض» بعد نشر القطعة، حتى تبقى بيانات القطعة منفصلة عن عروضها.</div><div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>قطعة واضحة أولًا.</b><small>أضف السعر الأساسي هنا، ثم اختر القطعة من صفحة العروض لإضافة شرائح السعر أو البونص.</small></span></div></section>`;
-  const detailsBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-details-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-details-title">خلّي القرار سهلًا للتاجر.</h2></div><span class="merchant-editor-section-count">اختياري</span></div>${field('الكفالة', `<select name="warranty"><option value="">اختَر عند توفرها</option>${WARRANTIES.map(item => `<option value="${escText(item)}"${draft.warranty === item ? ' selected' : ''}>${escText(item)}</option>`).join('')}</select>`, 'اختياري — اخترها فقط إذا كانت متاحة عند التسليم.')}${field('وصف القطعة', `<textarea name="description" maxlength="240" placeholder="مثال: قطعة جديدة، علبة مغلقة، ومناسبة للتوافق المحدد.">${escText(draft.description)}</textarea>`, 'اكتب ما يحتاجه التاجر قبل إضافة القطعة للسلة.') }<div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>بيانات واضحة = طلبات أقل إلغاءً.</b><small>سعر واضح، توافق واضح، وصور حقيقية تساعد التاجر على اتخاذ القرار.</small></span></div></section>`;
+  const videoBlock = () => {
+    const hasVideo = Boolean(draft.video);
+    return `<section class="merchant-editor-card merchant-editor-video-card" aria-labelledby="supplier-video-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-video-title">أضف فيديو عند الحاجة.</h2></div><span class="merchant-editor-section-count">اختياري</span></div><button type="button" class="merchant-editor-video-picker${hasVideo ? ' has-video' : ''}" data-action="add-video" aria-label="${hasVideo ? 'تعديل فيديو القطعة' : 'إضافة فيديو للقطعة'}"><span class="merchant-editor-video-picker__icon">${ico(hasVideo ? 'check' : 'upload', 20)}</span><span><b>${hasVideo ? 'فيديو جاهز للمعاينة' : 'أضف فيديو قصير'}</b><small>${hasVideo ? 'في التطبيق يمكنك استبداله من جهازك.' : 'لقطة توضّح حالة القطعة أو طريقة تركيبها.'}</small></span><span class="merchant-editor-video-picker__chevron">${ico('chevron', 15)}</span></button><p class="merchant-editor-media-note">الفيديو اختياري، ولا يحلّ محل صور القطعة الأساسية.</p></section>`;
+  };
+  const mediaBlock = () => photoBlock() + videoBlock();
+  const pricingBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-pricing-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-pricing-title">خلّي السعر وشروط الطلب واضحة.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field-grid merchant-editor-field-grid--price">${field('السعر الأساسي', priceInput('basePrice', draft.basePrice, '0.00', 'د.أ'), 'السعر المرجعي قبل أي شرائح أو بونص.', true)}${field('الحد الأدنى للطلب', quantityInput('min', draft.min, 'بدون حد أدنى', 'قطع'), 'اتركه فارغًا إذا لا يوجد حد أدنى.')}</div>${field('الكفالة', `<select name="warranty"><option value="">اختَر عند توفرها</option>${WARRANTIES.map(item => `<option value="${escText(item)}"${draft.warranty === item ? ' selected' : ''}>${escText(item)}</option>`).join('')}</select>`, 'اختياري — اخترها فقط إذا كانت متاحة عند التسليم.') }<div class="merchant-editor-helper-box">تُدار شرائح سعر الجملة والعروض من صفحة «العروض» بعد نشر القطعة، حتى تبقى بيانات القطعة منفصلة عن عروضها.</div><div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>قطعة واضحة أولًا.</b><small>أضف السعر الأساسي هنا، ثم اختر القطعة من صفحة العروض لإضافة شرائح السعر أو البونص.</small></span></div></section>`;
+  const detailsBlock = () => `<section class="merchant-editor-card merchant-editor-description-card" aria-labelledby="supplier-details-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-details-title">أضف التفاصيل التي يحتاجها التاجر.</h2></div><span class="merchant-editor-section-count">آخر خطوة</span></div>${field('وصف القطعة', `<textarea id="supplier-editor-description" name="description" maxlength="240" placeholder="مثال: قطعة جديدة، علبة مغلقة، ومناسبة للتوافق المحدد.">${escText(draft.description)}</textarea><span class="merchant-editor-character-count" id="supplier-editor-description-count">${String(draft.description || '').length} / 240</span>`, 'اكتب ما يحتاجه التاجر قبل إضافة القطعة للسلة.', true) }</section>`;
+  const tabs = () => {
+    const items = [['details','تفاصيل القطعة'],['media','الصور والفيديو'],['pricing','السعر والكفالة']];
+    return `<div class="merchant-editor-tabs" role="tablist" aria-label="أقسام بيانات القطعة">${items.map(([value, label]) => `<button type="button" role="tab" class="merchant-editor-tab${activeTab === value ? ' is-active' : ''}" aria-selected="${activeTab === value}" aria-controls="supplier-editor-panel-${value}" data-action="tab" data-value="${value}">${label}</button>`).join('')}</div>`;
+  };
+  const tabPanel = () => {
+    if (activeTab === 'media') return `<section id="supplier-editor-panel-media" class="merchant-editor-tab-panel" role="tabpanel" aria-label="الصور والفيديو">${mediaBlock()}</section>`;
+    if (activeTab === 'pricing') return `<section id="supplier-editor-panel-pricing" class="merchant-editor-tab-panel" role="tabpanel" aria-label="السعر والكفالة">${pricingBlock()}</section>`;
+    return `<section id="supplier-editor-panel-details" class="merchant-editor-tab-panel" role="tabpanel" aria-label="تفاصيل القطعة">${basicBlock()}${fitmentBlock()}${detailsBlock()}</section>`;
+  };
   const feedbackMarkup = () => feedback ? `<div class="merchant-editor-feedback merchant-editor-feedback--good" role="status">${ico('check', 18)}<span>${escText(feedback)}</span></div>` : '';
   const errorMarkup = () => error ? `<div class="supplier-editor-error" role="alert">${ico('alert', 17)}<span>${escText(error)}</span></div>` : '';
 
   const render = () => {
-    app.innerHTML = `<div class="supplier-part-editor-shell merchant-editor-active">${header()}<main class="merchant-part-editor-page supplier-merchant-editor-page"><section class="merchant-editor-hero"><div><h2>${mode === 'edit' ? 'حدّث القطعة،' : 'أضف القطعة،'} <em>وخليها جاهزة.</em></h2><p>${mode === 'edit' ? 'راجع بيانات القطعة وعدّل ما تغيّر عندك.' : 'كمّل بياناتها مرة واحدة، ونحافظ على نفس الاسم والتوافق عند التاجر.'}</p></div><span class="merchant-editor-hero-mark">${ico(mode === 'edit' ? 'edit' : 'plus', 22)}</span></section>${feedbackMarkup()}${errorMarkup()}<form id="supplier-product-form" class="merchant-editor-form" novalidate>${photoBlock()}${basicBlock()}${fitmentBlock()}${pricingBlock()}${detailsBlock()}<footer class="merchant-editor-actions"><div><span>${mode === 'edit' ? 'آخر تعديل محفوظ محليًا' : 'مسودة محلية'}</span><small>يمكنك الرجوع إلى الكتالوج دون فقدان البيانات.</small></div><div class="merchant-editor-actions__buttons"><button type="button" class="merchant-editor-secondary" data-action="back">العودة إلى الكتالوج</button><button type="submit" class="merchant-editor-primary">${mode === 'edit' ? 'حفظ التعديلات' : 'حفظ القطعة'}${ico('chevron', 15)}</button></div></footer></form></main></div>`;
+    app.innerHTML = `<div class="supplier-part-editor-shell merchant-editor-active">${header()}<main class="merchant-part-editor-page supplier-merchant-editor-page"><section class="merchant-editor-hero"><div><h2>${mode === 'edit' ? 'حدّث القطعة،' : 'أضف القطعة،'} <em>وخليها جاهزة.</em></h2><p>${mode === 'edit' ? 'راجع بيانات القطعة وعدّل ما تغيّر عندك.' : 'كمّل بياناتها مرة واحدة، ونحافظ على نفس الاسم والتوافق عند التاجر.'}</p></div><span class="merchant-editor-hero-mark">${ico(mode === 'edit' ? 'edit' : 'plus', 22)}</span></section>${feedbackMarkup()}${errorMarkup()}<form id="supplier-product-form" class="merchant-editor-form" novalidate>${tabs()}${tabPanel()}<footer class="merchant-editor-actions"><div><span>${mode === 'edit' ? 'آخر تعديل محفوظ محليًا' : 'مسودة محلية'}</span><small>يمكنك الرجوع إلى الكتالوج دون فقدان البيانات.</small></div><div class="merchant-editor-actions__buttons"><button type="button" class="merchant-editor-secondary" data-action="back">العودة إلى الكتالوج</button><button type="submit" class="merchant-editor-primary">${mode === 'edit' ? 'حفظ التعديلات' : 'حفظ القطعة'}${ico('chevron', 15)}</button></div></footer></form></main></div>`;
   };
 
   const readForm = () => {
@@ -172,14 +195,16 @@
     draft.md = form.elements.md ? form.elements.md.value : draft.md;
     draft.years = form.elements.years ? form.elements.years.value : draft.years;
     draft.origin = form.elements.origin ? form.elements.origin.value : draft.origin;
+    draft.manufacturer = form.elements.manufacturer?.value || draft.manufacturer;
     draft.warranty = form.elements.warranty?.value || '';
     draft.description = form.elements.description?.value || '';
   };
   const validate = () => {
     readForm();
     if (!selectedName()) return 'اختَر اسم القطعة من القائمة حتى نربط رقم OEM والتوافق تلقائيًا.';
-    if (!selectedFitment().universal && (!draft.mk || !draft.md || !draft.years || !draft.origin)) return 'أكمل الماركة والموديل وسنوات الصنع وبلد المنشأ.';
+    if (!draft.origin || (!selectedFitment().universal && (!draft.mk || !draft.md || !draft.years))) return 'أكمل الماركة والموديل وسنوات الصنع وبلد المنشأ.';
     if (Number(draft.basePrice) <= 0) return 'أدخل سعرًا أساسيًا أكبر من صفر.';
+    if (!draft.description || draft.description.trim().length < 12) return 'أضف وصفًا مختصرًا لا يقل عن 12 حرفًا.';
     return '';
   };
   const save = () => {
@@ -202,9 +227,11 @@
       discount: current.discount || '',
       customName: name.name,
       customBrand: reference?.brand || current.customBrand || '',
+      manufacturer: String(draft.manufacturer || '').trim(),
       customOem: nameOem(draft.nameId),
       customCars: fitment.universal ? 'قطعة عامة لكل السيارات' : [makeName(draft.mk), modelName(draft.mk, draft.md), draft.years].filter(Boolean).join(' · '),
       photos: draft.photos,
+      video: Boolean(draft.video),
       warranty: String(draft.warranty || '').trim(),
       description: String(draft.description || '').trim(),
       updated: 'الآن'
@@ -235,6 +262,10 @@
       if (meta) meta.textContent = `${digits(matches.length)} أسماء متاحة`;
       return;
     }
+    if (target.id === 'supplier-editor-description') {
+      const counter = app.querySelector('#supplier-editor-description-count');
+      if (counter) counter.textContent = `${target.value.length} / 240`;
+    }
   });
   app.addEventListener('change', event => {
     const target = event.target;
@@ -250,12 +281,19 @@
     if (!target) return;
     const action = target.dataset.action;
     if (target.dataset.choice) { readForm(); draft[target.dataset.choice] = target.dataset.value; render(); return; }
+    if (action === 'tab') { readForm(); activeTab = target.dataset.value || 'details'; error = ''; render(); return; }
     if (action === 'back') { goBack(); return; }
     if (action === 'notifications') { return; }
     if (action === 'add-photo') {
       if (!draft.photos.length) draft.photos.push(productPhoto({ id: draft.id === 'new' ? 1 : draft.id, nameId: draft.nameId }));
       else if (draft.photos.length < 5) draft.photos.push(img(selectedName()?.img || 'tag', 'concrete', draft.photos.length + 8));
       feedback = 'أضفنا صورة للمعاينة. في التطبيق يختار المورد الصور من جهازه.';
+      render();
+      return;
+    }
+    if (action === 'add-video') {
+      draft.video = draft.video ? '' : 'preview';
+      feedback = draft.video ? 'أضفنا فيديو للمعاينة. في التطبيق يختاره المورد من جهازه.' : 'أزلنا الفيديو من المسودة.';
       render();
       return;
     }

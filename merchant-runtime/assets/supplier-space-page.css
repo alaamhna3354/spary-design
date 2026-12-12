@@ -78,7 +78,8 @@
 .supplier-order-go:active { transform: scale(.985); }
 
 .supplier-pulse { margin-top: 8px; }
-.supplier-pulse .st-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.supplier-pulse .st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.supplier-pulse .st-stat--sales { background: color-mix(in srgb, var(--sp-color-signal-lime) 14%, #ffffff0d); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sp-color-signal-lime) 28%, transparent); }
 .supplier-pulse-watermark .supplier-icon { width: 100%; height: 100%; stroke-width: 1.25; }
 .supplier-pulse .st-stat > span .supplier-icon { width: 14px; height: 14px; color: var(--sp-color-signal-lime); }
 
