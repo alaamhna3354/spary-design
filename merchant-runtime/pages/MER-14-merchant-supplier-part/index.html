@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — تفاصيل قطعة المورد</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <link rel="stylesheet" href="../../assets/typography.css">
+  <script src="../preview-embed.js"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261115b">
+  <link rel="stylesheet" href="../../assets/home.css?v=20261208-merchant-bonus-rails">
+  <link rel="stylesheet" href="../../assets/merchant-commercial-page.css?v=20261212-supplier-part-card">
+  <link rel="stylesheet" href="../../assets/navigation-dock.css">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة تفاصيل قطعة المورد للتاجر">
+    <aside class="page-preview__notes" aria-labelledby="screen-title">
+      <span class="page-preview__kicker">MER-14 / SUPPLIER PART</span>
+      <h1 id="screen-title">تفاصيل<br>قطعة المورد</h1>
+      <p>صفحة مستقلة يرى فيها التاجر القطعة المنشورة من المورد قبل إضافتها إلى سلة التوريد، بنفس وضوح تفاصيل القطعة في مسار الزبون.</p>
+      <div class="page-preview__rule"></div>
+      <ul class="handoff-list">
+        <li><strong>المعلومات</strong><span>الصورة، الاسم، المورد، المنطقة، التوافق، OEM، وكل التاغات المستخلصة من بيانات القطعة.</span></li>
+        <li><strong>سعر التوريد</strong><span>الحد الأدنى وشرائح السعر والبونص تظهر في مكان واحد قبل اتخاذ القرار.</span></li>
+        <li><strong>الكمية</strong><span>التاجر يحدد الكمية في ورقة الإضافة ثم يراجعها داخل سلة التوريد قبل التأكيد.</span></li>
+        <li><strong>الخصوصية</strong><span>لا تظهر وسيلة تواصل مباشرة؛ التوريد والتوصيل يمران عبر مسار Spary.</span></li>
+      </ul>
+      <nav class="page-preview__links" aria-label="مراجع الصفحة">
+        <a href="handoff.md">ملاحظات handoff</a>
+        <a href="../MER-11-supplier-market/index.html?view=market">سوق التوريد</a>
+        <a href="../MER-13-merchant-supplier/index.html?supplier=elite">صفحة المورد</a>
+        <a href="../MER-12-supplier-orders/index.html">طلبات التوريد</a>
+        <a href="../../DESIGN-SCREEN-MAP.md">خريطة الصفحات</a>
+      </nav>
+      <nav class="merchant-state-nav" aria-label="حالات معاينة MER-14">
+        <span>حالات المعاينة</span>
+        <a class="merchant-state-card merchant-state-card--default" href="?part=sup-1&amp;state=default"><i aria-hidden="true">✓</i><span><b>افتراضي</b><small>تفاصيل وسعر القطعة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--loading" href="?part=sup-1&amp;state=loading"><i aria-hidden="true">…</i><span><b>تحميل</b><small>جلب تفاصيل القطعة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--offline" href="?part=sup-1&amp;state=offline"><i aria-hidden="true">↯</i><span><b>انقطاع</b><small>تعذر تحديث البيانات</small></span></a>
+        <a class="merchant-state-card merchant-state-card--error" href="?part=sup-1&amp;state=error"><i aria-hidden="true">!</i><span><b>خطأ</b><small>إعادة المحاولة</small></span></a>
+        <a class="merchant-state-card merchant-state-card--unauthorized" href="?part=sup-1&amp;state=permission"><i aria-hidden="true">⌁</i><span><b>بدون صلاحية</b><small>للتاجر المقبول فقط</small></span></a>
+        <a class="merchant-state-card merchant-state-card--empty" href="?part=missing&amp;state=default"><i aria-hidden="true">0</i><span><b>رابط غير صالح</b><small>القطعة غير متاحة</small></span></a>
+      </nav>
+    </aside>
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-commercial-preview-device">
+        <div id="merchant-commercial-app" data-screen="MER-14" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+  <script src="../../assets/identity.js"></script>
+  <script src="../../assets/shopping-flow.js?v=20261116"></script>
+  <script src="../../assets/merchant-commercial-page.js?v=20261212-supplier-part-card"></script>
+</body>
+</html>

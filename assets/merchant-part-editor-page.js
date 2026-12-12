@@ -5,6 +5,7 @@
 const MERCHANT_EDITOR_ORIGINS = ['الأردن','كوريا','اليابان','تايوان','الصين','ألمانيا','الإمارات','تركيا','الولايات المتحدة'];
 const MERCHANT_EDITOR_WARRANTIES = ['يومان','3 أيام','أسبوع','أسبوعين'];
 const MERCHANT_EDITOR_YEARS = ['كل السنوات','2010–2013','2011–2015','2014–2016','2017–2020','2021–2024'];
+const MERCHANT_EDITOR_MANUFACTURERS = ['Mobis','Mando','Bosch','Denso','Valeo','Mahle','NGK','Gates','HQ'];
 const merchantEditorEsc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
 let merchantEditorDraft = null;
@@ -13,6 +14,7 @@ let merchantEditorFeedback = null;
 let merchantEditorFormError = '';
 let merchantEditorNameQuery = '';
 let merchantEditorNameOpen = false;
+let merchantEditorActiveTab = 'details';
 
 function merchantEditorMode(){
   const params = new URLSearchParams(location.search);
@@ -62,12 +64,14 @@ function merchantEditorDefault(mode, part){
     mk: part?.mk || selectedFitment?.mk || '',
     md: part?.md || selectedFitment?.md || '',
     years: part?.cars?.match(/\d{4}–\d{4}/)?.[0] || selectedFitment?.years || '',
+    manufacturer: part?.manufacturer || part?.company || '',
     universal: merchantEditorNameIsUniversal(selectedName) || (mode === 'edit' && !part?.mk),
     oem: selectedOem,
     price: part ? String(part.price ?? '') : '',
     warranty: part?.war && MERCHANT_EDITOR_WARRANTIES.includes(part.war) ? part.war : '',
     description: part?.desc || '',
     photos: mode === 'edit' && part ? [photo(part)] : [],
+    video: part?.video || '',
     saved: false
   };
 }
@@ -79,6 +83,7 @@ function merchantEditorEnsureDraft(){
   merchantEditorFormError = '';
   merchantEditorNameQuery = '';
   merchantEditorNameOpen = false;
+  merchantEditorActiveTab = 'details';
   merchantEditorDraft = merchantEditorDefault(merchantEditorMode(), merchantEditorPart());
   if (S.merchantPartEditorPrefillName) S.merchantPartEditorPrefillName = '';
   return merchantEditorDraft;
@@ -100,6 +105,10 @@ function merchantEditorSelect(id, value, options, placeholder){
     const item = typeof option === 'string' ? {value:option,label:option} : option;
     return '<option value="' + merchantEditorEsc(item.value) + '"' + (String(value) === String(item.value) ? ' selected' : '') + '>' + merchantEditorEsc(item.label) + '</option>';
   }).join('') + '</select>';
+}
+function merchantEditorManufacturerSelect(value){
+  const options = [...new Set([value, ...MERCHANT_EDITOR_MANUFACTURERS].filter(Boolean))];
+  return merchantEditorSelect('merchant-editor-manufacturer',value,options,'اختياري — اختَر الشركة المصنعة');
 }
 function merchantEditorNameMatches(name, query){
   if (!query) return true;
@@ -152,7 +161,7 @@ function merchantEditorPhotoBlock(draft){
 }
 
 function merchantEditorOriginalityLabel(draft){
-  return draft.condition === 'used' ? 'بلدي' : 'بديل';
+  return draft.condition === 'used' ? 'بلدي' : 'نخب أول';
 }
 
 function merchantEditorBasicBlock(draft){
@@ -175,13 +184,18 @@ function merchantEditorFitmentBlock(draft){
   return '<section class="merchant-editor-card" aria-labelledby="merchant-editor-fitment-title">' +
     '<div class="merchant-editor-section-head"><div><h2 id="merchant-editor-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">' + (universal ? 'عامّة' : 'توافق محدد') + '</span></div>' +
     '<div class="merchant-editor-fitment-preview"><span class="merchant-editor-fitment-icon">' + ic('car',19) + '</span><div><b>' + merchantEditorEsc(name?.name || 'اختَر الاسم أولًا') + '</b><small>' + merchantEditorEsc(fitment) + '</small></div><span class="merchant-editor-fitment-type merchant-editor-fitment-type--' + (universal ? 'universal' : 'specific') + '">' + (universal ? 'قطعة عامة' : 'توافق سيارة') + '</span></div>' +
-    (universal ? '<p class="merchant-editor-helper-box">هذه القطعة مصنّفة عامة تلقائيًا من الكتالوج، لذلك لا نطلب ماركة أو موديل أو سنوات. وضّح المقاس أو اللزوجة أو طريقة التركيب في الوصف.</p>' :
+    (universal ? '<p class="merchant-editor-helper-box">هذه القطعة مصنّفة عامة تلقائيًا من الكتالوج، لذلك لا نطلب ماركة أو موديل أو سنوات. وضّح المقاس أو اللزوجة أو طريقة التركيب في الوصف.</p><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">' +
+        merchantEditorControl('بلد المنشأ',merchantEditorSelect('merchant-editor-origin',draft.origin,MERCHANT_EDITOR_ORIGINS,'اختَر الدولة'),'اختيار من القائمة.',true,'merchant-editor-origin') +
+        merchantEditorControl('الشركة المصنعة',merchantEditorManufacturerSelect(draft.manufacturer),'اختياري — اخترها إذا كانت مكتوبة على القطعة أو العلبة.',false,'merchant-editor-manufacturer') +
+      '</div>' :
       '<div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">' +
         merchantEditorControl('الماركة','<select id="merchant-editor-mk" data-editor-field="mk" required aria-required="true"><option value="">اختَر الماركة</option>' + merchantEditorMakeOptions(draft.mk) + '</select>','اختيار من القائمة.',true,'merchant-editor-mk') +
         merchantEditorControl('الموديل','<select id="merchant-editor-md" data-editor-field="md" required aria-required="true" ' + (draft.mk ? '' : 'disabled') + '><option value="">' + (draft.mk ? 'اختَر الموديل' : 'اختَر الماركة أولًا') + '</option>' + modelOptions + '</select>','اختيار من القائمة.',true,'merchant-editor-md') +
       '</div><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">' +
         merchantEditorControl('سنوات الصنع',merchantEditorSelect('merchant-editor-years',draft.years,MERCHANT_EDITOR_YEARS,'اختَر السنوات'),'يمكن توسيعها لاحقًا من التعديل.',true,'merchant-editor-years') +
         merchantEditorControl('بلد المنشأ',merchantEditorSelect('merchant-editor-origin',draft.origin,MERCHANT_EDITOR_ORIGINS,'اختَر الدولة'),'اختيار من القائمة.',true,'merchant-editor-origin') +
+      '</div><div class="merchant-editor-field-grid merchant-editor-field-grid--manufacturer">' +
+        merchantEditorControl('الشركة المصنعة',merchantEditorManufacturerSelect(draft.manufacturer),'اختياري — اخترها إذا كانت مكتوبة على القطعة أو العلبة.',false,'merchant-editor-manufacturer') +
       '</div>') +
   '</section>';
 }
@@ -193,9 +207,41 @@ function merchantEditorCommercialBlock(draft){
       merchantEditorControl('السعر','<div class="merchant-editor-input-with-suffix"><input id="merchant-editor-price" data-editor-field="price" type="number" min="0" step="0.01" inputmode="decimal" value="' + merchantEditorEsc(draft.price) + '" placeholder="0.00" dir="ltr" required aria-required="true"><span>د.أ</span></div>','السعر قبل أي عرض.',true,'merchant-editor-price') +
       merchantEditorControl('الكفالة',merchantEditorSelect('merchant-editor-warranty',draft.warranty,MERCHANT_EDITOR_WARRANTIES,'اختَر'),'وضّحها كما هي عند التسليم.','', 'merchant-editor-warranty') +
     '</div>' +
-    merchantEditorControl('وصف القطعة','<textarea id="merchant-editor-description" data-editor-field="description" maxlength="240" placeholder="مثال: فحمات أمامية أصلية، علبة مغلقة، تركب على أفانتي MD…">' + merchantEditorEsc(draft.description) + '</textarea><span class="merchant-editor-character-count" id="merchant-editor-description-count">' + String(draft.description || '').length + ' / 240</span>','اذكر الحالة، الجهة، المقاس، وما يحتاجه الزبون قبل الطلب.',true,'merchant-editor-description') +
     '<div class="merchant-editor-trust-note">' + ic('shield',17) + '<span><b>بيانات واضحة = طلبات أقل إلغاءً.</b><small>لا نعرض القطعة قبل اكتمال الحقول الإلزامية ومراجعة حالة النشر.</small></span></div>' +
   '</section>';
+}
+
+function merchantEditorDescriptionBlock(draft){
+  return '<section class="merchant-editor-card merchant-editor-description-card" aria-labelledby="merchant-editor-description-title">' +
+    '<div class="merchant-editor-section-head"><div><h2 id="merchant-editor-description-title">أضف التفاصيل التي يحتاجها الزبون.</h2></div><span class="merchant-editor-section-count">آخر خطوة</span></div>' +
+    merchantEditorControl('وصف القطعة','<textarea id="merchant-editor-description" data-editor-field="description" maxlength="240" placeholder="مثال: فحمات أمامية أصلية، علبة مغلقة، تركب على أفانتي MD…">' + merchantEditorEsc(draft.description) + '</textarea><span class="merchant-editor-character-count" id="merchant-editor-description-count">' + String(draft.description || '').length + ' / 240</span>','اذكر الحالة، الجهة، المقاس، وما يحتاجه الزبون قبل الطلب.',true,'merchant-editor-description') +
+  '</section>';
+}
+
+function merchantEditorVideoBlock(draft){
+  const hasVideo = Boolean(draft.video);
+  return '<section class="merchant-editor-card merchant-editor-video-card" aria-labelledby="merchant-editor-video-title">' +
+    '<div class="merchant-editor-section-head"><div><h2 id="merchant-editor-video-title">أضف فيديو عند الحاجة.</h2></div><span class="merchant-editor-section-count">اختياري</span></div>' +
+    '<button type="button" class="merchant-editor-video-picker' + (hasVideo ? ' has-video' : '') + '" data-action="merchant-editor-add-video" aria-label="' + (hasVideo ? 'تعديل فيديو القطعة' : 'إضافة فيديو للقطعة') + '">' +
+      '<span class="merchant-editor-video-picker__icon">' + ic(hasVideo ? 'check' : 'upload',20) + '</span><span><b>' + (hasVideo ? 'فيديو جاهز للمعاينة' : 'أضف فيديو قصير') + '</b><small>' + (hasVideo ? 'في التطبيق يمكنك استبداله من جهازك.' : 'لقطة توضّح حالة القطعة أو طريقة تركيبها.') + '</small></span><span class="merchant-editor-video-picker__chevron">' + ic('chev',15) + '</span>' +
+    '</button>' +
+    '<p class="merchant-editor-media-note">الفيديو اختياري، ولا يحلّ محل صور القطعة الأساسية.</p>' +
+  '</section>';
+}
+
+function merchantEditorMediaBlock(draft){
+  return merchantEditorPhotoBlock(draft) + merchantEditorVideoBlock(draft);
+}
+
+function merchantEditorTabs(){
+  const tabs = [['details','تفاصيل القطعة'],['media','الصور والفيديو'],['pricing','السعر والكفالة']];
+  return '<div class="merchant-editor-tabs" role="tablist" aria-label="أقسام بيانات القطعة">' + tabs.map(([value,label]) => '<button type="button" role="tab" class="merchant-editor-tab' + (merchantEditorActiveTab === value ? ' is-active' : '') + '" aria-selected="' + (merchantEditorActiveTab === value) + '" aria-controls="merchant-editor-panel-' + value + '" data-action="merchant-editor-tab" data-value="' + value + '">' + label + '</button>').join('') + '</div>';
+}
+
+function merchantEditorTabPanel(draft){
+  if (merchantEditorActiveTab === 'media') return '<section id="merchant-editor-panel-media" class="merchant-editor-tab-panel" role="tabpanel" aria-label="الصور والفيديو">' + merchantEditorMediaBlock(draft) + '</section>';
+  if (merchantEditorActiveTab === 'pricing') return '<section id="merchant-editor-panel-pricing" class="merchant-editor-tab-panel" role="tabpanel" aria-label="السعر والكفالة">' + merchantEditorCommercialBlock(draft) + '</section>';
+  return '<section id="merchant-editor-panel-details" class="merchant-editor-tab-panel" role="tabpanel" aria-label="تفاصيل القطعة">' + merchantEditorBasicBlock(draft) + merchantEditorFitmentBlock(draft) + merchantEditorDescriptionBlock(draft) + '</section>';
 }
 
 function merchantEditorFeedbackMarkup(){
@@ -218,7 +264,7 @@ function merchantPartEditorPage(){
   if (initialState === 'validation' && !merchantEditorFormError) merchantEditorFormError = 'راجع الحقول المطلوبة قبل نشر القطعة. اختر اسمًا يحمل رقم OEM وأكمل الوصف.';
   if (initialState === 'offline' && !merchantEditorFeedback) merchantEditorFeedback = {type:'offline',text:'أنت بلا اتصال. بقيت المسودة محفوظة على هذا الجهاز، ولا ننشر قبل عودة الاتصال.'};
   const title = mode === 'edit' ? 'تعديل قطعة' : 'إضافة قطعة';
-  return merchantEditorHeader(mode,part) + '<main class="merchant-part-editor-page"><section class="merchant-editor-hero"><div><h2>' + (mode === 'edit' ? 'حدّث القطعة،' : 'أضف القطعة،') + ' <em>وخليها جاهزة.</em></h2><p>' + (mode === 'edit' ? 'راجع البيانات التي يراها الزبون وعدّل ما تغيّر عندك.' : 'كمّل بياناتها مرة واحدة، ونحافظ على نفس الاسم والتوافق في كل مكان.') + '</p></div><span class="merchant-editor-hero-mark">' + ic(mode === 'edit' ? 'edit' : 'plus',22) + '</span></section>' + merchantEditorFeedbackMarkup() + (merchantEditorFormError ? '<div class="merchant-editor-feedback merchant-editor-feedback--error" role="alert">' + ic('alert',18) + '<span>' + merchantEditorEsc(merchantEditorFormError) + '</span></div>' : '') + '<form id="merchant-part-editor-form" class="merchant-editor-form" novalidate>' + merchantEditorPhotoBlock(draft) + merchantEditorBasicBlock(draft) + merchantEditorFitmentBlock(draft) + merchantEditorCommercialBlock(draft) + '<footer class="merchant-editor-actions"><div><span>' + (mode === 'edit' ? 'آخر تعديل محفوظ محليًا' : 'مسودة محلية') + '</span><small>يمكنك الرجوع إلى الكتالوج دون فقدان البيانات.</small></div><div class="merchant-editor-actions__buttons"><button type="button" class="merchant-editor-secondary" data-action="merchant-editor-save-draft">حفظ كمسودة</button><button type="submit" class="merchant-editor-primary" data-action="merchant-editor-publish">' + (mode === 'edit' ? 'حفظ التعديلات' : 'نشر القطعة') + ic('chev',16) + '</button></div></footer></form></main>';
+  return merchantEditorHeader(mode,part) + '<main class="merchant-part-editor-page"><section class="merchant-editor-hero"><div><h2>' + (mode === 'edit' ? 'حدّث القطعة،' : 'أضف القطعة،') + ' <em>وخليها جاهزة.</em></h2><p>' + (mode === 'edit' ? 'راجع البيانات التي يراها الزبون وعدّل ما تغيّر عندك.' : 'كمّل بياناتها مرة واحدة، ونحافظ على نفس الاسم والتوافق في كل مكان.') + '</p></div><span class="merchant-editor-hero-mark">' + ic(mode === 'edit' ? 'edit' : 'plus',22) + '</span></section>' + merchantEditorFeedbackMarkup() + (merchantEditorFormError ? '<div class="merchant-editor-feedback merchant-editor-feedback--error" role="alert">' + ic('alert',18) + '<span>' + merchantEditorEsc(merchantEditorFormError) + '</span></div>' : '') + '<form id="merchant-part-editor-form" class="merchant-editor-form" novalidate>' + merchantEditorTabs() + merchantEditorTabPanel(draft) + '<footer class="merchant-editor-actions"><div><span>' + (mode === 'edit' ? 'آخر تعديل محفوظ محليًا' : 'مسودة محلية') + '</span><small>يمكنك الرجوع إلى الكتالوج دون فقدان البيانات.</small></div><div class="merchant-editor-actions__buttons"><button type="button" class="merchant-editor-secondary" data-action="merchant-editor-save-draft">حفظ كمسودة</button><button type="submit" class="merchant-editor-primary" data-action="merchant-editor-publish">' + (mode === 'edit' ? 'حفظ التعديلات' : 'نشر القطعة') + ic('chev',16) + '</button></div></footer></form></main>';
 }
 
 function merchantEditorReadForm(){
@@ -241,6 +287,7 @@ function merchantEditorValidate(publish){
   if (publish && d.condition === 'new' && !d.oem) missing.push('اختيار اسم قطعة يحمل رقم OEM');
   if (!d.description || d.description.trim().length < 12) missing.push('وصف مختصر');
   if (missing.length) {
+    merchantEditorActiveTab = missing.some(item => ['اسم القطعة','اختيار اسم قطعة يحمل رقم OEM','بلد المنشأ','توافق السيارة','وصف مختصر'].includes(item)) ? 'details' : 'pricing';
     merchantEditorFormError = 'باقي ' + missing.join('، ') + ' حتى ' + (publish ? 'ننشر القطعة' : 'نحفظها بشكل كامل') + '.';
     merchantEditorFeedback = null;
     return false;
@@ -300,7 +347,12 @@ document.addEventListener('click', event => {
     event.stopImmediatePropagation();
     return;
   }
-  if (action === 'merchant-editor-back') {
+  if (action === 'merchant-editor-tab') {
+    merchantEditorReadForm();
+    merchantEditorActiveTab = target.dataset.value || 'details';
+    merchantEditorFormError = '';
+    merchantEditorRender();
+  } else if (action === 'merchant-editor-back') {
     merchantEditorReadForm();
     go('merchant-parts',{merchantPartEditorState:'default'});
   } else if (action === 'merchant-editor-toggle-universal') {
@@ -310,6 +362,10 @@ document.addEventListener('click', event => {
     if (!merchantEditorDraft.photos.length) merchantEditorDraft.photos.push(img('pads','tile',8));
     else if (merchantEditorDraft.photos.length < 5) merchantEditorDraft.photos.push(img('pads','concrete',merchantEditorDraft.photos.length + 8));
     merchantEditorFeedback = {type:'good',text:'أضفنا صورة للمعاينة. في التطبيق تختارها من جهازك.'};
+    merchantEditorRender();
+  } else if (action === 'merchant-editor-add-video') {
+    merchantEditorDraft.video = merchantEditorDraft.video ? '' : 'preview';
+    merchantEditorFeedback = {type:'good',text:merchantEditorDraft.video ? 'أضفنا فيديو للمعاينة. في التطبيق تختاره من جهازك.' : 'أزلنا الفيديو من المسودة.'};
     merchantEditorRender();
   } else if (action === 'merchant-editor-name-toggle') {
     merchantEditorReadForm();

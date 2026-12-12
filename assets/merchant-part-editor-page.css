@@ -28,6 +28,11 @@
 .merchant-editor-feedback--error{border-color:#e6bcb5;background:#fff5f2;color:var(--error)}
 .merchant-editor-feedback--offline{border-color:#edd9bc;background:#fff8ed;color:var(--warm)}
 .merchant-editor-form{display:grid;gap:12px;padding-bottom:12px}
+.merchant-editor-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+.merchant-editor-tab{min-width:0;min-height:44px;padding:0 8px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:600;line-height:1.35;cursor:pointer}
+.merchant-editor-tab.is-active{background:var(--merchant-editor-primary,var(--brand));color:var(--merchant-editor-on-primary,var(--hero-text));box-shadow:0 7px 14px -12px #111c20cc}
+.merchant-editor-tab:focus-visible{outline:3px solid #56849a;outline-offset:2px}
+.merchant-editor-tab-panel{display:grid;gap:12px}
 .merchant-editor-media,.merchant-editor-card{padding:15px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:0 8px 20px -22px #111c2099}
 .merchant-editor-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
 .merchant-editor-section-head h2{margin-top:5px;font-size:18px;line-height:1.55;font-weight:600}
@@ -95,6 +100,10 @@
 .merchant-editor-field-grid--fitment{align-items:start}
 .merchant-editor-field-grid--fitment .merchant-editor-field{grid-template-rows:minmax(18px,auto) 50px minmax(34px,auto);align-content:start;min-height:114px}
 .merchant-editor-field-grid--fitment .merchant-editor-field__hint{display:block;min-height:34px}
+.merchant-editor-field-grid--price{align-items:start}
+.merchant-editor-field-grid--price .merchant-editor-field{grid-template-rows:minmax(18px,auto) 50px minmax(34px,auto);align-content:start;min-height:114px}
+.merchant-editor-field-grid--price .merchant-editor-field__hint{display:block;min-height:34px}
+.merchant-editor-field-grid--manufacturer{grid-template-columns:minmax(0,1fr)}
 .merchant-editor-inline-link{display:flex;align-items:center;gap:5px;margin-top:9px;padding:0;background:none;color:var(--brand);font-size:11px;text-decoration:underline;text-underline-offset:3px}
 .merchant-editor-segment-field{display:grid;gap:6px;margin-top:14px}
 .merchant-editor-segment-field>.merchant-editor-field__label{display:block}
@@ -122,6 +131,15 @@
 .merchant-editor-trust-note b,.merchant-editor-trust-note small{display:block}
 .merchant-editor-trust-note b{font-size:11px}
 .merchant-editor-trust-note small{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.7}
+.merchant-editor-video-picker{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:10px 11px;border:1px dashed var(--line);border-radius:14px;background:var(--paper);color:var(--text);text-align:right;font:inherit;cursor:pointer}
+.merchant-editor-video-picker:hover,.merchant-editor-video-picker.has-video{border-color:color-mix(in srgb,var(--merchant-editor-secondary,var(--signal)) 62%,var(--line));background:color-mix(in srgb,var(--merchant-editor-secondary,var(--signal)) 10%,var(--paper))}
+.merchant-editor-video-picker__icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--merchant-editor-primary,var(--brand))}
+.merchant-editor-video-picker.has-video .merchant-editor-video-picker__icon{background:var(--merchant-editor-secondary,var(--signal));color:var(--merchant-editor-on-secondary,var(--signal-ink))}
+.merchant-editor-video-picker>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.merchant-editor-video-picker b,.merchant-editor-video-picker small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.merchant-editor-video-picker b{font-size:12px}
+.merchant-editor-video-picker small{color:var(--muted);font-size:10px}
+.merchant-editor-video-picker__chevron{display:grid;place-items:center;flex:none;color:var(--muted)}
 .merchant-editor-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;margin-top:2px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 20px -22px #111c2099}
 .merchant-editor-actions>div:first-child{width:100%;min-width:0}
 .merchant-editor-actions>div:first-child span,.merchant-editor-actions>div:first-child small{display:block}

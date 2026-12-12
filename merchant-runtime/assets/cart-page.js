@@ -147,7 +147,8 @@
 
   function itemBadges(item) {
     const mediaTag = (kind, label, iconName) => `<span class="media-tag media-tag--${kind}">${icon(iconName, 11)}<span>${label}</span></span>`;
-    return `<div class="cart-item__badges">${mediaTag(item.cond === 'new' ? 'new' : 'used', item.cond === 'new' ? 'جديدة' : 'مستعملة', item.cond === 'new' ? 'sparkle' : 'ret')}${mediaTag(item.auth === 'agency' ? 'agency' : 'trader', item.auth === 'agency' ? 'وكالة' : 'تاجر', item.auth === 'agency' ? 'shield' : 'store')}${item.special ? mediaTag('special', 'شحن خاص', 'truck') : ''}</div>`;
+    const tags = typeof partTagInfo === 'function' ? partTagInfo(item) : [{ kind: item.cond === 'used' ? 'used' : 'new', label: item.cond === 'used' ? 'مستعملة' : 'جديدة', icon: item.cond === 'used' ? 'ret' : 'sparkle' }];
+    return `<div class="cart-item__badges">${tags.map(tag => mediaTag(tag.kind, tag.label, tag.icon)).join('')}</div>`;
   }
 
   function customerItem(entry, readonly = false) {

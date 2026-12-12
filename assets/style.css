@@ -225,7 +225,7 @@ html.frame-mode .device{width:100%;max-width:none;height:100dvh;min-height:540px
 @media(prefers-reduced-motion:reduce){
   .button-spinner,.auth-input-spinner,.auth-success-badge{animation:none}
 }
-.badges .agency{background:color-mix(in srgb,var(--good) 12%,var(--soft));color:var(--good);font-weight:700}
+.badges .agency{background:color-mix(in srgb,var(--good) 12%,var(--soft));color:var(--good);font-weight:700}.badges .trader{background:var(--soft);color:var(--text);font-weight:600}.badges .first{background:color-mix(in srgb,var(--signal) 24%,var(--soft));color:var(--text);font-weight:700}.badges .baladi{background:color-mix(in srgb,var(--warm) 14%,var(--soft));color:var(--text);font-weight:700}.badges .warranty{background:color-mix(in srgb,var(--brand) 7%,var(--soft));color:var(--muted)}.badges .universal{background:color-mix(in srgb,var(--brand) 8%,var(--soft));color:var(--brand);font-weight:600}.badges .special{background:var(--brand);color:var(--hero-text);font-weight:600}
 
 /* Keep the shared home refinements above, then let the products image be the
    final hero treatment on the home surface. */

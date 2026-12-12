@@ -35,9 +35,23 @@ const media={pads_f:'offer-placeholder.webp',pads_r:'offer-placeholder.webp',hea
 const photo=l=>l.pic?`assets/${l.pic}`:media[l.n]?`assets/${media[l.n]}`:img(nm(l.n).img,l.bg,l.id);
 const price=n=>Number(n).toFixed(3);
 const productName=l=>nm(l.n).name;
-const badges=l=>`<div class="badges"><span class="${l.cond==='new'?'new':''}">${l.cond==='new'?'جديدة':'مستعملة'}</span><span class="${l.auth==='agency'?'agency':''}">${l.auth==='agency'?'قطعة وكالة':'قطعة تاجر'}</span>${l.special?'<span>شحن خاص</span>':''}</div>`;
+const partTagInfo=l=>{
+ const rawCondition=String(l?.cond||l?.condition||'').toLowerCase();
+ const condition=(rawCondition==='used'||rawCondition==='مستعملة')?'used':'new';
+ const rawAuth=String(l?.auth||l?.originality||'').toLowerCase();
+ const auth=(rawAuth==='agency'||rawAuth==='وكالة')?['agency','وكالة','shield']:(rawAuth==='original'||rawAuth==='أصلي')?['agency','أصلي','shield']:['commercial','trader','تجاري'].includes(rawAuth)?['trader','تجاري','store']:(rawAuth==='baladi'||rawAuth==='local'||rawAuth==='بلدي')?['baladi','بلدي','store']:(rawAuth==='aftermarket'||rawAuth==='first'||rawAuth==='nakhb'||rawAuth==='نخب أول')?(condition==='used'?['baladi','بلدي','store']:['first','نخب أول','store']):null;
+ const tags=[{kind:condition,label:condition==='new'?'جديدة':'مستعملة',icon:condition==='new'?'sparkle':'ret'}];
+ if(auth)tags.push({kind:auth[0],label:auth[1],icon:auth[2]});
+ const warranty=l?.war||l?.warranty||'';
+ if(warranty&&warranty!=='W_NONE'&&warranty!=='بلا كفالة'&&warranty!=='—')tags.push({kind:'warranty',label:`كفالة ${warranty}`,icon:'shield'});
+ const fitment=String(l?.cars||'');
+ if((!l?.mk&&!l?.md)||/قطعة عامة|كل السيارات|معظم السيارات|\bعام\b/.test(fitment))tags.push({kind:'universal',label:'قطعة عامة',icon:'car'});
+ if(l?.special)tags.push({kind:'special',label:'شحن خاص',icon:'truck'});
+ return tags;
+};
+const badges=l=>`<div class="badges">${partTagInfo(l).map(tag=>`<span class="${tag.kind}">${tag.label}</span>`).join('')}</div>`;
 const mediaTag=(kind,label,icon)=>`<span class="media-tag media-tag--${kind}">${ic(icon,11)}<span>${label}</span></span>`;
-const catalogMediaTags=l=>`${mediaTag(l.cond==='new'?'new':'used',l.cond==='new'?'جديدة':'مستعملة',l.cond==='new'?'sparkle':'ret')}${mediaTag(l.auth==='agency'?'agency':'trader',l.auth==='agency'?'وكالة':'تاجر',l.auth==='agency'?'shield':'store')}${l.special?mediaTag('special','شحن خاص','truck'):''}`;
+const catalogMediaTags=l=>partTagInfo(l).map(tag=>mediaTag(tag.kind,tag.label,tag.icon)).join('');
 const detailPrice=l=>`<div class="price"><b>${price(lp(l))}</b><small>د.أ</small>${l.offer?`<s>${price(l.price)}</s>`:''}</div>`;
 const titleSection=(title,subtitle,action,label='شوف الكل')=>`<div class="section-head"><div><h2>${title}</h2>${subtitle?`<p>${subtitle}</p>`:''}</div><button class="text-btn" data-action="${action}">${label}${ic('chev',15)}</button></div>`;
 function card(l){const t=TR[l.tr],added=S.cart.includes(l.id);return `<article class="product"><button class="product-open" data-action="product" data-id="${l.id}" aria-label="عرض ${nm(l.n).name} من ${t.name}"><div class="product-img"><img src="${photo(l)}" alt="${nm(l.n).name}" loading="lazy">${l.offer?`<span class="discount">خصم ${l.offer.pct}%</span>`:''}${l.feat?'<span class="paid-tag">مميّز</span>':''}</div><div class="product-body">${badges(l)}<h3>${productName(l)}</h3><span class="fit">${l.cars}</span>${detailPrice(l)}${l.offer?`<div class="ends">${ic('clock',12)}حتى ${l.offer.ends}</div>`:''}<div class="seller">${ic('store',12)}<span>${t.name}</span><b>${ic('star',10)}${t.rating}</b></div>${t.free?`<span class="fd-mini">${ic('truck',12)}توصيل مجاني بشروط</span>`:''}</div></button><button class="add ${added?'added':''}" data-action="add" data-id="${l.id}" aria-label="${added?'القطعة في السلة':'أضف '+nm(l.n).name+' للسلة'}">${ic(added?'check':'plus',16)}${added?'في السلة':'أضف للسلة'}</button></article>`;}

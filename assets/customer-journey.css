@@ -110,6 +110,10 @@
 .cart-item__badges .media-tag--used { border-color: #c9dce9; background: var(--sp-color-tag-used-bg, #e7f1f5); color: var(--sp-color-tag-used-ink, #345469); }
 .cart-item__badges .media-tag--agency { border-color: #b9d7bd; background: var(--sp-color-tag-agency-bg, #e3f1e4); color: var(--sp-color-tag-agency-ink, #2e6140); }
 .cart-item__badges .media-tag--trader { border-color: #e3c6aa; background: var(--sp-color-tag-trader-bg, #f5e8db); color: var(--sp-color-tag-trader-ink, #7b4f2c); }
+.cart-item__badges .media-tag--first { border-color: #d4df8f; background: color-mix(in srgb, var(--sp-color-signal-lime, #d9ff65) 30%, var(--sp-color-surface, #fff)); color: var(--sp-color-brand-charcoal, #111c20); }
+.cart-item__badges .media-tag--baladi { border-color: #e4c5a5; background: color-mix(in srgb, var(--sp-color-warm, #bd7d4a) 16%, var(--sp-color-surface, #fff)); color: var(--sp-color-brand-charcoal, #111c20); }
+.cart-item__badges .media-tag--warranty { border-color: color-mix(in srgb, var(--sp-color-brand-charcoal, #111c20) 20%, var(--sp-color-line, #dfe5df)); background: color-mix(in srgb, var(--sp-color-brand-charcoal, #111c20) 8%, var(--sp-color-surface, #fff)); color: var(--sp-color-brand-charcoal, #111c20); }
+.cart-item__badges .media-tag--universal { border-color: #b8cbd2; background: color-mix(in srgb, #1e4354 9%, var(--sp-color-surface, #fff)); color: var(--sp-color-brand-charcoal, #111c20); }
 .cart-item__badges .media-tag--special { border-color: #ffffff4d; background: #111c20d9; color: #f5f6f0; }
 
 /* The cart summary is one clean surface; the total row carries the contrast. */
@@ -156,6 +160,53 @@
 .cart-app--workflow .cart-summary .journey-price-note svg { color: #58752a; }
 .cart-app--workflow .cart-payment-note { color: var(--cart-text, #263238); border-top-color: var(--cart-line, #dfe5df); }
 .cart-app--workflow .cart-delivery__remaining { color: var(--cart-good, #3b6d43); font-weight: 800; font-family: var(--sp-font-family-numeric, Arial, sans-serif); }
+
+/* Merchant supply summary stays on Spary's dark decision surface. The shared
+   customer summary skin must not wash out its light merchant copy. */
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant {
+  border-color: transparent;
+  background: var(--cart-brand);
+  color: var(--sp-color-hero-text);
+  box-shadow: 0 18px 34px -24px #102820d1;
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__head span {
+  color: var(--sp-color-hero-text);
+  opacity: .78;
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows > div {
+  min-height: 38px;
+  padding-inline: 8px;
+  border-bottom: 0;
+  color: var(--sp-color-hero-text);
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows {
+  display: grid;
+  gap: 4px;
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows > div > span,
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows strong {
+  color: var(--sp-color-hero-text);
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows .is-total {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-top: 0;
+  border-radius: 13px;
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--cart-signal) 10%, var(--cart-brand));
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows .is-total > span {
+  color: var(--sp-color-hero-text);
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-summary__rows .is-total b {
+  color: var(--cart-signal);
+}
+.cart-app--workflow.cart-app--merchant .cart-summary--merchant .cart-payment-note {
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: 0;
+  color: var(--sp-color-hero-text);
+}
 
 /* Checkout summary follows the cart's light, high-contrast financial hierarchy. */
 .checkout-app .checkout-summary {

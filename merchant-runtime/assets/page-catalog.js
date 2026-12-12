@@ -30,6 +30,7 @@
     { id: 'MER-10', title: 'إدارة عروض القطع', path: 'pages/MER-10-offers/index.html' },
     { id: 'MER-11', title: 'دليل الموردين للتاجر', path: 'pages/MER-11-supplier-market/index.html' },
     { id: 'MER-13', title: 'قطع المورد المحدد', path: 'pages/MER-13-merchant-supplier/index.html?supplier=elite' },
+    { id: 'MER-14', title: 'تفاصيل قطعة المورد', path: 'pages/MER-14-merchant-supplier-part/index.html?part=sup-1' },
     { id: 'MER-12', title: 'طلبات التاجر من الموردين', path: 'pages/MER-12-supplier-orders/index.html' },
     { id: 'SUP-01', title: 'طلب صفة مورّد', path: 'pages/SUP-01-supplier-application/index.html' },
     { id: 'SUP-02', title: 'مساحة المورد الرئيسية', path: 'pages/SUP-02-supplier-space/index.html' },

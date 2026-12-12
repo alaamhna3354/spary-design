@@ -2,6 +2,8 @@
 .supplier-offers-app { min-height: 100%; height: 100%; overflow: hidden; background: var(--paper, #f5f6f0); color: var(--supplier-offers-ink); direction: rtl; font-family: var(--sp-font-family-arabic, "Noto Kufi Arabic", Tahoma, sans-serif); font-variant-numeric: lining-nums tabular-nums; line-height: 1.65; }
 .supplier-offers-app *, .supplier-offers-app *::before, .supplier-offers-app *::after { box-sizing: border-box; }
 .supplier-offers-app button, .supplier-offers-app input { font: inherit; -webkit-tap-highlight-color: transparent; }
+.supplier-offers-app input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.supplier-offers-app input[type="number"]::-webkit-outer-spin-button, .supplier-offers-app input[type="number"]::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
 .supplier-offers-app button:focus-visible, .supplier-offers-app input:focus-visible { outline: var(--sp-focus-ring); outline-offset: 3px; }
 .supplier-offers-shell { position: relative; height: 100%; min-height: 100%; overflow: hidden; background: var(--paper, #f5f6f0); }
 .supplier-offers-scroll { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
@@ -39,6 +41,16 @@
 .supplier-offers-list { display: grid; gap: 11px; }
 .supplier-offers-product-card .sup-fit { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; color: var(--muted, #71807a); font-size: var(--fs-xs, 10px); line-height: 1.5; }
 .supplier-offers-product-card .sup-fit__vehicle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.supplier-offers-product-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0 0; }
+.supplier-offers-product-tag { display: inline-flex; align-items: center; gap: 3px; min-height: 23px; padding: 4px 6px; border: 1px solid var(--line, #dce4dc); border-radius: 8px; background: var(--soft, #f3f6f0); color: var(--text, #162326); font-size: 8px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.supplier-offers-product-tag > svg { flex: none; width: 11px; height: 11px; }
+.supplier-offers-product-tag--new,.supplier-offers-product-tag--first { border-color: #d4df8f; background: color-mix(in srgb, var(--signal, #d8ff58) 30%, var(--surface, #fff)); color: var(--brand, #14332a); }
+.supplier-offers-product-tag--used { border-color: #c9dce9; background: #dce9f2; color: #1e4354; }
+.supplier-offers-product-tag--agency { border-color: #b9d7bd; background: #e1efe2; color: #23513d; }
+.supplier-offers-product-tag--trader { border-color: #e3c6aa; background: #f4e6d8; color: #784e2c; }
+.supplier-offers-product-tag--baladi { border-color: #e4c5a5; background: color-mix(in srgb, var(--warm, #bd7d4a) 16%, var(--surface, #fff)); color: var(--brand, #14332a); }
+.supplier-offers-product-tag--warranty { background: color-mix(in srgb, var(--brand, #14332a) 8%, var(--surface, #fff)); color: var(--brand, #14332a); }
+.supplier-offers-product-tag--universal { border-color: #b8cbd2; background: #edf3f5; color: var(--brand, #14332a); }
 .supplier-offers-product-card .sup-oem { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-height: 22px; padding: 2px 7px; border: 1px solid var(--line, #dce4dc); border-radius: 7px; background: var(--soft, #f3f6f0); color: var(--muted, #71807a); line-height: 1; }
 .supplier-offers-product-card .sup-oem__label { color: var(--brand, #14332a); font-size: 8px; font-weight: 700; letter-spacing: .04em; }
 .supplier-offers-product-card .sup-oem b { color: var(--text, #162326); font-size: 9px; font-weight: 700; letter-spacing: .02em; }
@@ -85,6 +97,8 @@
 .supplier-offers-tier-list b { color: var(--supplier-offers-ink); font-size: 13px; white-space: nowrap; }
 .supplier-offers-tier-list b em { color: var(--muted, #71807a); font-size: 9px; font-style: normal; font-weight: 500; }
 .supplier-offers-tier-list .is-empty { color: var(--muted, #71807a); }
+.supplier-offers-bonus-tier-list { margin-top: 2px; }
+.supplier-offers-bonus-tier-list li b { color: var(--brand, #14332a); }
 .supplier-offers-bonus-line { display: flex; align-items: flex-start; gap: 6px; margin-top: 3px; padding: 8px; border: 1px solid color-mix(in srgb, var(--signal, #d8ff58) 45%, var(--supplier-offers-line)); border-radius: 12px; background: color-mix(in srgb, var(--signal, #d8ff58) 12%, var(--surface, #fff)); color: var(--brand, #14332a); font-size: 9px; font-weight: 700; line-height: 1.6; }
 .supplier-offers-bonus-line .supplier-offers-icon { flex: none; color: var(--brand, #14332a); }
 .supplier-offers-bonus-line.is-empty { border-color: var(--supplier-offers-line); background: var(--soft, #f3f6f0); color: var(--muted, #71807a); font-weight: 500; }

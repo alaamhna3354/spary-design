@@ -45,13 +45,13 @@ function merchantPartsEligibility(){
 
 function merchantPartCard(part){
   const l=merchantPartSource(part.id); if(!l)return '';
-    const state=merchantPartStatus(part), agency=merchantPartIsAgency(l), current=merchantPartOverride(part), isPublished=current==='published';
+    const state=merchantPartStatus(part), current=merchantPartOverride(part), isPublished=current==='published';
     const statusAction=current==='inactive'?'merchant-part-reason':['published','hidden'].includes(current)?'merchant-part-toggle':'merchant-part-edit';
   const statusLabel=state.tone==='warm'?'راجع السبب':state.action;
   return `<article class="merchant-part-card" data-part-card data-status="${merchantPartOverride(part)}">
     <button type="button" class="merchant-part-card__open" data-action="merchant-part-edit" data-id="${l.id}" aria-label="تعديل ${esc(productName(l))}">
-      <span class="merchant-part-card__media"><img src="${photo(l)}" alt="" loading="lazy">${l.feat?'<i class="merchant-part-card__featured">مميّز</i>':''}</span>
-      <span class="merchant-part-card__copy"><span class="merchant-part-card__topline"><span class="merchant-part-status merchant-part-status--${state.tone}">${ic(state.tone==='good'?'check':state.tone==='warm'?'clock':state.tone==='info'?'alert':'eye',12)}${state.label}</span>${agency?`<span class="merchant-part-agency">${ic('shield',12)}قطعة وكالة</span>`:''}</span><strong>${esc(productName(l))}</strong><small>${esc(l.cars)}</small><span class="merchant-part-meta"><b dir="ltr">${price(lp(l))} د.أ</b><span>${esc(l.brand)} · ${esc(l.origin)}</span></span></span>
+      <span class="merchant-part-card__visual"><span class="merchant-part-card__media"><img src="${photo(l)}" alt="" loading="lazy">${l.feat?'<i class="merchant-part-card__featured">مميّز</i>':''}</span><span class="merchant-part-card__tags">${typeof catalogMediaTags==='function'?catalogMediaTags(l):''}</span></span>
+      <span class="merchant-part-card__copy"><span class="merchant-part-card__topline"><span class="merchant-part-status merchant-part-status--${state.tone}">${ic(state.tone==='good'?'check':state.tone==='warm'?'clock':state.tone==='info'?'alert':'eye',12)}${state.label}</span></span><strong>${esc(productName(l))}</strong><small>${esc(l.cars)}</small><span class="merchant-part-meta"><b dir="ltr">${price(lp(l))} د.أ</b><span>${esc(l.brand)} · ${esc(l.origin)}</span></span></span>
     </button>
       <div class="merchant-part-card__footer"><span>${ic('clock',13)}${esc(part.updated)}</span><div><button type="button" class="merchant-part-action merchant-part-action--edit" data-action="merchant-part-edit" data-id="${l.id}">${ic('edit',14)}تعديل</button><button type="button" class="merchant-part-action ${statusAction==='merchant-part-edit'?'merchant-part-action--quiet':''}" data-action="${statusAction}" data-id="${l.id}">${ic(statusAction==='merchant-part-edit'?'edit':isPublished?'eye':'check',14)}${statusLabel}</button></div></div>
   </article>`;

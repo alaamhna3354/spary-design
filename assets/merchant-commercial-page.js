@@ -6,6 +6,7 @@
 
   const params = new URLSearchParams(location.search);
   const screen = app.dataset.screen || 'MER-08';
+  const SUPPLIER_RESPONSE_WINDOW_MINUTES = 60;
   const requestedState = params.get('state') || 'default';
   const runtimeStates = ['loading', 'error', 'offline', 'permission', 'unauthorized'];
   let state = runtimeStates.includes(requestedState) ? requestedState : requestedState;
@@ -38,6 +39,19 @@
   let supplierDirectoryQuery = '';
   let supplierMarketQuery = '';
   let supplierMarketFilter = ['all', 'discounted', 'bonus'].includes(params.get('filter')) ? params.get('filter') : 'all';
+  let supplierMarketFilterOpen = false;
+  const supplierMarketFilterFields = [
+    { key: 'category', label: 'الفئات', all: 'كل الفئات' },
+    { key: 'brand', label: 'الماركة', all: 'كل الماركات' },
+    { key: 'model', label: 'الموديل', all: 'كل الموديلات' },
+    { key: 'years', label: 'سنوات الصنع', all: 'كل السنوات' },
+    { key: 'manufacturer', label: 'الشركة المصنعة', all: 'كل الشركات' },
+    { key: 'authenticity', label: 'الأصالة', all: 'كل الخيارات' },
+    { key: 'condition', label: 'حالة القطعة', all: 'جديدة ومستعملة' },
+    { key: 'origin', label: 'بلد المنشأ', all: 'كل البلدان' }
+  ];
+  const supplierMarketFilterDefaults = Object.fromEntries(supplierMarketFilterFields.map(field => [field.key, 'all']));
+  let supplierMarketAdvanced = { ...supplierMarketFilterDefaults };
   let supplierDetailQuery = '';
   let supplierOrderProduct = null;
   let orderFilter = 'all';
@@ -68,6 +82,7 @@
     eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
     eyeOff: '<path d="M3 3l18 18M10.7 6.2A10.6 10.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.8M6.1 6.8C3.7 8.5 2.5 12 2.5 12s3.5 6 9.5 6c.8 0 1.5-.1 2.2-.3"/>',
     search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.3 4.3"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
     supply: '<path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><path d="M7 11h5"/>',
     store: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
@@ -203,16 +218,16 @@
   };
 
   const supplierProducts = [
-    { id: 'sup-1', supplierId: 'elite', category: 'brakes', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'فحمات فرامل أمامية', fit: 'Toyota Corolla 2015–2018', oem: '04465-0D180', image: 'offer-placeholder.webp', min: 10, tiers: [[10, 18.2], [50, 16.8], [100, 15.5]], discount: 'خصم 8%', expiry: 'حتى 30 تشرين الثاني', bonus: { buy: 10, get: 2 } },
+    { id: 'sup-1', supplierId: 'elite', category: 'brakes', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'فحمات فرامل أمامية', fit: 'Toyota Corolla 2015–2018', oem: '04465-0D180', image: 'offer-placeholder.webp', min: 10, tiers: [[10, 18.2], [50, 16.8], [100, 15.5]], discount: 'خصم 8%', expiry: 'حتى 30 تشرين الثاني', bonus: [[10, 2], [50, 6]] },
     { id: 'sup-2', supplierId: 'wheel-depot', category: 'suspension', supplier: 'مستودع العجل', area: 'الزرقاء · المنطقة الحرة', item: 'مساعدات أمامية', fit: 'Kia Sportage 2016–2019', oem: '54650-D9000', image: 'offer-shock.webp', min: 6, tiers: [[6, 26]], pricing: 'single', discount: '', expiry: '' },
     { id: 'sup-3', supplierId: 'sham', category: 'lighting', supplier: 'الشام للتوريد', area: 'إربد · الحي الشرقي', item: 'مصباح أمامي يمين', fit: 'Hyundai Elantra 2011–2015', oem: '92102-3X000', image: 'offer-headlight.webp', min: 2, tiers: [[2, 338], [6, 325], [12, 309]], discount: 'خصم 5%', expiry: 'حتى 15 كانون الأول' },
     { id: 'sup-4', supplierId: 'elite', category: 'oils', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'فلتر هواء المحرك', fit: 'Toyota Corolla 2015–2018', oem: '17801-0T020', image: 'offer-placeholder.webp', min: 10, tiers: [[10, 9.8], [50, 9.1]], discount: '', expiry: '' },
-    { id: 'sup-5', supplierId: 'wheel-depot', category: 'suspension', supplier: 'مستودع العجل', area: 'الزرقاء · المنطقة الحرة', item: 'يايات خلفية', fit: 'Kia Sportage 2016–2019', oem: '55350-D9000', image: 'offer-shock.webp', min: 4, tiers: [[4, 31], [12, 28]], discount: 'خصم 4%', expiry: 'حتى 20 كانون الأول', bonus: { buy: 8, get: 1 } },
+    { id: 'sup-5', supplierId: 'wheel-depot', category: 'suspension', supplier: 'مستودع العجل', area: 'الزرقاء · المنطقة الحرة', item: 'يايات خلفية', fit: 'Kia Sportage 2016–2019', oem: '55350-D9000', image: 'offer-shock.webp', min: 4, tiers: [[4, 31], [12, 28]], discount: 'خصم 4%', expiry: 'حتى 20 كانون الأول', bonus: [[8, 1], [20, 3]] },
     { id: 'sup-6', supplierId: 'sham', category: 'lighting', supplier: 'الشام للتوريد', area: 'إربد · الحي الشرقي', item: 'فانوس خلفي يسار', fit: 'Hyundai Elantra 2011–2015', oem: '92401-3X000', image: 'offer-headlight.webp', min: 2, tiers: [[2, 290], [6, 278]], discount: '', expiry: '' },
     { id: 'sup-7', supplierId: 'elite', category: 'suspension', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'مقصات أمامية', fit: 'Toyota Corolla 2015–2018', oem: '48068-0D100', image: 'offer-shock.webp', min: 5, tiers: [[5, 42], [20, 38.5]], discount: '', expiry: '' },
     { id: 'sup-8', supplierId: 'elite', category: 'lighting', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'لمبة إشارة أمامية', fit: 'Toyota Corolla 2015–2018', oem: '81510-0D050', image: 'offer-headlight.webp', min: 5, tiers: [[5, 12.5], [25, 10.9]], discount: '', expiry: '' },
     { id: 'sup-9', supplierId: 'elite', category: 'brakes', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'هوبات فرامل أمامية', fit: 'Toyota Corolla 2015–2018', oem: '43512-0D070', image: 'offer-placeholder.webp', min: 5, tiers: [[5, 34], [20, 30.5]], discount: '', expiry: '' },
-    { id: 'sup-10', supplierId: 'elite', category: 'oils', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'فلتر زيت المحرك', fit: 'Toyota Corolla 2015–2018', oem: '90915-YZZD1', image: 'offer-placeholder.webp', min: 10, tiers: [[10, 4.8], [50, 4.2]], discount: '', expiry: '', bonus: { buy: 10, get: 2 } },
+    { id: 'sup-10', supplierId: 'elite', category: 'oils', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'فلتر زيت المحرك', fit: 'Toyota Corolla 2015–2018', oem: '90915-YZZD1', image: 'offer-placeholder.webp', min: 10, tiers: [[10, 4.8], [50, 4.2]], discount: '', expiry: '', bonus: [[10, 2], [50, 5]] },
     { id: 'sup-11', supplierId: 'elite', category: 'suspension', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'كراسي مساعدات', fit: 'Toyota Corolla 2015–2018', oem: '48609-02140', image: 'offer-shock.webp', min: 5, tiers: [[5, 18], [20, 15.8]], discount: '', expiry: '' },
     { id: 'sup-12', supplierId: 'elite', category: 'lighting', supplier: 'مؤسسة النخبة للقطع', area: 'عمّان · ماركا', item: 'كشاف ضباب أمامي', fit: 'Toyota Corolla 2015–2018', oem: '81210-0D050', image: 'offer-headlight.webp', min: 5, tiers: [[5, 22], [25, 19.5]], discount: '', expiry: '' }
   ];
@@ -223,6 +238,54 @@
   ];
   const supplierById = id => supplierDirectory.find(supplier => supplier.id === id);
   const supplierProductsFor = supplierId => supplierProducts.filter(item => item.supplierId === supplierId);
+  const supplierMarketAttributes = {
+    'sup-1': { brand: 'Toyota', model: 'Corolla', years: '2015–2018', manufacturer: 'Toyota Motor Corporation', authenticity: 'أصلي', condition: 'new', origin: 'اليابان', warranty: 'أسبوعين' },
+    'sup-2': { brand: 'KYB', model: 'Sportage', years: '2016–2019', manufacturer: 'KYB Corporation', authenticity: 'تجاري', condition: 'new', origin: 'اليابان' },
+    'sup-3': { brand: 'Mando', model: 'Elantra', years: '2011–2015', manufacturer: 'HL Mando', authenticity: 'نخب أول', condition: 'new', origin: 'كوريا', warranty: 'أسبوع' },
+    'sup-4': { brand: 'Hyundai Mobis', model: 'Corolla', years: '2015–2018', manufacturer: 'Hyundai Mobis', authenticity: 'أصلي', condition: 'new', origin: 'كوريا' },
+    'sup-5': { brand: 'KYB', model: 'Sportage', years: '2016–2019', manufacturer: 'مستودع العجل', authenticity: 'بلدي', condition: 'used', origin: 'الأردن', warranty: '3 أيام' },
+    'sup-6': { brand: 'Depo', model: 'Elantra', years: '2011–2015', manufacturer: 'Depo Auto Parts', authenticity: 'تجاري', condition: 'new', origin: 'تايوان' },
+    'sup-7': { brand: 'Mando', model: 'Corolla', years: '2015–2018', manufacturer: 'HL Mando', authenticity: 'نخب أول', condition: 'new', origin: 'كوريا' },
+    'sup-8': { brand: 'TYC', model: 'Corolla', years: '2015–2018', manufacturer: 'TYC Brother', authenticity: 'تجاري', condition: 'new', origin: 'تايوان' },
+    'sup-9': { brand: 'Toyota', model: 'Corolla', years: '2015–2018', manufacturer: 'Toyota Motor Corporation', authenticity: 'أصلي', condition: 'new', origin: 'اليابان' },
+    'sup-10': { brand: 'Liqui Moly', model: 'عام', years: 'عام', manufacturer: 'Liqui Moly GmbH', authenticity: 'تجاري', condition: 'new', origin: 'ألمانيا' },
+    'sup-11': { brand: 'Mando', model: 'Corolla', years: '2015–2018', manufacturer: 'HL Mando', authenticity: 'نخب أول', condition: 'new', origin: 'كوريا' },
+    'sup-12': { brand: 'TYC', model: 'Corolla', years: '2015–2018', manufacturer: 'TYC Brother', authenticity: 'تجاري', condition: 'new', origin: 'تايوان' }
+  };
+  const supplierMarketMeta = item => ({ category: item.category, ...(supplierMarketAttributes[item.id] || {}) });
+  const supplierMarketTagInfo = item => {
+    const meta = supplierMarketMeta(item);
+    const condition = meta.condition === 'used' ? 'used' : 'new';
+    const auth = meta.authenticity === 'أصلي' ? ['agency', 'أصلي', 'shield'] : meta.authenticity === 'وكالة' ? ['agency', 'وكالة', 'shield'] : meta.authenticity === 'تجاري' ? ['trader', 'تجاري', 'store'] : meta.authenticity === 'بلدي' ? ['baladi', 'بلدي', 'store'] : meta.authenticity === 'نخب أول' ? (condition === 'used' ? ['baladi', 'بلدي', 'store'] : ['first', 'نخب أول', 'store']) : null;
+    const tags = [{ kind: condition, label: condition === 'new' ? 'جديدة' : 'مستعملة', icon: condition === 'new' ? 'tag' : 'clock' }];
+    if (auth) tags.push({ kind: auth[0], label: auth[1], icon: auth[2] });
+    const warranty = meta.warranty || item.warranty || '';
+    if (warranty && warranty !== 'بلا كفالة') tags.push({ kind: 'warranty', label: `كفالة ${warranty}`, icon: 'shield' });
+    if (meta.model === 'عام' || /قطعة عامة|كل السيارات|معظم السيارات|\bعام\b/.test(String(item.fit || ''))) tags.push({ kind: 'universal', label: 'قطعة عامة', icon: 'car' });
+    return tags;
+  };
+  const supplierMarketTags = item => supplierMarketTagInfo(item).map(tag => `<span class="merchant-commercial-supplier-tag merchant-commercial-supplier-tag--${tag.kind}">${icon(tag.icon, 11)}<span>${esc(tag.label)}</span></span>`).join('');
+  const supplierMarketLabelMaps = {
+    category: { brakes: 'فرامل', oils: 'زيوت وفلاتر', suspension: 'تعليق وتوجيه', lighting: 'إنارة وهيكل' },
+    authenticity: { 'أصلي': 'أصلي', 'تجاري': 'تجاري', 'نخب أول': 'نخب أول', 'بلدي': 'بلدي' },
+    condition: { new: 'جديدة', used: 'مستعملة' }
+  };
+  const supplierMarketFixedFilterValues = { authenticity: ['أصلي', 'تجاري', 'نخب أول', 'بلدي'], condition: ['new', 'used'] };
+  const supplierMarketFilterValues = field => supplierMarketFixedFilterValues[field] || [...new Set(supplierProducts.map(item => supplierMarketMeta(item)[field]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ar'));
+  const supplierMarketFilterLabel = (field, value) => supplierMarketLabelMaps[field]?.[value] || value;
+  const supplierMarketAdvancedCount = () => Object.values(supplierMarketAdvanced).filter(value => value !== 'all').length;
+  const supplierMarketAdvancedActive = () => supplierMarketAdvancedCount() > 0;
+  const supplierMarketAdvancedMatches = item => {
+    const meta = supplierMarketMeta(item);
+    return Object.entries(supplierMarketAdvanced).every(([field, value]) => value === 'all' || meta[field] === value);
+  };
+  const bonusTiers = item => {
+    const value = item?.bonus;
+    const rows = Array.isArray(value) ? value : value && value.buy && value.get ? [[value.buy, value.get]] : [];
+    return rows.map(row => Array.isArray(row) ? [Number(row[0]), Number(row[1])] : [Number(row?.buy), Number(row?.get)])
+      .filter(([buy, get]) => buy > 0 && get > 0)
+      .sort((a, b) => a[0] - b[0]);
+  };
   const supplierProductMatches = item => !supplierDetailQuery.trim() || [item.supplier, item.item, item.fit, item.oem].join(' ').toLowerCase().includes(supplierDetailQuery.trim().toLowerCase());
   const supplierCategoryMeta = [
     { id: 'brakes', title: 'فرامل', copy: 'فحمات وقطع توقف أساسية لمتجرك.' },
@@ -231,13 +294,19 @@
     { id: 'lighting', title: 'إنارة وهيكل', copy: 'مصابيح وقطع خارجية جاهزة للتوريد.' }
   ];
   const supplierCard = item => {
-    const discount = item.discount ? item.discount.replace(/^خصم\s*/, '−').replace('%', '٪') : '';
-    const expiry = item.expiry ? item.expiry.replace(/^حتى\s*/, 'الخصم لـ ') : '';
-    const bonus = item.bonus ? `اشترِ ${digits(item.bonus.buy)} واحصل على ${digits(item.bonus.get)} مجانًا` : '';
+    const discount = item.discount ? 'خصم' : '';
+    const expiry = item.expiry ? item.expiry.replace(/^حتى\s*/, supplierMarketFilter === 'bonus' ? 'ينتهي في ' : 'الخصم لـ ') : '';
+    const bonus = bonusTiers(item);
+    const hasBonus = bonus.length > 0;
+    const isBonusBadge = supplierMarketFilter === 'bonus' && hasBonus;
+    const badge = isBonusBadge ? 'بونص' : discount;
+    const badgeClass = isBonusBadge ? ' sup-pct--bonus' : (item.discount ? ' sup-pct--discount' : '');
+    const showPricing = supplierMarketFilter !== 'bonus';
     const pricing = item.pricing === 'single'
       ? `<div class="sup-single-price"><span>سعر موحّد للقطعة</span><b><span class="num" dir="ltr">${money(item.tiers[0][1])}</span> <small>د.أ / قطعة</small></b></div>`
       : `<span class="sup-pricing-label">السعر حسب الكمية</span><ul class="sup-tiers" aria-label="شرائح سعر ${esc(item.item)}">${item.tiers.map(tier => `<li><span>من ${digits(tier[0])} قطع</span><b><span class="num" dir="ltr">${money(tier[1])}</span> <small>د.أ / قطعة</small></b></li>`).join('')}</ul>`;
-    return `<article class="sup-card merchant-commercial-supplier-card merchant-supplier-detail-product"><span class="sup-photo"><img src="${image(item.image)}" alt="" loading="lazy">${discount ? `<span class="sup-pct">${esc(discount)}</span>` : ''}</span><b class="sup-name">${esc(item.item)}</b><span class="sup-from">${icon('supply', 13)}${esc(item.supplier)}</span><span class="sup-fit"><span class="sup-fit__vehicle">${esc(item.fit)}</span><span class="sup-oem" dir="ltr" aria-label="رقم OEM ${esc(item.oem)}"><span class="sup-oem__label">OEM</span><b>${esc(item.oem)}</b></span></span>${bonus ? `<span class="sup-bonus">${icon('gift', 14)}<span>${esc(bonus)}</span></span>` : ''}${pricing}${expiry ? `<span class="sup-ends">${icon('clock', 12)}${esc(expiry)}</span>` : ''}<button type="button" class="sup-go" data-action="supplier-order" data-id="${item.id}"><span>أضف للسلة</span><span class="supplier-cta-mark">${icon('chevron', 14)}</span></button></article>`;
+    const bonusMarkup = hasBonus ? `<span class="sup-pricing-label">شرائح البونص</span><ul class="sup-tiers sup-bonus-tiers" aria-label="شرائح بونص ${esc(item.item)}">${bonus.map(([buy, get]) => `<li><span>اشترِ ${digits(buy)} قطع</span><b><span class="num" dir="ltr">${digits(get)}</span> <small>مجانًا</small></b></li>`).join('')}</ul>` : '';
+    return `<article class="sup-card merchant-commercial-supplier-card merchant-supplier-detail-product${isBonusBadge ? ' merchant-commercial-supplier-card--bonus' : ''}"><span class="sup-photo"><img src="${image(item.image)}" alt="" loading="lazy">${badge ? `<span class="sup-pct${badgeClass}" aria-label="${esc(badge)}">${esc(badge)}</span>` : ''}</span><b class="sup-name">${esc(item.item)}</b><span class="sup-from">${icon('supply', 13)}${esc(item.supplier)}</span><span class="merchant-commercial-supplier-tags" aria-label="حالات القطعة">${supplierMarketTags(item)}</span><span class="sup-fit"><span class="sup-fit__vehicle">${esc(item.fit)}</span><span class="sup-oem" dir="ltr" aria-label="رقم OEM ${esc(item.oem)}"><span class="sup-oem__label">OEM</span><b>${esc(item.oem)}</b></span></span>${supplierMarketFilter === 'bonus' ? bonusMarkup : `${bonusMarkup}${showPricing ? pricing : ''}`}${expiry ? `<span class="sup-ends">${icon('clock', 12)}${esc(expiry)}</span>` : ''}<button type="button" class="sup-go" data-action="supplier-order" data-id="${item.id}"><span>أضف للسلة</span><span class="supplier-cta-mark">${icon('chevron', 14)}</span></button></article>`;
   };
   const supplierDetailEmpty = () => `<section class="merchant-commercial-empty"><span>${icon('box', 29)}</span><h2>${supplierDetailQuery ? 'ما لقينا قطعة مطابقة' : 'ما في قطع متاحة الآن'}</h2><p>${supplierDetailQuery ? 'جرّب اسم القطعة أو رقم OEM مختلف.' : 'لا توجد قطع منشورة من هذا المورد حاليًا.'}</p>${supplierDetailQuery ? '<button class="merchant-commercial-secondary" type="button" data-action="supplier-detail-clear">مسح البحث</button>' : ''}</section>`;
   const supplierDetailRails = list => {
@@ -255,7 +324,7 @@
     let pricingSummary = item.pricing === 'single'
       ? `<div class="merchant-commercial-sheet__tier"><span>سعر موحّد للقطعة</span><b dir="ltr">${money(item.tiers[0][1])} د.أ / قطعة</b></div>`
       : `<div class="merchant-commercial-sheet__tier-list" aria-label="شرائح سعر ${esc(item.item)}">${item.tiers.map(tier => `<span><small>من ${digits(tier[0])} قطع</small><b dir="ltr">${money(tier[1])} د.أ / قطعة</b></span>`).join('')}</div>`;
-    if (item.bonus) pricingSummary += `<div class="merchant-commercial-sheet__bonus">${icon('gift', 15)}<span>بونص: اشترِ ${digits(item.bonus.buy)} واحصل على ${digits(item.bonus.get)} مجانًا</span></div>`;
+    if (bonusTiers(item).length) pricingSummary += `<div class="merchant-commercial-sheet__bonus"><span>${icon('gift', 15)}شرائح البونص</span><div>${bonusTiers(item).map(([buy, get]) => `<span>اشترِ ${digits(buy)} قطع واحصل على ${digits(get)} مجانًا</span>`).join('')}</div></div>`;
     return `<div class="merchant-commercial-modal-backdrop" data-action="close-supplier-order"></div><section class="merchant-commercial-sheet" role="dialog" aria-modal="true" aria-labelledby="supplier-order-title"><div class="merchant-commercial-sheet__handle"></div><div class="merchant-commercial-sheet__head"><div><small>إضافة إلى سلة التوريد</small><h2 id="supplier-order-title">${esc(item.item)}</h2></div><button class="merchant-commercial-sheet__close" type="button" data-action="close-supplier-order" aria-label="إغلاق">${icon('x', 19)}</button></div><p class="merchant-commercial-sheet__copy">${esc(item.supplier)} · ${esc(item.area)}. حدد الكمية التي تحتاجها، وسيطبّق المورد شريحة السعر المناسبة عند بلوغها.</p><div class="merchant-commercial-sheet__summary"><span>الحد الأدنى المنشور</span><b dir="ltr">${digits(item.min)} قطع</b><span>${priceLabel}</span><b dir="ltr">${money(item.tiers[0][1])} د.أ / قطعة</b></div>${pricingSummary}<form id="supplier-order-form"><label class="merchant-commercial-field"><span>الكمية المطلوبة</span><input name="quantity" type="number" min="${item.min}" step="1" value="${item.min}" dir="ltr" required><small>تحدد الكمية بنفسك؛ تتغير قيمة القطعة حسب شريحة المورد المنشورة.</small></label><p class="merchant-commercial-notice merchant-commercial-notice--warm">${icon('info', 15)}<span>ستُضاف القطعة إلى سلة التوريد أولًا. بعد مراجعة السلة يمكنك تعديل الكميات ثم تأكيد طلب التوريد. لا تظهر وسيلة تواصل مباشرة.</span></p><div class="merchant-commercial-actions"><button class="merchant-commercial-primary" type="submit">أضف للسلة${icon('cart', 16)}</button><button class="merchant-commercial-secondary" type="button" data-action="close-supplier-order">إلغاء</button></div></form></section>`;
   };
   const supplierDirectoryMatches = supplier => !supplierDirectoryQuery.trim() || [supplier.name, supplier.area, supplier.meta, supplier.focus].join(' ').toLowerCase().includes(supplierDirectoryQuery.trim().toLowerCase());
@@ -263,16 +332,26 @@
     const count = supplierProductsFor(supplier.id).length;
     return `<article class="merchant-supplier-directory-card"><button type="button" class="merchant-supplier-directory-card__button" data-action="supplier-open" data-id="${supplier.id}" aria-label="عرض قطع ${esc(supplier.name)}"><span class="merchant-supplier-directory-card__visual"><img src="${image(supplier.image)}" alt="" loading="lazy"><span>مورد للتجار</span></span><span class="merchant-supplier-directory-card__body"><span class="merchant-supplier-directory-card__eyebrow">${esc(supplier.focus)}</span><strong>${esc(supplier.name)}</strong><span class="merchant-supplier-directory-card__meta">${esc(supplier.meta)}</span><span class="merchant-supplier-directory-card__meta">${icon('map', 12)}${esc(supplier.area)}</span><span class="merchant-supplier-directory-card__footer"><span>${digits(count)} أصناف متاحة</span><b>عرض القطع ${icon('chevron', 13)}</b></span></span></button></article>`;
   };
-  const supplierMarketMatches = item => !supplierMarketQuery.trim() || [item.supplier, item.item, item.fit, item.oem].join(' ').toLowerCase().includes(supplierMarketQuery.trim().toLowerCase());
-  const supplierMarketFiltered = () => supplierProducts.filter(item => supplierMarketMatches(item) && (supplierMarketFilter === 'all' || (supplierMarketFilter === 'discounted' && item.discount) || (supplierMarketFilter === 'bonus' && item.bonus)));
+  const supplierMarketMatches = item => {
+    const meta = supplierMarketMeta(item);
+    return supplierMarketAdvancedMatches(item) && (!supplierMarketQuery.trim() || [item.supplier, item.item, item.fit, item.oem, meta.brand, meta.model, meta.years, meta.manufacturer].join(' ').toLowerCase().includes(supplierMarketQuery.trim().toLowerCase()));
+  };
+  const supplierMarketFiltered = () => supplierProducts.filter(item => supplierMarketMatches(item) && (supplierMarketFilter === 'all' || (supplierMarketFilter === 'discounted' && item.discount) || (supplierMarketFilter === 'bonus' && bonusTiers(item).length)));
+  const supplierMarketFilterOptions = field => supplierMarketFilterValues(field).map(value => `<option value="${esc(value)}"${supplierMarketAdvanced[field] === value ? ' selected' : ''}>${esc(supplierMarketFilterLabel(field, value))}</option>`).join('');
+  const supplierMarketFilterMarkup = () => supplierMarketFilterFields.map(field => `<label class="merchant-commercial-field"><span>${field.label}</span><select data-market-filter="${field.key}" aria-label="${field.label}"><option value="all">${field.all}</option>${supplierMarketFilterOptions(field.key)}</select></label>`).join('');
+  const supplierMarketFilterSheet = () => {
+    if (!supplierMarketFilterOpen) return '';
+    return `<div class="merchant-commercial-modal-backdrop" data-action="supplier-market-filter-close"></div><section class="merchant-commercial-sheet merchant-commercial-sheet--filters" role="dialog" aria-modal="true" aria-labelledby="supplier-market-filter-title"><div class="merchant-commercial-sheet__handle"></div><div class="merchant-commercial-sheet__head"><div><small>تضييق سوق الموردين</small><h2 id="supplier-market-filter-title">فلاتر القطع</h2></div><button class="merchant-commercial-sheet__close" type="button" data-action="supplier-market-filter-close" aria-label="إغلاق الفلاتر">${icon('x', 19)}</button></div><p class="merchant-commercial-sheet__copy">اختَر الحقول نفسها المتاحة في بيانات القطعة، وسيبقى البحث بالاسم أو رقم OEM متاحًا خارج هذه النافذة.</p><div class="merchant-commercial-filter-grid">${supplierMarketFilterMarkup()}</div><div class="merchant-commercial-filter-summary" role="status">${supplierMarketAdvancedActive() ? `مفعّل ${digits(supplierMarketAdvancedCount())} فلاتر` : 'ما في فلاتر إضافية مفعّلة'}</div><div class="merchant-commercial-actions merchant-commercial-filter-actions"><button class="merchant-commercial-secondary" type="button" data-action="supplier-market-filter-reset">مسح الكل</button><button class="merchant-commercial-primary" type="button" data-action="supplier-market-filter-apply">عرض النتائج${icon('check', 16)}</button></div></section>`;
+  };
   const supplierMarketPage = () => {
     if (params.get('as') === 'customer' || state === 'permission' || state === 'unauthorized') return `${header('سوق التوريد')}${runtime('permission')}`;
     if (state === 'loading') return header('سوق التوريد') + loading();
     if (state === 'error' || state === 'offline') return header('سوق التوريد') + runtime(state);
     const list = state === 'empty' ? [] : supplierMarketFiltered();
-    const counts = { all: supplierProducts.length, discounted: supplierProducts.filter(item => item.discount).length, bonus: supplierProducts.filter(item => item.bonus).length };
-    const empty = `<section class="merchant-commercial-empty"><span>${icon('box', 29)}</span><h2>${supplierMarketQuery ? 'ما لقينا قطعة مطابقة' : 'ما في قطع متاحة الآن'}</h2><p>${supplierMarketQuery ? 'جرّب اسم القطعة أو رقم OEM مختلف.' : 'سيظهر سوق الموردين هنا عندما تتوفر قطع منشورة لحسابك.'}</p>${supplierMarketQuery ? '<button class="merchant-commercial-secondary" type="button" data-action="supplier-market-clear">مسح البحث</button>' : ''}</section>`;
-    return `${header('سوق التوريد')}<main class="merchant-commercial-main">${hero('قطع الموردين', 'لمتجرك.', 'تصفّح قطع الموردين المقبولين، قارن الحد الأدنى وشرائح السعر، ثم أضف القطعة إلى سلة التوريد قبل مراجعة الطلب.', 'supply', `${digits(list.length)} أصناف`, 'سوق خاص بالتجار')}${feedback()}<div class="merchant-commercial-notice">${icon('shield', 15)}<span><b>سوق خاص بالتاجر المقبول</b><br>المورد يحدد شرائح السعر وعروض البونص، وأنت تختار الكمية التي تحتاجها عند الطلب.</span></div><section class="merchant-commercial-toolbar merchant-commercial-supplier-toolbar" aria-labelledby="supplier-market-title"><div class="merchant-commercial-toolbar__head"><div><span class="merchant-commercial-eyebrow">سوق الموردين</span><h2 id="supplier-market-title">اختار القطعة <em>المناسبة.</em></h2></div><strong>${digits(list.length)} أصناف</strong></div><div class="merchant-commercial-search-row"><label class="merchant-commercial-search">${icon('search', 17)}<input id="supplier-market-search" type="search" value="${esc(supplierMarketQuery)}" placeholder="اسم القطعة أو رقم OEM" aria-label="ابحث في قطع الموردين"></label></div><div class="merchant-commercial-tabs" role="tablist" aria-label="فلترة سوق الموردين">${[['all', 'كل القطع'], ['discounted', 'عليها خصم'], ['bonus', 'البونص']].map(([value, label]) => `<button type="button" role="tab" aria-selected="${supplierMarketFilter === value}" data-action="supplier-market-filter" data-value="${value}">${label}<small>${digits(counts[value])}</small></button>`).join('')}</div></section><section class="merchant-commercial-list merchant-supplier-market-list" aria-label="قطع الموردين" aria-live="polite">${list.length ? list.map(supplierCard).join('') : empty}</section>${privacy('تظهر أسعار الموردين للتاجر المقبول فقط. يحدد المورد شرائح السعر وعروض البونص، ويحدد التاجر الكمية المطلوبة، ويبقى التوصيل والتواصل داخل مسار Spary.')}</main>${dock('supply-market')}${supplierOrderSheet()}`;
+    const counts = { all: supplierProducts.length, discounted: supplierProducts.filter(item => item.discount).length, bonus: supplierProducts.filter(item => bonusTiers(item).length).length };
+     const hasMarketFilter = Boolean(supplierMarketQuery || supplierMarketAdvancedActive() || supplierMarketFilter !== 'all');
+     const empty = `<section class="merchant-commercial-empty"><span>${icon('box', 29)}</span><h2>${hasMarketFilter ? 'ما لقينا قطعة مطابقة' : 'ما في قطع متاحة الآن'}</h2><p>${hasMarketFilter ? 'وسّع البحث أو امسح بعض الفلاتر حتى تشوف قطعًا أكثر.' : 'سيظهر سوق الموردين هنا عندما تتوفر قطع منشورة لحسابك.'}</p>${hasMarketFilter ? '<button class="merchant-commercial-secondary" type="button" data-action="supplier-market-filter-reset">مسح الفلاتر والبحث</button>' : ''}</section>`;
+     return `${header('سوق التوريد')}<main class="merchant-commercial-main">${hero('قطع الموردين', 'لمتجرك.', 'تصفّح قطع الموردين المقبولين، قارن الحد الأدنى وشرائح السعر، ثم أضف القطعة إلى سلة التوريد قبل مراجعة الطلب.', 'supply', `${digits(list.length)} أصناف`, 'سوق خاص بالتجار')}${feedback()}<div class="merchant-commercial-notice">${icon('shield', 15)}<span><b>سوق خاص بالتاجر المقبول</b><br>المورد يحدد شرائح السعر وعروض البونص، وأنت تختار الكمية التي تحتاجها عند الطلب.</span></div><section class="merchant-commercial-toolbar merchant-commercial-supplier-toolbar merchant-commercial-supplier-toolbar--filterable" aria-labelledby="supplier-market-title"><div class="merchant-commercial-toolbar__head"><div><span class="merchant-commercial-eyebrow">سوق الموردين</span><h2 id="supplier-market-title">اختار القطعة <em>المناسبة.</em></h2></div><strong>${digits(list.length)} أصناف</strong></div><div class="merchant-commercial-search-row"><label class="merchant-commercial-search">${icon('search', 17)}<input id="supplier-market-search" type="search" value="${esc(supplierMarketQuery)}" placeholder="اسم القطعة أو رقم OEM" aria-label="ابحث في قطع الموردين"></label><button class="merchant-commercial-filter-button" type="button" data-action="supplier-market-filter-toggle" aria-haspopup="dialog" aria-expanded="${supplierMarketFilterOpen}">${icon('filter', 16)}<span>الفلاتر</span>${supplierMarketAdvancedCount() ? `<small>${digits(supplierMarketAdvancedCount())}</small>` : ''}</button></div><div class="merchant-commercial-tabs" role="tablist" aria-label="فلترة سوق الموردين">${[['all', 'كل القطع'], ['discounted', 'عليها خصم'], ['bonus', 'البونص']].map(([value, label]) => `<button type="button" role="tab" aria-selected="${supplierMarketFilter === value}" data-action="supplier-market-filter" data-value="${value}">${label}<small>${digits(counts[value])}</small></button>`).join('')}</div></section><section class="merchant-commercial-list merchant-supplier-market-list" aria-label="قطع الموردين" aria-live="polite">${list.length ? list.map(supplierCard).join('') : empty}</section>${privacy('تظهر أسعار الموردين للتاجر المقبول فقط. يحدد المورد شرائح السعر وعروض البونص، ويحدد التاجر الكمية المطلوبة، ويبقى التوصيل والتواصل داخل مسار Spary.')}</main>${dock('supply-market')}${supplierOrderSheet()}${supplierMarketFilterSheet()}`;
   };
   const supplierDirectoryPage = () => {
     if (params.get('as') === 'customer' || state === 'permission' || state === 'unauthorized') return `${header('الموردون')}${runtime('permission')}`;
@@ -323,7 +402,7 @@
     const meta = orderMeta[order.status] || orderMeta.pending;
     const statusTone = meta.tone === 'warm' ? 'pending' : meta.tone === 'error' ? 'declined' : meta.tone === 'neutral' ? 'active' : 'closed';
     const actionLabel = order.status === 'pending' ? 'راجع الطلب' : 'تفاصيل الطلب';
-    const helper = order.status === 'pending' ? 'بانتظار قرار المورد' : 'السعر النهائي يثبت بعد تأكيد المورد';
+    const helper = order.status === 'pending' ? `بانتظار قرار المورد · أمامه ${SUPPLIER_RESPONSE_WINDOW_MINUTES} دقيقة للرد` : 'السعر النهائي يثبت بعد تأكيد المورد';
     return `<article class="merchant-supplier-order-card merchant-supplier-order-card--${statusTone}">
       <header class="merchant-supplier-order-card__head">
         <div class="merchant-supplier-order-card__ref"><span>طلب توريد</span><b dir="ltr">#${digits(order.id)}</b><small>· ${esc(order.when)}</small></div>
@@ -339,7 +418,7 @@
     const order = supplierOrders.find(item => item.id === selectedOrderId);
     if (!order) return '';
     const meta = orderMeta[order.status] || orderMeta.pending;
-    return `<div class="merchant-commercial-modal-backdrop" data-action="close-supplier-order-detail"></div><section class="merchant-commercial-sheet" role="dialog" aria-modal="true" aria-labelledby="supplier-order-detail-title"><div class="merchant-commercial-sheet__handle"></div><div class="merchant-commercial-sheet__head"><div><small>طلب توريد</small><h2 id="supplier-order-detail-title">طلب <span dir="ltr">${digits(order.id)}</span></h2></div><button class="merchant-commercial-sheet__close" type="button" data-action="close-supplier-order-detail" aria-label="إغلاق">${icon('x', 19)}</button></div><div class="merchant-commercial-status merchant-commercial-status--${meta.tone === 'good' ? '' : meta.tone === 'warm' ? 'warm' : meta.tone === 'error' ? 'error' : 'neutral'}">${icon(meta.icon, 13)}${meta.label}</div><p class="merchant-commercial-sheet__copy"><b>${esc(order.item)}</b> · ${esc(order.supplier)} · ${esc(order.area)}</p><div class="merchant-commercial-sheet__summary"><span>الكمية</span><b dir="ltr">${digits(order.qty)} قطع</b><span>الإجمالي التقديري</span><b dir="ltr">${money(order.total)} د.أ</b></div><p class="merchant-commercial-notice ${order.status === 'pending' ? 'merchant-commercial-notice--warm' : ''}">${icon(order.status === 'pending' ? 'clock' : 'info', 15)}<span>${order.status === 'pending' ? 'بانتظار قرار المورد. لا نعتبر الطلب مؤكدًا قبل قبوله.' : 'لا يوجد تواصل مباشر؛ الدفع والتسليم والنقص أو التالف تتم متابعتها عبر مسار Spary وشركات التوصيل المرتبطة به.'}</span></p><div class="merchant-commercial-actions"><button class="merchant-commercial-primary" type="button" data-action="go-market">اطلب صنفًا آخر${icon('chevron', 15)}</button><button class="merchant-commercial-secondary" type="button" data-action="close-supplier-order-detail">إغلاق</button></div>${privacy('لا يوجد إجراء لإثبات الاستلام أو تقييم المورد في الإصدار الأول.')}</section>`;
+    return `<div class="merchant-commercial-modal-backdrop" data-action="close-supplier-order-detail"></div><section class="merchant-commercial-sheet" role="dialog" aria-modal="true" aria-labelledby="supplier-order-detail-title"><div class="merchant-commercial-sheet__handle"></div><div class="merchant-commercial-sheet__head"><div><small>طلب توريد</small><h2 id="supplier-order-detail-title">طلب <span dir="ltr">${digits(order.id)}</span></h2></div><button class="merchant-commercial-sheet__close" type="button" data-action="close-supplier-order-detail" aria-label="إغلاق">${icon('x', 19)}</button></div><div class="merchant-commercial-status merchant-commercial-status--${meta.tone === 'good' ? '' : meta.tone === 'warm' ? 'warm' : meta.tone === 'error' ? 'error' : 'neutral'}">${icon(meta.icon, 13)}${meta.label}</div><p class="merchant-commercial-sheet__copy"><b>${esc(order.item)}</b> · ${esc(order.supplier)} · ${esc(order.area)}</p><div class="merchant-commercial-sheet__summary"><span>الكمية</span><b dir="ltr">${digits(order.qty)} قطع</b><span>الإجمالي التقديري</span><b dir="ltr">${money(order.total)} د.أ</b></div><p class="merchant-commercial-notice ${order.status === 'pending' ? 'merchant-commercial-notice--warm' : ''}">${icon(order.status === 'pending' ? 'clock' : 'info', 15)}<span>${order.status === 'pending' ? `بانتظار قرار المورد. أمامه ${SUPPLIER_RESPONSE_WINDOW_MINUTES} دقيقة للرد، ولا نعتبر الطلب مؤكدًا قبل قبوله.` : 'لا يوجد تواصل مباشر؛ الدفع والتسليم والنقص أو التالف تتم متابعتها عبر مسار Spary وشركات التوصيل المرتبطة به.'}</span></p><div class="merchant-commercial-actions"><button class="merchant-commercial-primary" type="button" data-action="go-market">اطلب صنفًا آخر${icon('chevron', 15)}</button><button class="merchant-commercial-secondary" type="button" data-action="close-supplier-order-detail">إغلاق</button></div>${privacy('لا يوجد إجراء لإثبات الاستلام أو تقييم المورد في الإصدار الأول.')}</section>`;
   };
   const supplierOrdersPage = () => {
     if (params.get('as') === 'customer' || state === 'permission' || state === 'unauthorized') return `${header('طلبات الموردين')}${runtime('permission')}`;
@@ -399,6 +478,9 @@
     if (action === 'supplier-open') return go(`../MER-13-merchant-supplier/index.html?supplier=${encodeURIComponent(id)}&from=merchant-suppliers`);
     if (action === 'supplier-directory-clear') { supplierDirectoryQuery = ''; return render(); }
     if (action === 'supplier-market-clear') { supplierMarketQuery = ''; return render(); }
+    if (action === 'supplier-market-filter-toggle') { supplierMarketFilterOpen = !supplierMarketFilterOpen; return render(); }
+    if (action === 'supplier-market-filter-close' || action === 'supplier-market-filter-apply') { supplierMarketFilterOpen = false; return render(); }
+    if (action === 'supplier-market-filter-reset') { supplierMarketAdvanced = { ...supplierMarketFilterDefaults }; supplierMarketFilter = 'all'; supplierMarketQuery = ''; supplierMarketFilterOpen = false; return render(); }
     if (action === 'supplier-market-filter') { supplierMarketFilter = button.dataset.value || 'all'; return render(); }
     if (action === 'supplier-detail-clear') { supplierDetailQuery = ''; return render(); }
     if (action === 'supplier-order') { supplierOrderProduct = id; return render(); }
@@ -416,7 +498,7 @@
     if (event.target.closest('#merchant-announcement-form') && event.target.name === 'description') { announcementDraft.description = event.target.value; const preview = app.querySelector('.merchant-ad-preview'); if (preview) preview.outerHTML = announcementPreview(); }
     if (event.target.closest('#merchant-offer-form') && ['product', 'price', 'ends'].includes(event.target.name)) syncOfferPreview(event.target.form);
     if (event.target.id === 'supplier-directory-search') { supplierDirectoryQuery = event.target.value; const list = app.querySelector('.merchant-supplier-directory-list'); if (list) { const filtered = supplierDirectory.filter(supplierDirectoryMatches); list.innerHTML = filtered.length ? filtered.map(supplierDirectoryCard).join('') : `<section class="merchant-commercial-empty merchant-supplier-directory-empty"><span>${icon('search', 29)}</span><h2>ما لقينا مورد مطابق</h2><p>جرّب اسم المورد أو نوع القطع بشكل مختلف.</p><button class="merchant-commercial-secondary" type="button" data-action="supplier-directory-clear">مسح البحث</button></section>`; } }
-    if (event.target.id === 'supplier-market-search') { supplierMarketQuery = event.target.value; const list = app.querySelector('.merchant-supplier-market-list'); if (list) { const filtered = supplierMarketFiltered(); list.innerHTML = filtered.length ? filtered.map(supplierCard).join('') : `<section class="merchant-commercial-empty"><span>${icon('search', 29)}</span><h2>ما لقينا قطعة مطابقة</h2><p>جرّب اسم القطعة أو رقم OEM مختلف.</p><button class="merchant-commercial-secondary" type="button" data-action="supplier-market-clear">مسح البحث</button></section>`; } }
+    if (event.target.id === 'supplier-market-search') { supplierMarketQuery = event.target.value; const list = app.querySelector('.merchant-supplier-market-list'); if (list) { const filtered = supplierMarketFiltered(); list.innerHTML = filtered.length ? filtered.map(supplierCard).join('') : `<section class="merchant-commercial-empty"><span>${icon('search', 29)}</span><h2>ما لقينا قطعة مطابقة</h2><p>جرّب اسم القطعة أو رقم OEM مختلف.</p><button class="merchant-commercial-secondary" type="button" data-action="supplier-market-clear">مسح البحث</button></section>`; const count = app.querySelector('.merchant-commercial-supplier-toolbar .merchant-commercial-toolbar__head > strong'); if (count) count.textContent = `${digits(filtered.length)} أصناف`; } }
     if (event.target.id === 'supplier-detail-search') { supplierDetailQuery = event.target.value; const supplier = supplierById(params.get('supplier')) || supplierDirectory[0]; const results = app.querySelector('#supplier-detail-results'); if (results) { const filtered = supplierProductsFor(supplier.id).filter(supplierProductMatches); results.innerHTML = supplierDetailRails(filtered); } }
   });
 
@@ -431,6 +513,7 @@
     }
     if (event.target.closest('#merchant-offer-form') && ['price', 'ends'].includes(event.target.name)) syncOfferPreview(event.target.form);
     if (event.target.id === 'merchant-ad-image-file' && event.target.files?.[0]) { const reader = new FileReader(); reader.onload = () => { announcementImage = String(reader.result || ''); render(); }; reader.readAsDataURL(event.target.files[0]); }
+    if (event.target.dataset.marketFilter) { supplierMarketAdvanced[event.target.dataset.marketFilter] = event.target.value || 'all'; render(); }
   });
 
   app.addEventListener('submit', event => {

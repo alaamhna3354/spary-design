@@ -136,6 +136,10 @@
 .media-tag--used{border-color:#c9dce9!important;background:var(--sp-color-tag-used-bg)!important;color:var(--sp-color-tag-used-ink)!important}
 .media-tag--agency{border-color:#b9d7bd!important;background:var(--sp-color-tag-agency-bg)!important;color:var(--sp-color-tag-agency-ink)!important}
 .media-tag--trader{border-color:#e3c6aa!important;background:var(--sp-color-tag-trader-bg)!important;color:var(--sp-color-tag-trader-ink)!important}
+.media-tag--first{border-color:#d4df8f!important;background:color-mix(in srgb,var(--sp-color-signal-lime) 30%,var(--sp-color-surface))!important;color:var(--sp-color-brand-charcoal)!important}
+.media-tag--baladi{border-color:#e4c5a5!important;background:color-mix(in srgb,var(--sp-color-warm) 16%,var(--sp-color-surface))!important;color:var(--sp-color-brand-charcoal)!important}
+.media-tag--warranty{border-color:color-mix(in srgb,var(--sp-color-brand-charcoal) 20%,var(--sp-color-line))!important;background:color-mix(in srgb,var(--sp-color-brand-charcoal) 8%,var(--sp-color-surface))!important;color:var(--sp-color-brand-charcoal)!important}
+.media-tag--universal{border-color:#b8cbd2!important;background:color-mix(in srgb,var(--sp-color-used-ink, #1e4354) 9%,var(--sp-color-surface))!important;color:var(--sp-color-brand-charcoal)!important}
 .media-tag--special{border-color:#ffffff4d!important;background:#111c20d9!important;color:var(--hero-text)!important}
 .offer-directory-card__tags>.media-tag{border-radius:999px;padding:5px 8px;backdrop-filter:none}
 @keyframes mediaTagShine{0%,58%{transform:skewX(-20deg) translateX(-44px);opacity:0}67%{opacity:.9}79%,100%{transform:skewX(-20deg) translateX(116px);opacity:0}}

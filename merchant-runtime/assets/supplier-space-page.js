@@ -99,7 +99,7 @@
     <button type="button" class="st-first-run__body supplier-order-empty-card" data-action="orders" aria-label="فتح طلبات التجّار"><span class="st-first-run__icon">${icons.bell}</span><span class="st-first-run__copy"><b>لا توجد طلبات بعد</b><p>كتالوجك جاهز لاستقبال الطلبات. سيظهر أول طلب هنا عند إرساله من تاجر مقبول.</p></span><span class="st-first-run__arrow">${icons.chevron}</span></button>
   </section>` : `<section class="section st-orders supplier-orders" aria-labelledby="supplier-focus-title">
     <div class="st-head"><div><span class="st-label">${icons.clipboard}طلبات التجّار</span><h2 id="supplier-focus-title">هناك <em>طلب يحتاج ردّك</em></h2></div><span class="st-count supplier-order-count"><b>1</b>طلب</span></div>
-    <p class="st-sub">راجع التوفّر خلال 15 دقيقة من أوقات العمل، ثم أكّد أو اعتذر قبل ما ينتقل القرار للتاجر.</p>
+    <p class="st-sub">راجع التوفّر خلال 60 دقيقة من أوقات العمل، ثم أكّد أو اعتذر قبل ما ينتقل القرار للتاجر.</p>
     <article class="so-card supplier-order-card">
       <div class="so-top"><span class="so-ring supplier-order-ring" style="--p:1"><b>1</b><small>جديد</small></span><div class="so-copy"><span class="so-no">طلب <span class="num">2048</span> · متجر المدى</span><b>طلب قطع غيار بالجملة</b><small>عمّان · 6 أصناف · 46 قطعة</small></div><span class="so-photo supplier-order-photo"><img src="../../assets/offer-shock.webp" alt="" loading="lazy"></span></div>
       <div class="so-foot"><span class="supplier-order-note">${icons.clock}<span>بانتظار ردّك</span></span><div class="so-acts"><button class="so-yes supplier-order-go" type="button" data-action="orders">راجع الطلب${icons.chevron}</button></div></div>
@@ -108,7 +108,7 @@
   const overview = () => `<section class="section st-pulse supplier-pulse" aria-labelledby="supplier-pulse-title">
     <span class="st-pulse-watermark supplier-pulse-watermark" aria-hidden="true">${icons.box}</span>
     <div class="st-pulse-head"><h2 id="supplier-pulse-title">نشاط <em>التوريد</em></h2></div>
-    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}عروض سارية</span><b class="num">3</b></div></div>
+    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}عروض سارية</span><b class="num">3</b></div><div class="st-stat st-stat--sales"><span>${icons.check}المبيعات</span><b><span class="num">18</span><small>طلب مكتمل</small></b></div></div>
   </section>`;
   const dashboard = () => `<main class="supplier-main">
     ${notice()}
@@ -173,7 +173,7 @@
     const action = button.dataset.action;
     if (action === 'retry') { state = 'loading'; announcement = 'جارٍ إعادة تحميل مساحة المورد'; render(); window.setTimeout(() => { state = 'default'; announcement = 'تم تحميل مساحة المورد'; render(); }, 650); return; }
     if (action === 'home') { app.querySelector('.supplier-screen')?.scrollTo?.({ top: 0, behavior: 'smooth' }); say('أنت في الصفحة الرئيسية للمورد.'); return; }
-    if (action === 'account') { route('../../../pages/SH-05-account/index.html?state=logged&from=supplier'); return; }
+    if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier'); return; }
     if (action === 'shop') { route(rootFor('customer')); return; }
     if (action === 'catalog') { route(`../SUP-03-supplier-catalog/index.html?from=supplier-space${state === 'empty' ? '&state=empty' : ''}`); return; }
     if (action === 'offers') { route('../SUP-06-supplier-offers/index.html?from=supplier-space'); return; }

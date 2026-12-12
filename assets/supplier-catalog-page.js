@@ -19,6 +19,19 @@
   let editorNameId = '';
   let editorCondition = 'new';
   let editorOriginality = 'commercial';
+  let catalogFilterOpen = false;
+  const catalogFilterFields = [
+    { key: 'category', label: 'الفئات', all: 'كل الفئات' },
+    { key: 'brand', label: 'الماركة', all: 'كل الماركات' },
+    { key: 'model', label: 'الموديل', all: 'كل الموديلات' },
+    { key: 'years', label: 'سنوات الصنع', all: 'كل السنوات' },
+    { key: 'manufacturer', label: 'الشركة المصنعة', all: 'كل الشركات' },
+    { key: 'authenticity', label: 'الأصالة', all: 'كل الخيارات' },
+    { key: 'condition', label: 'حالة القطعة', all: 'جديدة ومستعملة' },
+    { key: 'origin', label: 'بلد المنشأ', all: 'كل البلدان' }
+  ];
+  const catalogFilterDefaults = Object.fromEntries(catalogFilterFields.map(field => [field.key, 'all']));
+  let catalogAdvancedFilters = { ...catalogFilterDefaults };
   const catalogStorageKey = 'spary-supplier-catalog-products';
   const catalogToastKey = 'spary-supplier-catalog-toast';
   const takeCatalogToast = () => {
@@ -53,6 +66,7 @@
     wifi: '<path d="M3 8a14 14 0 0 1 18 0M6 12a9.5 9.5 0 0 1 12 0M9.5 16a5 5 0 0 1 5 0M12 20h.01"/><path d="M4 4 20 20"/>',
     alert: '<path d="M12 4 21 20H3L12 4Z"/><path d="M12 9v4M12 17h.01"/>',
     check: '<path d="m5 12 4.2 4.2L19 6.5"/>',
+    x: '<path d="m6 6 12 12M18 6 6 18"/>',
     cart: '<path d="M3 4h2l2.3 11.5h10.9L21 7H6.1M9 20.5h.01M18 20.5h.01"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
     store: '<path d="M4 10v10h16V10M3 5h18l-1 5H4L3 5ZM9 20v-6h6v6"/><path d="M4 10c0 1.3 1 2 2.2 2 1.2 0 2.1-.7 2.4-1.6.4.9 1.3 1.6 2.5 1.6s2.1-.7 2.5-1.6c.3.9 1.2 1.6 2.4 1.6 1.2 0 2.2-.7 2.2-2"/>',
     clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/>',
@@ -89,6 +103,54 @@
     const part = sourcePart(product) || { brand: 'Spary', oem: '', cars: product.customCars || 'توافق محفوظ في الملف', origin: '—', n: product.nameId || 'box', bg: 'tile' };
     return { ...part, brand: product.customBrand || part.brand, oem: product.customOem || part.oem, cars: product.customCars || part.cars };
   };
+  const supplierPartTagInfo = product => {
+    const part = partInfo(product);
+    const rawCondition = String(product.condition || part.cond || '').toLowerCase();
+    const condition = (rawCondition === 'used' || rawCondition === 'مستعملة') ? 'used' : 'new';
+    const rawAuth = String(product.originality || (part.auth === 'agency' ? 'original' : part.auth) || '').toLowerCase();
+    const auth = (rawAuth === 'agency' || rawAuth === 'وكالة') ? ['agency', 'وكالة', 'shield'] : (rawAuth === 'original' || rawAuth === 'أصلي') ? ['agency', 'أصلي', 'shield'] : ['commercial', 'trader', 'تجاري'].includes(rawAuth) ? ['trader', 'تجاري', 'store'] : (rawAuth === 'baladi' || rawAuth === 'local' || rawAuth === 'بلدي') ? ['baladi', 'بلدي', 'store'] : (rawAuth === 'aftermarket' || rawAuth === 'first' || rawAuth === 'nakhb' || rawAuth === 'نخب أول') ? (condition === 'used' ? ['baladi', 'بلدي', 'store'] : ['first', 'نخب أول', 'store']) : null;
+    const tags = [{ kind: condition, label: condition === 'new' ? 'جديدة' : 'مستعملة', icon: condition === 'new' ? 'tag' : 'clock' }];
+    if (auth) tags.push({ kind: auth[0], label: auth[1], icon: auth[2] });
+    const warranty = product.warranty || product.war || part.war || '';
+    if (warranty && warranty !== 'W_NONE' && warranty !== 'بلا كفالة' && warranty !== '—') tags.push({ kind: 'warranty', label: `كفالة ${warranty}`, icon: 'shield' });
+    if ((!part.mk && !part.md) || /قطعة عامة|كل السيارات|معظم السيارات|\bعام\b/.test(String(part.cars || ''))) tags.push({ kind: 'universal', label: 'قطعة عامة', icon: 'car' });
+    return tags;
+  };
+  const supplierPartTags = product => supplierPartTagInfo(product).map(tag => `<span class="supplier-catalog-product-tag supplier-catalog-product-tag--${tag.kind}">${ico(tag.icon, 11)}<span>${escText(tag.label)}</span></span>`).join('');
+  const catalogManufacturerByBrand = {
+    'Hyundai Mobis': 'Hyundai Mobis',
+    Sangsin: 'Sangsin Brake',
+    'Hi-Q': 'Hi-Q Products',
+    Toyota: 'Toyota Motor Corporation',
+    Depo: 'Depo Auto Parts',
+    Mando: 'HL Mando',
+    Koyorad: 'Koyorad',
+    'Liqui Moly': 'Liqui Moly GmbH',
+    'Bamboo Seat': 'Bamboo Seat',
+    Hyundai: 'Hyundai Mobis',
+    TYG: 'TYC Brother',
+    KYB: 'KYB Corporation'
+  };
+  const catalogPartYears = part => String(part.cars || '').match(/\d{4}[–-]\d{4}/)?.[0] || (String(part.cars || '').includes('عام') ? 'عام' : '');
+  const catalogPartModel = part => part.md || String(part.cars || '').match(/(?:هيونداي|تويوتا|كيا)\s+([^·\d]+)/)?.[1]?.trim() || (String(part.cars || '').includes('عام') ? 'عام' : '');
+  const catalogPartManufacturer = (product, part) => product.customManufacturer || part.manufacturer || catalogManufacturerByBrand[part.brand] || part.brand || '';
+  const catalogFixedFilterValues = { authenticity: ['أصلي', 'تجاري', 'نخب أول', 'بلدي'], condition: ['جديدة', 'مستعملة'] };
+  const catalogFieldValue = (product, field) => {
+    const part = partInfo(product);
+    if (field === 'category') return product.category;
+    if (field === 'brand') return part.brand;
+    if (field === 'model') return catalogPartModel(part);
+    if (field === 'years') return catalogPartYears(part);
+    if (field === 'manufacturer') return catalogPartManufacturer(product, part);
+    if (field === 'authenticity') return part.auth === 'agency' ? 'أصلي' : part.auth === 'trader' ? 'تجاري' : part.auth || '';
+    if (field === 'condition') return part.cond === 'used' ? 'مستعملة' : part.cond === 'new' ? 'جديدة' : part.cond || '';
+    if (field === 'origin') return part.origin;
+    return '';
+  };
+  const catalogFilterValues = field => catalogFixedFilterValues[field] || [...new Set(products.map(product => catalogFieldValue(product, field)).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ar'));
+  const catalogAdvancedCount = () => Object.values(catalogAdvancedFilters).filter(value => value !== 'all').length;
+  const catalogAdvancedActive = () => catalogAdvancedCount() > 0;
+  const catalogAdvancedMatches = product => Object.entries(catalogAdvancedFilters).every(([field, value]) => value === 'all' || catalogFieldValue(product, field) === value);
   const partImage = product => {
     const part = partInfo(product);
     if (part.pic) return `../../assets/${part.pic}`;
@@ -136,7 +198,7 @@
     const count = filteredProducts().length;
     return `<section class="supplier-catalog-toolbar" aria-labelledby="catalog-list-title">
       <div class="supplier-catalog-toolbar__head"><h2 id="catalog-list-title">كل القطع <em>واضحة.</em></h2><span class="supplier-catalog-total"><b>${digits(count)}</b><span>من ${digits(products.length)}</span></span></div>
-      <div class="supplier-catalog-controls"><label class="supplier-catalog-search">${ico('search', 18)}<input id="supplier-catalog-search" type="search" value="${escText(query)}" placeholder="ابحث باسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث في كتالوج المورد"></label><select id="supplier-catalog-sort" aria-label="ترتيب الكتالوج"><option value="recent" ${sort === 'recent' ? 'selected' : ''}>الأحدث</option><option value="price" ${sort === 'price' ? 'selected' : ''}>السعر الأقل</option><option value="discount" ${sort === 'discount' ? 'selected' : ''}>العرض أولًا</option></select></div>
+      <div class="supplier-catalog-controls"><label class="supplier-catalog-search">${ico('search', 18)}<input id="supplier-catalog-search" type="search" value="${escText(query)}" placeholder="ابحث باسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث في كتالوج المورد"></label><button type="button" class="supplier-catalog-filter-button" data-action="filter-toggle" aria-haspopup="dialog" aria-expanded="${catalogFilterOpen}">${ico('filter', 17)}<span>الفلاتر</span>${catalogAdvancedCount() || filter !== 'all' ? `<small>${digits(catalogAdvancedCount() + (filter !== 'all' ? 1 : 0))}</small>` : ''}</button></div>
       <div class="supplier-catalog-filters" role="tablist" aria-label="فلترة الكتالوج">${[['all', 'الكل'], ['published', 'منشورة'], ['hidden', 'مخفية'], ['discounted', 'عليها عرض']].map(([value, label]) => `<button type="button" role="tab" data-action="filter" data-value="${value}" aria-selected="${filter === value}">${label}<small>${digits(filterCount(value))}</small></button>`).join('')}</div>
     </section>`;
   };
@@ -146,7 +208,8 @@
     let list = products.filter(product => {
       if (filter === 'published' && product.status !== 'published') return false;
       if (filter === 'hidden' && product.status !== 'hidden') return false;
-      if (filter === 'discounted' && !isDiscounted(product)) return false;
+       if (filter === 'discounted' && !isDiscounted(product)) return false;
+       if (!catalogAdvancedMatches(product)) return false;
       if (!needle) return true;
       const part = partInfo(product);
       return [partName(product), part.brand, part.oem, part.cars, product.category].filter(Boolean).some(value => String(value).toLowerCase().includes(needle));
@@ -156,6 +219,13 @@
     return list;
   };
   const filterCount = value => value === 'all' ? products.length : value === 'discounted' ? products.filter(isDiscounted).length : products.filter(product => product.status === value).length;
+
+  const catalogFilterOptions = field => catalogFilterValues(field).map(value => `<option value="${escText(value)}"${catalogAdvancedFilters[field] === value ? ' selected' : ''}>${escText(value)}</option>`).join('');
+  const catalogFilterMarkup = () => catalogFilterFields.map(field => `<label><span>${field.label}</span><select id="supplier-catalog-filter-${field.key}" data-catalog-filter="${field.key}" aria-label="${field.label}"><option value="all">${field.all}</option>${catalogFilterOptions(field.key)}</select></label>`).join('');
+  const catalogFilterSheet = () => {
+    if (!catalogFilterOpen) return '';
+    return `<div class="supplier-catalog-filter-backdrop" data-action="filter-close"></div><section class="supplier-catalog-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="supplier-catalog-filter-title"><div class="supplier-catalog-filter-sheet__handle"></div><header class="supplier-catalog-filter-sheet__head"><div><small>تضييق الكتالوج</small><h2 id="supplier-catalog-filter-title">فلاتر القطع</h2></div><button type="button" data-action="filter-close" aria-label="إغلاق الفلاتر">${ico('x', 19)}</button></header><p class="supplier-catalog-filter-sheet__copy">اختَر الحقول نفسها المتاحة في بيانات القطعة، واترك أي حقل على «الكل» حتى لا يؤثر على النتائج.</p><div class="supplier-catalog-filter-sheet__grid">${catalogFilterMarkup()}</div><div class="supplier-catalog-filter-sheet__summary" role="status">${catalogAdvancedCount() ? `مفعّل ${digits(catalogAdvancedCount())} فلاتر` : 'ما في فلاتر إضافية مفعّلة'}</div><div class="supplier-catalog-filter-sheet__actions"><button type="button" data-action="filter-reset">مسح الكل</button><button type="button" data-action="filter-apply">عرض النتائج${ico('check', 16)}</button></div></section>`;
+  };
 
   const productCard = product => {
     const part = partInfo(product), status = productStatus(product);
@@ -168,6 +238,7 @@
       : `<div class="supplier-catalog-single-price"><span>سعر القطعة</span><b dir="ltr">${money(product.basePrice)} <small>د.أ / قطعة</small></b></div>`;
     return `<article class="sup-card supplier-catalog-product-card${product.status === 'hidden' ? ' is-hidden' : ''}" data-product-id="${product.id}">
       <span class="sup-photo supplier-catalog-product-photo"><img src="${partImage(product)}" alt="" loading="lazy">${offerLabel ? `<span class="sup-pct">${escText(offerLabel)}</span>` : ''}</span>
+      <div class="supplier-catalog-product-tags" aria-label="حالات القطعة">${supplierPartTags(product)}</div>
       <div class="supplier-catalog-product-body">
         <div class="supplier-catalog-product-topline"><span class="supplier-catalog-product-status supplier-catalog-product-status--${status.tone}">${ico(product.status === 'hidden' ? 'eyeOff' : 'check', 12)}${status.label}</span><span class="supplier-catalog-product-category">${escText(product.category)}</span></div>
         <b class="sup-name">${escText(partName(product))}</b>
@@ -247,6 +318,7 @@
     const focusValue = active?.dataset?.value;
     const selection = active?.id === 'supplier-catalog-search' ? [active.selectionStart, active.selectionEnd] : null;
     const editorWasOpen = Boolean(app.querySelector('.supplier-editor'));
+    const filterWasOpen = Boolean(app.querySelector('.supplier-catalog-filter-sheet'));
     const filterScroll = app.querySelector('.supplier-catalog-filters')?.scrollLeft || 0;
     const protectedView = isCustomerView || state === 'unauthorized';
     const runtimeData = {
@@ -260,13 +332,15 @@
     else if (state === 'empty') body = `<main class="supplier-catalog-main">${catalogIntro()}${privacyCallout()}${empty()}</main>`;
     else if (runtimeData[state]) body = runtime(runtimeData[state]);
     else body = `<main class="supplier-catalog-main">${state === 'review' ? `<aside class="supplier-catalog-notice supplier-catalog-notice--review">${ico('tag', 17)}<span><b>مراجعة العروض:</b> افتح صفحة العروض للتأكد من شرائح الكمية والأسعار والمدة والبونص قبل استقبال الطلبات.</span></aside>` : ''}${catalogIntro()}${privacyCallout()}${toolbar()}<div class="supplier-catalog-results">${catalogList()}</div></main>`;
-    app.innerHTML = `<div class="supplier-catalog-shell${protectedView ? ' is-protected' : ''}"><div class="supplier-catalog-scroll" ${editorId !== null ? 'inert' : ''}>${protectedView ? body : `${header()}${body}`}</div>${protectedView ? '' : dock()}${editor()}${toast ? `<div class="supplier-catalog-toast" role="status">${ico('check', 16)}${escText(toast)}</div>` : ''}<p class="supplier-catalog-sr-only" aria-live="polite">${escText(announcement)}</p></div>`;
+    app.innerHTML = `<div class="supplier-catalog-shell${protectedView ? ' is-protected' : ''}"><div class="supplier-catalog-scroll" ${editorId !== null || catalogFilterOpen ? 'inert' : ''}>${protectedView ? body : `${header()}${body}`}</div>${protectedView ? '' : dock()}${catalogFilterSheet()}${editor()}${toast ? `<div class="supplier-catalog-toast" role="status">${ico('check', 16)}${escText(toast)}</div>` : ''}<p class="supplier-catalog-sr-only" aria-live="polite">${escText(announcement)}</p></div>`;
     app.querySelector('.supplier-catalog-scroll').scrollTop = scrollTop;
     const filterStrip = app.querySelector('.supplier-catalog-filters');
     if (filterStrip) filterStrip.scrollLeft = filterScroll;
     const navigation = app.querySelector('.supplier-dock');
-    if (navigation) navigation.inert = editorId !== null;
-    if (editorId !== null && !editorWasOpen) {
+    if (navigation) navigation.inert = editorId !== null || catalogFilterOpen;
+    if (catalogFilterOpen && !filterWasOpen) {
+      app.querySelector('.supplier-catalog-filter-sheet [data-action="filter-close"]')?.focus({ preventScroll: true });
+    } else if (editorId !== null && !editorWasOpen) {
       clearTimeout(toastTimer);
       app.querySelector('.supplier-editor [data-action="close-editor"]')?.focus({ preventScroll: true });
     } else if (editorWasOpen && editorId === null) {
@@ -291,7 +365,8 @@
     results.innerHTML = catalogList();
     app.querySelector('.supplier-catalog-total b').textContent = digits(filteredProducts().length);
     app.querySelector('#supplier-catalog-search').value = query;
-    app.querySelector('#supplier-catalog-sort').value = sort;
+    const sortSelect = app.querySelector('#supplier-catalog-sort');
+    if (sortSelect) sortSelect.value = sort;
     app.querySelectorAll('[data-action="filter"]').forEach(button => {
       button.setAttribute('aria-selected', String(button.dataset.value === filter));
       button.querySelector('small').textContent = digits(filterCount(button.dataset.value));
@@ -299,11 +374,18 @@
   };
 
   app.addEventListener('keydown', event => {
-    if (editorId === null) return;
-    if (event.key === 'Escape') { editorId = null; render(); return; }
+    const activeSheet = catalogFilterOpen ? '.supplier-catalog-filter-sheet' : editorId !== null ? '.supplier-editor' : '';
+    if (!activeSheet) return;
+    if (event.key === 'Escape') {
+      if (catalogFilterOpen) catalogFilterOpen = false;
+      else editorId = null;
+      render();
+      return;
+    }
     if (event.key !== 'Tab') return;
-    const controls = [...app.querySelectorAll('.supplier-editor button, .supplier-editor input, .supplier-editor select, .supplier-editor textarea')].filter(node => !node.disabled && !node.hidden);
+    const controls = [...app.querySelectorAll(`${activeSheet} button, ${activeSheet} input, ${activeSheet} select, ${activeSheet} textarea`)].filter(node => !node.disabled && !node.hidden);
     const first = controls[0], last = controls[controls.length - 1];
+    if (!first || !last) return;
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
@@ -317,17 +399,23 @@
     }
   });
   app.addEventListener('change', event => {
-    if (event.target.id !== 'supplier-catalog-sort') return;
-    sort = event.target.value; refreshList();
+    if (event.target.dataset.catalogFilter) {
+      catalogAdvancedFilters[event.target.dataset.catalogFilter] = event.target.value || 'all';
+      render();
+      return;
+    }
+    if (event.target.id === 'supplier-catalog-sort') { sort = event.target.value; refreshList(); }
   });
   app.addEventListener('click', event => {
     const button = event.target.closest('[data-action],[data-editor-choice]');
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'filter') { filter = button.dataset.value; refreshList(); return; }
-    if (action === 'reset-filters') { filter = 'all'; query = ''; refreshList(); app.querySelector('[data-action="filter"][data-value="all"]')?.focus({ preventScroll: true }); return; }
+    if (action === 'reset-filters') { filter = 'all'; query = ''; sort = 'recent'; catalogAdvancedFilters = { ...catalogFilterDefaults }; refreshList(); app.querySelector('[data-action="filter"][data-value="all"]')?.focus({ preventScroll: true }); return; }
     if (action === 'clear-search') { query = ''; refreshList(); return; }
-    if (action === 'filter-toggle') { document.querySelector('.supplier-catalog-filters')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    if (action === 'filter-toggle') { catalogFilterOpen = true; render(); return; }
+    if (action === 'filter-close' || action === 'filter-apply') { catalogFilterOpen = false; render(); return; }
+    if (action === 'filter-reset') { filter = 'all'; query = ''; sort = 'recent'; catalogAdvancedFilters = { ...catalogFilterDefaults }; catalogFilterOpen = false; render(); return; }
     if (action === 'back' || action === 'home') { route('../SUP-02-supplier-space/index.html'); return; }
     if (action === 'notifications') { route('../SH-07-notifications/index.html?from=header&role=supplier'); return; }
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier-catalog'); return; }

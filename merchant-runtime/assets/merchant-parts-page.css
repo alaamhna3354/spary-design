@@ -831,3 +831,20 @@
   .merchant-part-card__footer>div{width:100%}
   .merchant-part-action{flex:1;justify-content:center}
 }
+
+/* Part metadata: keep all add-form states visible without crowding the copy. */
+.merchant-part-card__visual{display:block;flex:0 0 96px;min-width:0}
+.merchant-part-card__visual .merchant-part-card__media{width:96px}
+.merchant-part-card__tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;direction:rtl}
+.merchant-part-card__tags .media-tag{position:relative;display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:4px 5px;border:1px solid var(--sp-color-line);border-radius:7px;background:var(--sp-color-soft-surface);color:var(--sp-color-text);font-size:8px;font-weight:700;line-height:1.2;white-space:nowrap}
+.merchant-part-card__tags .media-tag>svg{width:10px;height:10px;flex:none}
+.merchant-part-card__tags .media-tag--new{background:var(--sp-color-tag-new-bg);color:var(--sp-color-tag-new-ink)}
+.merchant-part-card__tags .media-tag--used{background:var(--sp-color-tag-used-bg);color:var(--sp-color-tag-used-ink)}
+.merchant-part-card__tags .media-tag--agency{background:var(--sp-color-tag-agency-bg);color:var(--sp-color-tag-agency-ink)}
+.merchant-part-card__tags .media-tag--trader{background:var(--sp-color-tag-trader-bg);color:var(--sp-color-tag-trader-ink)}
+.merchant-part-card__tags .media-tag--first{background:color-mix(in srgb,var(--sp-color-signal-lime) 30%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--baladi{background:color-mix(in srgb,var(--sp-color-warm) 16%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--warranty{background:color-mix(in srgb,var(--sp-color-brand-charcoal) 8%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--universal{background:color-mix(in srgb,#1e4354 9%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
+.merchant-part-card__tags .media-tag--special{background:var(--sp-color-brand-charcoal);color:var(--sp-color-hero-text)}
+@media(max-width:360px){.merchant-part-card__visual,.merchant-part-card__visual .merchant-part-card__media{flex-basis:80px;width:80px}.merchant-part-card__tags .media-tag{font-size:7px;padding-inline:4px}}
