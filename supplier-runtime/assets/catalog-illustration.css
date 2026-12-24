@@ -1,0 +1,10 @@
+.catalog-illustration { position: absolute; inset: 0; display: grid; place-items: center; background: #e7edf3; }
+.catalog-illustration::before { content: ""; height: 100%; aspect-ratio: 1; background: url("parts/supply-catalog-grid.png") var(--tile-position) / 300% 300% no-repeat; }
+.catalog-illustration small { position: absolute; bottom: 8px; left: 8px; padding: 3px 7px; border-radius: 8px; background: #ffffffd9; color: var(--brand); font-size: 9px; }
+.sup-photo:has(.catalog-illustration)::after { content: none; }
+.catalog-illustration.is-unavailable { padding: 3px; text-align: center; font-size: 11px; line-height: 1.5; color: #34444f; }
+.catalog-illustration.is-unavailable::before { content: none; }
+.cart-item--wholesale .cart-item__image { position: relative; overflow: hidden; }
+.cart-item--wholesale .cart-item__image .catalog-illustration::before { width: 100%; height: auto; }
+.cart-item--wholesale .cart-item__image img { width: 100%; height: 100%; object-fit: cover; }
+.merchant-supplier-order-card__media { position: relative; }

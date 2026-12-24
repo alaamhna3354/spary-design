@@ -1,0 +1,30 @@
+/* Listing fields are shared by editors and never style the public catalogue. */
+[data-listing-details] { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:9px }
+.ld-brand { margin-top:14px }
+[data-listing-details] :is(label,button,select,input,summary) { font:inherit; font-size:12px; color:var(--text); line-height:1.75 }
+[data-listing-details] :is(button,select,summary,label) { cursor:pointer }
+[data-listing-details] :is(button,summary) { min-height:46px; border:0; background:none }
+[data-listing-details] :is(select,input:not([type=checkbox]),.ld-button) { min-height:48px; min-width:0; max-width:100%; width:100%; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:7px 10px }
+[data-listing-details] :is(button,select,input,summary):focus-visible { outline:3px solid #56849a; outline-offset:2px; scroll-margin-block:86px 26px }
+[data-listing-details] small { font-weight:400; line-height:1.8; font-size:11px; color:var(--muted); overflow-wrap:anywhere }
+[data-listing-details] h2 { font-size:17px; font-weight:700 }
+[data-listing-details] h3 { display:flex; justify-content:space-between; align-items:center; font-size:14px }
+[data-listing-details] bdi { overflow-wrap:anywhere }
+[data-listing-details] label { display:grid; gap:6px; min-width:0; grid-template-columns:minmax(0,1fr); font-weight:600 }
+.ld-brand .ld-button,#listing-brand-options button { display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:start }
+.ld-chooser { border:1px solid var(--line); padding:10px; border-radius:14px; min-width:0 }
+#listing-brand-options { max-height:248px; overflow-y:auto; overscroll-behavior:contain; margin-top:6px; padding:4px }
+#listing-brand-options button { width:100%; border-bottom:1px solid var(--line); padding:7px 9px }
+#listing-brand-options button[aria-pressed=true] { background:var(--soft); font-weight:700; border-radius:10px }
+#listing-brand-options .ld-create { display:block; text-align:center; background:var(--brand); color:var(--hero-text); border-radius:12px; font-weight:600; overflow-wrap:anywhere }
+#listing-brand-options p { color:var(--muted); font-size:11px; line-height:1.8 }
+.ld-extra { background:var(--soft); border-radius:12px; padding-inline:12px }
+.ld-extra summary { display:list-item; line-height:46px; font-weight:600 }
+.ld-extra label,.merchant-editor-special { display:flex; gap:10px; min-height:46px; align-items:center; font-weight:500 }
+.ld-extra label { border-top:1px solid var(--line) }
+.ld-extra input,.merchant-editor-special input { accent-color:var(--brand); width:20px; height:20px; flex:none; cursor:pointer }
+.ld-specs { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); gap:12px; border-top:1px solid var(--line); margin-top:6px; padding-top:13px }
+.ld-fixed { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--text) }
+.ld-fixed b { padding:5px 9px; background:var(--soft); border-radius:9px }
+.merchant-editor-special { margin-block:14px; padding:9px 12px; background:var(--soft); border-radius:14px; cursor:pointer; line-height:1.75; font-size:12px; font-weight:600 }
+.merchant-editor-special small { display:block; font-weight:400; color:var(--muted); font-size:11px }

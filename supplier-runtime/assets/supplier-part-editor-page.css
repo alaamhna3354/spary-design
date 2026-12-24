@@ -1,0 +1,19 @@
+.supplier-part-editor-app .supplier-editor-merchant-header button { min-width:44px; min-height:44px; }
+.supplier-part-editor-shell .merchant-editor-form,
+.supplier-part-editor-shell .merchant-editor-tab-panel { grid-template-columns:minmax(0,1fr); }
+.supplier-part-editor-shell .merchant-editor-form button { font-family:inherit; }
+.supplier-part-editor-shell .merchant-editor-form :disabled { cursor:not-allowed; opacity:.68; }
+.supplier-part-editor-shell .merchant-editor-tabs .merchant-editor-tab { scroll-margin-block-start:8px; }
+.supplier-part-editor-shell .merchant-editor-actions__buttons button { font-size:12px; padding-inline:6px; }
+.supplier-part-editor-shell .se-check { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:12px; cursor:pointer; }
+.supplier-part-editor-shell .se-check input { width:19px; accent-color:var(--brand); }
+.supplier-part-editor-shell .se-reference { display:flex; align-items:center; gap:12px; font-size:12px; padding:12px; background:var(--surface); border-radius:14px; }
+.supplier-part-editor-shell .se-reference>:first-child { flex:none; width:64px; height:64px; object-fit:contain; }
+.supplier-part-editor-shell .merchant-save .merchant-editor-field { margin:0; }
+.supplier-part-editor-shell .supplier-editor-error { margin-bottom:12px; }
+.supplier-part-editor-shell .merchant-editor-card>h2 { font-size:16px; }
+.supplier-part-editor-shell .merchant-editor-card { min-width:0; overflow-wrap:anywhere; }
+.supplier-part-editor-shell .merchant-editor-field select { text-overflow:ellipsis; }
+.supplier-part-editor-shell .listing-option { text-align:start; }
+.supplier-part-editor-shell .listing-summary .listing-source { line-height:1.9; }
+.supplier-part-editor-shell input[readonly] { background:var(--soft); color:var(--muted); cursor:default; }

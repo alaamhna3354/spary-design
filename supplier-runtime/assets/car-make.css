@@ -1,0 +1,17 @@
+.make-emblem{display:grid;place-items:center;flex:none}
+.make-emblem em,.make-symbol{grid-area:1/1}
+.make-emblem em{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:-.2px}
+.make-emblem .make-symbol{display:none;width:var(--make-size,24px);height:var(--make-size,24px);object-fit:contain}
+.make-emblem.has-symbol .make-symbol{display:block}
+.make-emblem.has-symbol em{display:none}
+.make-emblem.pick-logo{--make-size:28px}
+.make-emblem.make-mark{--make-size:20px}
+.make-emblem.my-car-vehicle-mark{--make-size:36px}
+.make-emblem:is(.pick-logo,.my-car-vehicle-mark) em{font-size:16px}
+.make-emblem:is(.mycar-logo,.garage-logo,.my-car-brand-mark,.my-car-vehicle-mark){color:var(--signal,var(--sp-color-signal-lime))}
+.make-emblem:is(.mycar-logo,.garage-logo,.my-car-brand-mark,.my-car-vehicle-mark) .make-symbol,
+.make-item[aria-pressed=true] .make-symbol{filter:invert(93%) sepia(43%) saturate(812%) hue-rotate(15deg) brightness(107%)}
+.pick-option[aria-pressed=true] .make-emblem{color:var(--signal-ink)}
+:root[data-theme=dark] .make-emblem:is(.pick-logo,.make-mark) .make-symbol{filter:invert(1)}
+:root[data-theme=dark] .pick-option[aria-pressed=true] .make-emblem{color:var(--signal)}
+:root[data-theme=dark] .make-item[aria-pressed=true] .make-symbol{filter:none}

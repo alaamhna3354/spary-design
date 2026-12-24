@@ -1,0 +1,103 @@
+.review-panel {
+  flex: none;
+  width: 346px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px 12px 14px;
+  color: var(--text);
+}
+.review-heading, .review-stage__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.review-heading h1 { font-size: 22px; margin: 0; }
+.review-panel .roles { width: 100%; color: inherit; position: static; background: transparent; padding: 0; }
+.review-panel .roles-kicker, .review-panel label {
+  display: block;
+  font-size: 12px;
+  margin: 8px 0;
+  color: var(--good);
+  font-weight: 700;
+}
+.review-panel .roles-title, #review-close, #review-tools { display: none; }
+.review-panel .roles-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.review-panel .roles-list button {
+  min-height: 50px;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  justify-content: start;
+  white-space: normal;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+}
+.review-panel .role-ico { display: grid; flex: none; width: 28px; height: 28px; }
+.review-panel .role-ico svg { width: 16px; height: 16px; }
+.review-panel .role-copy b { font-size: 11px; line-height: 1.6; white-space: normal; }
+.review-panel .role-copy small { display: none; }
+.review-panel .roles-list button[aria-pressed=true] { background: var(--brand);color: var(--hero-text); }
+.review-panel .roles-list button[aria-pressed=true] .role-ico { background: var(--signal); color: var(--signal-ink); }
+.review-panel :is(select,button,a):focus-visible, .review-stage__meta button:focus-visible {
+  outline: 3px solid var(--good);
+  outline-offset: 2px;
+}
+.flow-reviewer, .page-catalog { border-top: 1px solid color-mix(in srgb,var(--brand) 16%,transparent); margin-top: 14px; padding-top: 4px; }
+.review-panel select, .review-panel button, .review-stage__meta button, .page-catalog__open {
+  border-radius: 11px;
+  font: 600 12px/1.65 "Noto Kufi Arabic",Tahoma,sans-serif;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 5px 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.review-panel select { width: 100%; text-overflow: ellipsis; }
+#flow-summary { font-size: 13px; font-weight: 700; margin: 10px 0 0; }
+#flow-status { font-size: 12px; margin: 6px 0; line-height: 1.8; }
+#flow-steps { display: grid; gap: 4px; }
+#flow-steps button { display: flex; width: 100%; justify-content: space-between; align-items: center; text-align: start; gap: 6px; }
+#flow-steps button bdi { font: 700 11px Arial,sans-serif; flex: none; }
+#flow-steps button:disabled { cursor: default; color: var(--warm,#83451a); background: var(--soft); }
+#flow-steps button[aria-current=page] { background: var(--brand); color: var(--hero-text); }
+.review-stage { display: flex; flex-direction: column; flex: none; width: 412px; gap: 6px; }
+.review-stage .device { width: 100%; height: min(900px,calc(100dvh - 86px)); min-height: 0; }
+.review-stage__meta { color: var(--text); height: 44px; }
+.review-stage__meta span { font: 700 11px Arial,sans-serif; color: var(--muted); }
+.review-stage__meta b { font-size: 12px; line-height: 1.5; text-align: center; }
+.review-stage__meta button[hidden], .page-preview-frame[hidden], .device.is-page-preview #app { display: none; }
+.page-preview-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--paper); }
+html.frame-mode :is(.review-panel,.review-stage__meta,.review-stage__notice) { display: none; }
+html.frame-mode .review-stage { display: block; width: 100%; max-width: none; }
+html.frame-mode .device { height: 100dvh; min-height: 0; }
+@media(min-width:721px) {
+  .presentation { gap: clamp(12px, 5vw, 64px); padding: 16px; }
+}
+@media(min-width:721px) and (max-width:880px) {
+  .review-stage { width: min(390px,calc(100vw - 352px)); }
+  .presentation { gap: 16px; }
+  .review-panel { width: 302px; }
+}
+@media(max-width:720px) {
+  .review-stage { max-width: 480px; width: 100%; margin: auto; gap: 0; }
+  .review-stage__meta { padding-inline: 5px; gap: 5px; background: var(--canvas); height: 50px; }
+  .review-stage__meta b { font-size: 11px; }
+  .review-stage__meta button { font-size: 11px; padding: 4px 7px; }
+  #review-tools, #review-close { display: block; color: var(--hero-text); background: var(--brand); }
+  .review-stage .device { height: calc(100dvh - 50px); }
+  .review-panel { display: none; position: fixed; inset: 0; z-index: 50; width: 100%; max-width: 480px; margin: auto; max-height: 100dvh; background: var(--canvas); padding: 0 12px 16px; }
+  .review-panel.is-open { display: block; }
+  .review-heading { position: sticky; top: 0; z-index: 1; padding-block: 6px; background: var(--canvas); }
+  .review-panel select { font-size: 12px; }
+  .review-panel .role-copy b { font-size: 11px; }
+}
+@media(max-width:360px) {
+  .review-panel .role-ico { display: none; }
+}
