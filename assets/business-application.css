@@ -1,0 +1,22 @@
+#application-tools:not(:empty) {display:grid;gap:8px;margin:12px 0;padding:16px;border:1px solid var(--sp-color-line);border-radius:16px}
+#application-tools button,#application-tools summary {display:block;min-height:44px;width:100%;margin-block:5px;padding:8px;border:0;border-radius:12px;background:var(--sp-color-soft-surface);color:var(--sp-color-text);font:inherit;cursor:pointer}
+.ba-dialog {width:min(calc(100vw - 28px),380px);max-height:85dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:20px;padding:18px;font:inherit;color:var(--sp-color-text);background:var(--sp-color-surface)}
+.ba-dialog::backdrop {background:#0d191eb5}
+.ba-dialog h2 {font-size:18px;margin:0}
+.ba-dialog p,.ba-assign {font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.ba-dialog button,.merchant-panel>.merchant-primary {width:100%;margin-top:12px}
+.ba-legal {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;margin-top:12px;min-height:46px;background:var(--sp-color-soft-surface);color:var(--sp-color-text);font-size:13px;border:0;border-radius:12px;cursor:pointer}
+.merchant-application-app button,.merchant-application-app .merchant-terms,.ba-dialog button {min-width:44px;min-height:44px}
+.merchant-application-app .merchant-specialty-option {min-height:50px;gap:6px;padding:8px}
+.merchant-application-app .merchant-document-row__copy span,.merchant-application-app .merchant-specialty-option__copy strong,.merchant-application-app .merchant-summary__row b {white-space:normal;overflow-wrap:anywhere}
+.merchant-application-app .merchant-document-row__action {flex:none;padding-inline:9px}
+.merchant-application-app .merchant-summary__row span {flex:none}
+.merchant-application-app .merchant-actions button {flex:1;min-width:0;padding:10px 6px;white-space:normal}
+.merchant-application-app .merchant-terms {align-items:center;cursor:pointer}
+.merchant-application-app input[type=checkbox]{width:24px;height:24px}
+.merchant-application-app .merchant-terms,.merchant-application-app .merchant-field__hint,.merchant-application-app .merchant-footnote {font-size:12px;line-height:1.85}
+.merchant-application-app .merchant-panel__meta {line-height:1.7;max-width:45%;white-space:normal}
+.merchant-application-app .merchant-state-panel h2 {overflow-wrap:anywhere}
+.merchant-application-app button:focus-visible,.merchant-application-app [tabindex="-1"]:focus-visible,#application-tools button:focus-visible {outline:2px solid #228391;outline-offset:2px;border-radius:10px}
+
+.page-preview__notes .legal-state-nav a,.page-preview__notes .page-preview__links a {display:inline-flex;align-items:center;min-height:44px;min-width:44px;box-sizing:border-box}

@@ -14,10 +14,22 @@
   }
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 
+  // The shared account renderer lives at the public site root.
+  document.addEventListener('click', event => {
+    if (!event.target.closest('button[data-action="account"]')) return;
+    event.stopImmediatePropagation();
+    const account = new URL('../../../index.html', location.href);
+    account.search = new URLSearchParams({
+      screen:'account', frame:'1', embedded:'1', state:'logged',
+      persona:'customer-supplier', mode:'supplier', from:'supplier'
+    });
+    location.assign(account);
+  }, true);
+
   // The app recreates the dock and role picker on each render.
   const blocked = [
     'button[data-role]:not([data-role="supplier"])',
-    'button[data-action="shop"]', 'button[data-action="account"]',
+    'button[data-action="shop"]',
     'button[data-action="role-toggle"]', 'button[data-action="role-select"]'
   ].join(',');
   const disable = root => {
@@ -31,8 +43,7 @@
   const style = document.createElement('style');
   style.textContent = `
     .notification-role-switcher__affordance, .notification-role-switcher__hint {display:none}
-    button[data-role]:disabled, button[data-action="shop"]:disabled,
-    button[data-action="account"]:disabled {opacity:.4; cursor:not-allowed}
+    button[data-role]:disabled, button[data-action="shop"]:disabled {opacity:.4; cursor:not-allowed}
   `;
   document.head.append(style);
 })();

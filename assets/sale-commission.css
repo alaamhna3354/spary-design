@@ -1,0 +1,32 @@
+.sale-commission {
+  border:1px solid var(--line,#d9e2dd);
+  border-radius:17px;
+  background:#fff;
+  color:#111c20;
+  text-align:start;
+  padding:0 15px;
+}
+.sale-commission summary {
+  cursor:pointer;
+  padding-block:12px;
+  min-height:48px;
+  font-size:14px;
+  line-height:1.75;
+  font-weight:700;
+}
+.sale-commission summary::marker {color:#356853}
+.sale-commission summary:focus-visible {outline:3px solid #356853;outline-offset:2px}
+.sale-commission__body {
+  display:grid;
+  gap:10px;
+  padding-bottom:16px;
+  color:#34443f;
+  font-size:13px;
+  line-height:1.8;
+  text-align:start;
+}
+.sale-commission__body p,.sale-commission__body dl,.sale-commission__body dd {margin:0}
+.sale-commission__body dl {padding:8px 12px;border-radius:12px;background:#f4f6ef}
+.sale-commission__body dl div {display:flex;justify-content:space-between;gap:8px;padding-block:4px}
+.sale-commission__body dl div:last-child {border-top:1px solid #cdd7c9;font-weight:700;color:#194d37}
+.sale-commission__body dd {white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}

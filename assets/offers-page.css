@@ -30,6 +30,8 @@
 .offer-directory-card__body{display:grid;gap:8px;padding:16px 15px 13px}
 .offer-directory-card__eyebrow{display:inline-flex;align-items:center;gap:5px;color:var(--good);font-size:10px;font-weight:600}
 .offer-directory-card__eyebrow svg{color:var(--brand)}
+.offer-directory-card__eyebrow:has(.product-card__oem){display:flex;flex-wrap:wrap}
+#offer-search-sheet [data-part-search]{text-align:right}
 .offer-directory-card__body h2{font-size:18px;line-height:1.4;font-weight:600;letter-spacing:-.2px}
 .offer-directory-card__fit{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;line-height:1.6}
 .offer-directory-card__fit svg{flex:none;color:var(--brand)}
@@ -74,3 +76,29 @@
 @keyframes offerShimmer{to{background-position:-220% 0}}
 @media(max-width:360px){.offers-page-body{padding-inline:12px}.offer-directory-card__media{height:164px}.offer-directory-card__body{padding-inline:13px}.offer-directory-card__actions{padding-inline:13px}.offer-directory-card__price b{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.offer-directory-card,.offer-skeleton{animation:none}.offer-directory-card__media img{transition:none}}
+
+/* CUS-04 keeps the shop and its rating together, before the add action. */
+.offers-list--restored .offer-directory-card{animation:none}
+.offers-page-body .offer-directory-card__shop{font-size:12px;line-height:1.7;color:var(--text);align-items:flex-start}
+.offers-page-body .offer-directory-card__shop>svg{flex:none;margin-top:3px}
+.offers-page-body .offer-directory-card__shop span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible}
+.offers-page-body .offer-directory-card__shop b{flex:none;align-self:flex-start}
+.offers-page-body .offer-directory-card__discount{gap:4px}
+.offers-page-body .offer-directory-card__price{flex-wrap:wrap}
+.offers-page-body .offer-directory-card__ends{font-size:11px;line-height:1.7}
+.offers-page-body .offer-directory-card__body{grid-template-columns:minmax(0,1fr)}
+.offers-page-body .offer-directory-card__body h2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.offers-page-body .offer-directory-card__open:focus-visible{outline-offset:-4px;border-radius:24px}
+.offers-page-body .offer-directory-card__media:has(.is-unavailable)::after{content:none}
+.offers-page-body .offer-directory-card__media .is-unavailable{font-size:13px}
+.offers-page-body .offer-directory-card__tags .media-tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+#screen:has(.offers-list--restored){overflow-anchor:none}
+#offer-search-sheet .mycar-chip .mycar-text b{white-space:normal;line-height:1.6;text-wrap:balance;overflow-wrap:anywhere}
+@media(max-width:370px){
+ #offer-search-sheet .mycar-chip{gap:6px;padding-inline:8px}
+ #offer-search-sheet .mycar-logo{width:34px;height:34px}
+ #offer-search-sheet .mycar-go{padding-inline:7px;gap:0}
+ #offer-search-sheet .mycar-go svg{display:none}
+ #offer-search-sheet .mycar-edit{width:48px}
+}

@@ -20,6 +20,11 @@
 .system-states-app::-webkit-scrollbar { display: none; }
 .system-states-app *, .system-states-app *::before, .system-states-app *::after { box-sizing: border-box; }
 .system-states-app button { font: inherit; -webkit-tap-highlight-color: transparent; }
+.system-states-app button { min-width:44px; min-height:44px }
+.system-state-panel .region-field { display:grid; width:100%; gap:6px; margin:14px 0; text-align:start; font-weight:600 }
+.region-field select { border:1px solid #c9d0ce; border-radius:12px; background:white; min-height:48px; color:inherit; font:inherit; width:100%; min-width:0; padding:6px 12px }
+.region-field select:focus-visible { outline:var(--sp-focus-ring); outline-offset:3px }
+.system-state-panel .region-field + .region-field { margin-bottom:18px }
 .system-states-app button:focus-visible { outline: var(--sp-focus-ring); outline-offset: 3px; }
 .system-states-app .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 

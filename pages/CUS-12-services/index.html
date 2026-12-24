@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — دليل الخدمات</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة دليل الخدمات">
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device">
+        <iframe id="services-frame" title="معاينة شاشة دليل الخدمات"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const source=new URLSearchParams(location.search);
+    const target=new URL('../../index.html?screen=services&frame=1&v=20261218-services',location.href);
+    for(const key of ['type','area','gov','state','persona','mode','from']){
+      if(source.getAll(key).length===1)target.searchParams.set(key,source.get(key));
+    }
+    document.getElementById('services-frame').src=target.href;
+  </script>
+</body>
+</html>

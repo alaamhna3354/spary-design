@@ -1,0 +1,23 @@
+/* Optional compatibility question on a used listing, and its single seller reply. */
+.listing-inquiry, .inquiry-list {display:grid;gap:10px;min-width:0;text-align:start;direction:rtl}
+.listing-inquiry {background:var(--sp-color-surface,#fff);color:var(--sp-color-text,#122226);border:1px solid var(--sp-color-line,#dce4dc);border-radius:18px;padding:15px;line-height:1.75}
+.listing-inquiry h3,.listing-inquiry p,.inquiry-list h2 {margin:0;overflow-wrap:anywhere}
+.listing-inquiry h3,.inquiry-list h2 {font-size:15px;line-height:1.7;font-weight:750}
+.listing-inquiry p {font-size:12px}
+.listing-inquiry p:last-child,.listing-inquiry .inquiry-article {color:var(--sp-color-muted,#465b58);font-size:11px}
+.listing-inquiry .inquiry-car {padding:7px 10px;border-radius:10px;background:var(--sp-color-soft-surface,#eff2ea);font-weight:650}
+.listing-inquiry .inquiry-response {display:flex;gap:8px;align-items:center}
+.listing-inquiry .inquiry-response strong {padding:3px 10px;border-radius:10px;background:var(--sp-color-soft-surface,#eff2ea)}
+.listing-inquiry[data-inquiry-status="no"] .inquiry-response strong {background:var(--sp-color-brand-charcoal,#111e22);color:var(--sp-color-hero-text,#fff)}
+.listing-inquiry .inquiry-actions {display:flex;gap:7px;flex-wrap:wrap}
+.listing-inquiry button {font:inherit;font-size:12px;font-weight:650;line-height:1.55;border:1px solid var(--sp-color-line,#dce4dc);border-radius:12px;background:var(--sp-color-surface,#fff);color:var(--sp-color-text,#122226);min-width:44px;min-height:46px;padding:8px;flex:1 0 auto}
+.listing-inquiry button[data-inquiry-ask],.listing-inquiry button[data-inquiry-login],.listing-inquiry button:only-child,.listing-inquiry button[data-inquiry-cancel] {border-color:transparent;background:var(--sp-color-brand-charcoal,#111e22);color:var(--sp-color-hero-text,#fff)}
+.listing-inquiry button:focus-visible,.listing-inquiry:focus-visible {outline:var(--sp-focus-ring,2px solid currentColor);outline-offset:2px}
+.listing-inquiry [role=alert] {color:var(--sp-color-danger,#9c3525)}
+.listing-inquiry.inquiry-warning {padding:0;border:none;background:transparent}
+.inquiry-list {padding-bottom:84px}
+[data-inquiry-status] {margin-top:16px}
+.inquiry-dialog {width:min(400px,calc(100% - 32px));max-height:90dvh;margin:auto;border:none;border-radius:22px;padding:20px;background:var(--sp-color-surface,#fff);color:var(--sp-color-text,#122226);font:inherit}
+.inquiry-dialog::backdrop {background:#111e2290;backdrop-filter:blur(3px)}
+.inquiry-dialog h2 {font-size:18px;line-height:1.7;margin:0 0 14px}
+.inquiry-read-error {padding:12px;background:var(--sp-color-surface,#fff);color:var(--sp-color-danger,#9c3525)}

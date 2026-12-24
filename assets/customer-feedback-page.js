@@ -1,206 +1,305 @@
-(function () {
+(function(){
   'use strict';
-
-  const params = new URLSearchParams(location.search);
-  const allowedStates = ['default', 'rating', 'rated', 'complaint', 'escalate', 'submitted', 'responded', 'faq', 'guest', 'empty', 'not-eligible', 'loading', 'error', 'offline'];
-  const orderItems = [
-    { id: 1, merchant: 'nash' },
-    { id: 2, merchant: 'saleem' },
-    { id: 13, merchant: 'saleem' },
-  ];
-  const merchants = {
-    nash: { name: 'مركز النشامى لقطع الكوري', area: 'عمّان — رأس العين' },
-    saleem: { name: 'قطع غيار أبو سليم', area: 'عمّان — ماركا' },
-  };
-  const complaintReasons = [
-    { id: 'not-resolved', label: 'مشكلة لم تُحل', copy: 'تواصلت مع المتجر وبقيت المشكلة.' },
-    { id: 'item-issue', label: 'مشكلة في القطعة أو الطلب', copy: 'أحتاج متابعة من الإدارة على تفاصيل الطلب.' },
-    { id: 'experience', label: 'تجربة التعامل', copy: 'أريد إبلاغ الإدارة عن طريقة المعالجة.' },
-  ];
-  let state = allowedStates.includes(params.get('state')) ? params.get('state') : 'default';
-  let selectedMerchant = Object.prototype.hasOwnProperty.call(merchants, params.get('merchant')) ? params.get('merchant') : 'nash';
-  let selectedRating = 0;
-  let selectedReason = '';
-  let complaintText = '';
-  const app = document.querySelector('#feedback-app');
-
-  const safe = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const icon = (name, size = 20) => ic(name, size);
-  const product = id => L.find(item => item.id === id);
-  const productTitle = item => nm(item.n).name;
-  const productImage = item => item.pic ? `../../assets/${item.pic}` : img(nm(item.n).img, item.bg, item.id);
-  const itemsFor = merchant => orderItems.filter(item => item.merchant === merchant);
-  const merchantOf = key => merchants[key] || merchants.nash;
-
-  const updateUrl = nextState => {
-    const next = new URL(location.href);
-    next.searchParams.set('state', nextState);
-    if (['rating', 'rated', 'complaint', 'escalate', 'submitted', 'responded'].includes(nextState)) next.searchParams.set('merchant', selectedMerchant);
-    else next.searchParams.delete('merchant');
-    history.replaceState({}, '', next);
-  };
-  const go = path => location.assign(path);
-  const setState = nextState => {
-    state = nextState;
-    if (nextState !== 'rating') selectedRating = 0;
-    if (!['complaint', 'escalate', 'submitted', 'responded'].includes(nextState)) selectedReason = '';
-    updateUrl(nextState);
-    render();
-    if (app) app.scrollTop = 0;
-  };
-
-  function stateMeta() {
-    const values = {
-      default: { label: 'التقييم مفتوح', hint: 'بعد التسليم', tone: 'good', icon: 'star' },
-      rating: { label: 'اختر تقييمك', hint: 'ينشر فورًا', tone: 'good', icon: 'star' },
-      rated: { label: 'تم نشر التقييم', hint: 'بدون ردّ داخل التطبيق', tone: 'good', icon: 'check' },
-      complaint: { label: 'إرسال شكوى من الطلب', hint: 'داخل دعم Spary', tone: 'warm', icon: 'shield' },
-      escalate: { label: 'رفع للإدارة', hint: 'خيار أخير', tone: 'warm', icon: 'alert' },
-      submitted: { label: 'تم إرسال الشكوى · بانتظار رد دعم Spary', hint: 'بانتظار رد الدعم', tone: 'submitted', icon: 'info' },
-      responded: { label: 'رد دعم Spary وصل', hint: 'تمت مراجعة الشكوى', tone: 'good', icon: 'check' },
-      faq: { label: 'أسئلة شائعة', hint: 'قبل الإرسال', tone: 'neutral', icon: 'help' },
-      offline: { label: 'آخر حالة محفوظة', hint: 'قراءة فقط', tone: 'offline', icon: 'globe' },
-      'not-eligible': { label: 'غير مؤهل', hint: 'لم يكتمل التسليم', tone: 'error', icon: 'alert' },
-    };
-    return values[state] || values.default;
+  const app=document.getElementById('feedback-app'),tools=document.getElementById('feedback-sim');
+  const q=new URLSearchParams(location.search),v=window.buyerResponse;
+  const {flow,safe,api,stamp,offline,disabled,money}=v;
+  const feedback=window.retailFeedback, reasons=feedback.reasons;
+  const state=q.get('state'),explicit=['order','ref','example'].some(k=>q.has(k));
+  const demo=!explicit && ['submitted','responded','rated','reply-error'].includes(state);
+  let initial=true,origin=null,ctx={},data={},order,stage='home',tr='',lineId='',rating=0,reason='',text='',draftId='',ticket=null;
+  const byLine=id=>order?.lines.find(l=>l.lineId===id);
+  const stores=()=>[...new Set(order.lines.map(l=>l.merchant))];
+  const items=key=>order.lines.filter(l=>l.merchant===key);
+  const shop=key=>safe(items(key)[0]?.name);
+  const moneyLine=l=>l.qty?`<bdi dir="ltr">${l.qty} × ${l.unit.toFixed(3)}</bdi> د.أ`:'أُلغيت القطعة';
+  const heading={home:'التقييم والشكوى',rating:'قيّم التاجر',rated:'تقييمك للتاجر',merchant:'اختر المتجر',line:'حدّد موضوع الشكوى',complaint:'تفاصيل الشكوى',review:'راجع الشكوى',ticket:'متابعة الشكوى',faq:'أسئلة شائعة'};
+  const button=(action,label,tone='',attrs='')=>`<button type="button" class="fb-button ${tone}" data-action="${action}" ${attrs}>${label}</button>`;
+  const back=()=>button('order','العودة إلى تفاصيل الطلب');
+  const all=()=>button('all','التقييم والشكوى');
+  const fieldKey=k=>`data-merchant="${safe(k)}"`;
+  const notEligible='يتاح تقييم التاجر بعد استلام القطعة فقط.';
+  function header(title){
+    return `<header class="feedback-topbar"><div class="feedback-topbar__row">
+      <div class="feedback-topbar__brand" aria-label="Spary">${LOCKUP}</div>
+      <div class="feedback-topbar__actions">
+        <button class="feedback-topbar__action" data-action="back" aria-label="رجوع إلى الطلب">${ic('back',20)}</button>
+        ${order?`<button class="feedback-topbar__action" data-action="faq" aria-label="أسئلة شائعة">${ic('help',20)}</button>`:''}
+      </div></div>
+      <div class="feedback-topbar__copy"><h1 tabindex="-1">${safe(title)}</h1>
+      ${order?`<p>${order.example?'مثال · ':''}طلب رقم ${order.id} · ${v.orderStatus[order.status]}</p>`:''}</div></header>`;
+  }
+  const compact=l=>`<span class="fb-item"><b>${safe(l.product.name)}</b>
+    <small>${l.product.brand?`<bdi>${safe(l.product.brand)}</bdi> · `:''}${l.status==='removed'?'حُذفت من الطلب':l.status==='cancelled'?'ملغاة':moneyLine(l)}</small></span>`;
+  function summary(key,id){
+    return `<section class="fb-panel fb-context"><h2>${ic('store',17)}${shop(key)}</h2>
+      ${id?compact(byLine(id)):items(key).map(compact).join('')}</section>`;
+  }
+  const status=t=>t.status==='submitted'?'بانتظار ردّ الدعم':t.readError?'وصل الردّ · تعذّر عرضه':'ردّ الدعم متاح';
+  const ticketList=()=>data.tickets.length?`<section class="fb-panel"><h2>شكاوى هذا الطلب</h2>${data.tickets.map(t=>
+    `<button class="fb-ticket" data-action="ticket" data-ticket="${safe(t.id)}">
+      <b>${shop(t.tr)} · ${safe(reasons[t.reason])}</b>
+      <small>${status(t)} · <bdi dir="ltr">${safe(t.id)}</bdi></small>
+    </button>`).join('')}</section>`:'';
+  function merchantList(complaint){
+    return stores().map(key=>{
+      const score=data.ratings[key],eligible=feedback.canRate(order,key);
+      const attrs=fieldKey(key);
+      return `<article class="fb-store" ${attrs}><h3>${ic('store',17)}${shop(key)}</h3>
+        ${items(key).map(compact).join('')}
+        ${complaint?`<button class="fb-button" data-merchant-action="complaint" ${attrs}>اختيار المتجر</button>`:
+        score?`<p class="fb-published">${ic('star',18)} تمّ التقييم · ${score.stars} من 5</p>`:
+        eligible?`<button class="fb-button" data-merchant-action="rating" ${attrs} ${disabled()}>${ic('star',18)} تقييم التاجر</button>`:
+        '<small>لا توجد قطعة مسلّمة من هذا المتجر.</small>'}
+      </article>`;
+    }).join('');
+  }
+  function home(){
+    return `${ticketList()}
+      ${order.customerCanRate?`<section class="fb-group"><h2>تقييم كل متجر مستقل</h2>${merchantList(false)}</section>`:
+        `<section class="fb-panel"><h2>التقييم غير متاح</h2><p>${notEligible}</p></section>`}
+      ${button('complaint',data.tickets.length?'بدء شكوى أخرى':'بدء شكوى حول الطلب','fb-primary',disabled())}
+      ${back()}`;
+  }
+  function ratingView(){
+    const published=data.ratings[tr];
+    return `${summary(tr,'')}<section class="fb-panel">
+      ${published?`<h2>${demo?'مثال لتقييم منشور':'تمّ نشر التقييم'}</h2><p class="fb-published">${ic('star',18)} ${published.stars} من 5</p>
+        <small>${stamp(published.at)}</small>`:
+        `<h2>كيف كانت تجربتك مع المتجر؟</h2><p>يُنشر التقييم فورًا بعد تأكيدك.</p>
+         ${feedback.stars(rating)}${button('submit-rating','نشر التقييم','fb-primary',rating?disabled():'disabled')}`}
+      </section>${button('all',order.customerCanRate && stores().length>1?'العودة إلى التجّار':'التقييم والشكوى')}${back()}`;
+  }
+  function lineChoice(){
+    return `<section class="fb-panel"><h2>${shop(tr)}</h2><p>أي قطعة تخصّها الشكوى؟</p>
+      ${items(tr).map(l=>`<button type="button" class="fb-line" data-action="pick-line" data-line="${safe(l.lineId)}">${compact(l)}${ic('chev',16)}</button>`).join('')}
+      ${button('whole-store','الطلب لدى هذا المتجر بالكامل')}</section>
+      ${button('pick-merchant','اختيار متجر آخر')}`;
   }
 
-  function topbar() {
-    const privateState = ['guest', 'empty', 'loading', 'error'].includes(state);
-    const meta = stateMeta();
-    const heading = state === 'guest' ? 'احكِ لنا بعد الدخول.' : state === 'empty' ? 'ما في تجربة بعد.' : state === 'loading' ? 'نجيب آخر حالة.' : state === 'error' ? 'نرجّع لك الصورة.' : state === 'faq' ? 'جاوبنا قبل ما ترفعها.' : state === 'submitted' ? 'وصلتنا ملاحظتك.' : state === 'responded' ? 'ردّ Spary وصل.' : state === 'complaint' || state === 'escalate' ? 'خلّينا نحلّها صح.' : 'احكِ لنا عن التجربة.';
-    const copy = state === 'guest' ? 'التقييم والشكوى مرتبطان بطلباتك بعد تسجيل الدخول.' : state === 'empty' ? 'افتح طلبًا تمّ تسليمه حتى يظهر لك التقييم.' : state === 'loading' ? 'نحدّث أهلية التقييم من مصدر الطلب.' : state === 'error' ? 'صار عطل مؤقت؛ جرّب مرة ثانية وبتضل آخر حالة محفوظة.' : state === 'faq' ? 'نوضح الفرق بين التقييم والشكوى ومسار التواصل.' : state === 'submitted' ? 'حُفظت الشكوى ضمن الطلب، وتنتظر رد دعم Spary.' : state === 'responded' ? 'ظهر رد دعم Spary ضمن سياق الطلب.' : state === 'complaint' || state === 'escalate' ? 'أرسل الشكوى من داخل الطلب عبر قناة دعم Spary المعتمدة.' : 'قيّم التاجر بعد الاستلام، أو ابدأ مسار الشكوى عند الحاجة.';
-    const context = state === 'guest' ? 'الدخول مطلوب' : state === 'empty' ? 'لا يوجد طلب مسلّم' : state === 'loading' ? 'تحديث الأهلية' : state === 'error' ? 'آخر حالة محفوظة' : `<b dir="ltr">طلب 1042</b> · تمّ التسليم`;
-    const status = privateState ? '' : `<span class="feedback-topbar__status feedback-topbar__status--${meta.tone}">${icon(meta.icon, 13)}${meta.label} · ${meta.hint}</span>`;
-    return `<header class="feedback-topbar"><div class="feedback-topbar__row"><div class="feedback-topbar__brand" aria-label="Spary">${LOCKUP}</div><div class="feedback-topbar__actions"><button class="feedback-topbar__action" type="button" data-action="back" aria-label="رجوع إلى تفاصيل الطلب">${icon('back', 20)}</button><button class="feedback-topbar__action feedback-topbar__notification" type="button" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${icon('bell', 19)}<span>3</span></button></div></div><div class="feedback-topbar__copy"><h1>${heading}</h1><p>${copy}</p><span class="feedback-topbar__context">${context}</span>${status}</div></header>`;
+  function compose(){
+    return `${summary(tr,lineId)}
+      <section class="fb-panel">
+        <h2>ما سبب الشكوى؟</h2>
+        <div class="fb-choices" role="group" aria-label="سبب الشكوى">
+          ${Object.entries(reasons).map(([id,label])=>`<button type="button" data-reason="${id}" aria-pressed="${id===reason}" ${disabled()}>${label}</button>`).join('')}
+        </div>
+        <label for="complaint-details">تفاصيل إضافية (اختياري)</label>
+        <textarea id="complaint-details" data-field="complaint" rows="3" placeholder="اشرح ما حدث دون بيانات تواصل" ${disabled()}>${safe(text)}</textarea>
+        ${button('review-complaint','مراجعة الشكوى','fb-primary',reason?disabled():'disabled')}
+        ${!origin?.lineId?button('change-target','تغيير القطعة أو المتجر'):''}
+      </section>${back()}`;
   }
-
-  function merchantRow(key) {
-    const merchant = merchantOf(key);
-    const items = itemsFor(key);
-    const selected = key === selectedMerchant;
-    const readOnly = state === 'offline' || state === 'not-eligible';
-    let action = '';
-    if (readOnly) action = `<span class="feedback-merchant__readonly">للقراءة فقط</span>`;
-    else if (state === 'complaint' || state === 'escalate' || state === 'submitted' || state === 'responded') action = key === selectedMerchant && state === 'submitted' ? `<span class="feedback-merchant__done">بانتظار رد الدعم ${icon('clock', 12)}</span>` : key === selectedMerchant && state === 'responded' ? `<span class="feedback-merchant__done">رد دعم Spary وصل ${icon('check', 12)}</span>` : key === selectedMerchant ? `<span class="feedback-merchant__done feedback-merchant__done--active">التاجر المختار ${icon('check', 12)}</span>` : `<button type="button" class="feedback-merchant__action feedback-merchant__action--quiet" data-merchant-action="complaint" data-merchant="${key}" aria-label="رفع شكوى تخص ${safe(merchant.name)}">اختيار الشكوى</button>`;
-    else if (state === 'rating' && selected) action = `<span class="feedback-merchant__done feedback-merchant__done--active">قيد التقييم ${icon('star', 12)}</span>`;
-    else if (state === 'rated' && selected) action = `<span class="feedback-merchant__done">تمّ التقييم ${icon('check', 12)}</span>`;
-    else action = `<button type="button" class="feedback-merchant__action" data-merchant-action="rating" data-merchant="${key}" aria-label="تقييم ${safe(merchant.name)}">قيّم التاجر ${icon('chev', 13)}</button>`;
-    const statusLabel = selected && state === 'rated' ? icon('check', 12) + 'قيّمت من حسابك' : selected && state === 'submitted' ? 'بانتظار رد دعم Spary' : selected && state === 'responded' ? 'رد دعم Spary وصل' : selected && ['complaint', 'escalate'].includes(state) ? 'مسار الشكوى' : '';
-    const headAction = state === 'default' ? `<button type="button" class="feedback-merchant__action feedback-merchant__action--head" data-merchant-action="rating" data-merchant="${key}" aria-label="تقييم ${safe(merchant.name)}">قيّم التاجر ${icon('chev', 13)}</button>` : `<span class="feedback-merchant__status">${statusLabel}</span>`;
-    const footer = action && state !== 'default' ? `<div class="feedback-merchant__footer">${action}</div>` : '';
-    return `<article class="feedback-merchant ${selected && ['rating', 'rated', 'complaint', 'escalate', 'submitted', 'responded'].includes(state) ? 'is-selected' : ''}"><div class="feedback-merchant__head"><span class="feedback-merchant__icon">${icon('store', 16)}</span><div><h3>${safe(merchant.name)}</h3><small>${safe(merchant.area)} · ${items.length} ${items.length === 1 ? 'قطعة' : 'قطع'}</small></div>${headAction}</div><div class="feedback-merchant__items">${items.map(entry => `<span>${icon('box', 11)}${safe(productTitle(product(entry.id)))}</span>`).join('')}</div>${footer}</article>`;
+  const description=t=>`<h2>${safe(reasons[t.reason])}</h2>${t.text?`<p class="fb-copy">${safe(t.text)}</p>`:''}`;
+  function review(){
+    return `${summary(tr,lineId)}
+      <section class="fb-panel">
+        ${description({reason,text})}
+        <p>يتلقّى دعم سبيري هذه التفاصيل مع مرجع طلبك، ويمكنك متابعة الردّ من الطلب نفسه.</p>
+        ${button('submit-complaint','إرسال الشكوى للدعم','fb-primary',disabled())}
+        ${button('complaint-back','تعديل التفاصيل')}
+      </section>`;
   }
-
-  function merchantList() {
-    const title = state === 'complaint' || state === 'escalate' || state === 'submitted' || state === 'responded' ? 'اختر التاجر المعني' : 'قيّم كل تاجر';
-    const copy = state === 'complaint' || state === 'escalate' || state === 'submitted' || state === 'responded' ? 'الشكوى مرتبطة بالتاجر صاحب القطعة، وتبقى متابعتها داخل دعم Spary.' : 'كل تقييم مستقل عن القطعة والتاجر المرتبطين بها.';
-    return `<section class="feedback-merchants" aria-labelledby="feedback-merchants-title"><div class="feedback-section-head"><div><h2 id="feedback-merchants-title">${title}</h2><p>${copy}</p></div><span>طلب <b dir="ltr">1042</b></span></div><div class="feedback-merchant-list">${Object.keys(merchants).slice(0, 2).map(merchantRow).join('')}</div></section>`;
+  function ticketView(){
+    const t=ticket;
+    return `<section class="fb-panel">
+      <small>${t.demo?'مثال مستقل · ':''}بلاغ <bdi dir="ltr">${safe(t.id)}</bdi> · ${stamp(t.at)}</small>
+      <h2>${status(t)}</h2>
+      ${t.status==='responded'?`<div class="fb-reply">
+        ${t.readError?'<p>وصل ردّ الدعم وتعذّرت قراءة نصّه. أعد فتح البلاغ لاحقًا.</p>':`<p>${safe(t.response)}</p>`}
+        <small>${stamp(t.respondedAt)}</small>
+      </div>`:'<p>ستجد الردّ في هذا البلاغ ضمن تفاصيل الطلب.</p>'}
+    </section>
+    ${summary(t.tr,t.lineId)}
+    <section class="fb-panel">${description(t)}</section>${back()}${all()}`;
   }
-
-  function ratingForm() {
-    const merchant = merchantOf(selectedMerchant);
-    const labels = ['نجمة واحدة', 'نجمتان', '٣ نجوم', '٤ نجوم', '٥ نجوم'];
-    return `<section class="feedback-form" aria-labelledby="feedback-rating-title"><div class="feedback-section-head"><div><h2 id="feedback-rating-title">كيف كانت تجربتك؟</h2><p>${safe(merchant.name)} · ${safe(merchant.area)}</p></div><span>خطوة واحدة</span></div><div class="feedback-rating-intro"><span>${icon('star', 19)}</span><div><b>تقييم عام بالنجوم</b><small>ينشر فورًا بعد الإرسال، والتاجر لا يرد من داخل التطبيق.</small></div></div><div class="feedback-stars" role="radiogroup" aria-label="التقييم بالنجوم">${[1, 2, 3, 4, 5].map(value => `<button type="button" class="feedback-star ${value <= selectedRating ? 'is-selected' : ''}" data-rating="${value}" role="radio" aria-checked="${value === selectedRating}" aria-label="${labels[value - 1]}">${icon('star', 25)}</button>`).join('')}</div>${selectedRating ? `<p class="feedback-rating-label">${labels[selectedRating - 1]} · شكرًا على وضوحك</p>` : '<p class="feedback-form__hint">اختَر عدد النجوم حتى تنشر تقييمك.</p>'}</section>`;
+  const faq=()=>`<section class="fb-panel">
+    <h2>متى أستطيع التقييم؟</h2><p>بعد استلام القطعة. تنشر تقييمًا مستقلًا لكل متجر في الطلب.</p>
+    <h2>كيف أقدّم شكوى؟</h2><p>من تفاصيل طلبك اختر المتجر أو القطعة واذكر السبب، ثم راجع الشكوى وأرسلها للدعم مباشرة.</p>
+    <h2>أين أقرأ الردّ؟</h2><p>افتح البلاغ من الطلب نفسه. لمشكلة الكفالة اختر “دعم القطعة والكفالة” بجانب القطعة المسلّمة.</p>
+  </section>${button('faq-back','رجوع')}`;
+  const pages={home,rating:ratingView,rated:ratingView,merchant:()=>merchantList(true)+all(),line:lineChoice,complaint:compose,review,ticket:ticketView,faq};
+  function simulation(){
+    const active=stage==='ticket' && !ticket?.demo;
+    tools.hidden=!active;
+    tools.innerHTML=active?`<b>محاكاة الدعم في هذا التبويب</b>
+      <button data-simulate="reply" ${disabled()}>عرض ردّ تجريبي</button>
+      <button data-simulate="reply-error" ${disabled()}>تعذّر قراءة الردّ</button>`:'';
   }
-
-  function complaintIntro() {
-    const merchant = merchantOf(selectedMerchant);
-    const items = itemsFor(selectedMerchant);
-    return `<section class="feedback-complaint" aria-labelledby="feedback-complaint-title"><div class="feedback-section-head"><div><h2 id="feedback-complaint-title">إرسال شكوى من الطلب</h2><p>سياق القطعة والتاجر محفوظ لدعم Spary، بدون تواصل مباشر خارج التطبيق.</p></div><span>مسار الشكوى</span></div><div class="feedback-contact"><span>${icon('shield', 18)}</span><div><b>${safe(merchant.name)}</b><small>${safe(merchant.area)} · ${items.length} ${items.length === 1 ? 'قطعة' : 'قطع'} من طلبك</small></div><strong>دعم Spary</strong></div><div class="feedback-complaint__rule"><span>١</span><p><b>راجع تفاصيل الشكوى</b> واختر السبب المرتبط بالقطعة أو الخدمة.</p></div><div class="feedback-complaint__rule is-next"><span>٢</span><p><b>أرسلها من داخل الطلب</b> لتظهر حالة المتابعة ورد دعم Spary ضمن نفس السياق.</p></div><button type="button" class="feedback-primary" data-action="escalate">إرسال شكوى من الطلب ${icon('chev', 16)}</button></section>`;
+  function alertUser(message){
+    const area=app.querySelector('.rf-warning');
+    if(area){area.textContent=message;area.hidden=false;area.focus();}
   }
-
-  function escalationForm() {
-    const merchant = merchantOf(selectedMerchant);
-    return `<section class="feedback-form feedback-escalation" aria-labelledby="feedback-escalation-title"><div class="feedback-section-head"><div><h2 id="feedback-escalation-title">إرسال شكوى من الطلب</h2><p>${safe(merchant.name)} · اكتب التفاصيل التي يحتاجها دعم Spary.</p></div><span>دعم Spary</span></div><div class="feedback-reasons" role="radiogroup" aria-label="سبب الشكوى">${complaintReasons.map(reason => { const selected = selectedReason === reason.id; return `<button type="button" class="feedback-reason ${selected ? 'is-selected' : ''}" data-reason="${reason.id}" role="radio" aria-checked="${selected}"><span>${selected ? icon('check', 12) : ''}</span><span><b>${reason.label}</b><small>${reason.copy}</small></span></button>`; }).join('')}</div><label class="feedback-textarea-label" for="complaint-details">تفاصيل إضافية <small>اختياري</small></label><textarea id="complaint-details" data-field="complaint" rows="3" placeholder="اكتب ما يساعد دعم Spary يفهم الحالة…">${safe(complaintText)}</textarea><p class="feedback-form__hint">تظهر حالة الشكوى ورد دعم Spary ضمن الطلب عند توفرهما.</p></section>`;
+  function render(next=stage,reset=true){
+    if(!window.retailOrders.eligible())return notice('تسجيل الدخول مطلوب','افتح الطلب من حسابك.','login','تسجيل الدخول');
+    stage=next;
+    app.innerHTML=`${header(heading[stage])}<main class="feedback-main fb-page">
+      ${offline()?'<p class="fb-info" role="status">دون اتصال · يمكنك قراءة ما حُفظ في هذا التبويب.</p>':''}
+      <p class="rf-warning" role="alert" hidden tabindex="-1"></p>
+      ${pages[stage]()}</main>`;
+    simulation();
+    if(reset){app.scrollTop=0;if(!initial)app.querySelector('h1')?.focus({preventScroll:true});initial=false;}
   }
-
-  function submittedPanel() {
-    const merchant = merchantOf(selectedMerchant);
-    const reason = complaintReasons.find(item => item.id === selectedReason);
-    if (state === 'responded') return `<section class="feedback-submitted" aria-labelledby="feedback-submitted-title"><span class="feedback-submitted__icon">${icon('check', 24)}</span><div><h2 id="feedback-submitted-title">رد دعم Spary وصل</h2><p>${safe(merchant.name)} · ${reason ? reason.label : 'متابعة الشكوى'}</p><small>تمت مراجعة الشكوى وتحديث الرد داخل سياق الطلب.</small></div><div class="journey-complaint-response">${icon('shield', 16)}<div><b>رد دعم Spary</b><span>تمت مراجعة الحالة وسيظهر القرار المعتمد هنا.</span></div></div></section>`;
-    return `<section class="feedback-submitted" aria-labelledby="feedback-submitted-title"><span class="feedback-submitted__icon">${icon('check', 24)}</span><div><h2 id="feedback-submitted-title">تم إرسال الشكوى · بانتظار رد دعم Spary</h2><p>${safe(merchant.name)} · ${reason ? reason.label : 'متابعة الشكوى'}</p><small>نحتفظ بالسياق ضمن طلبك. سيظهر رد دعم Spary هنا عند اعتماده.</small></div><div class="journey-complaint-response">${icon('clock', 16)}<div><b>رد دعم Spary</b><span>بانتظار المراجعة، ولا تحتاج للتواصل خارج التطبيق.</span></div></div></section>`;
+  function notice(title,message,action='order',label='العودة إلى طلباتي'){
+    order=null;ctx={};data={};tools.hidden=true;tools.innerHTML='';
+    app.innerHTML=`${header(title)}<main class="feedback-main fb-page">
+      <section class="fb-panel" role="status"><p>${safe(message)}</p>${label?button(action,label,'fb-primary'):''}</section></main>`;
   }
-
-  function faqPanel() {
-    return `<section class="feedback-faq" aria-labelledby="feedback-faq-title"><div class="feedback-section-head"><div><h2 id="feedback-faq-title">أسئلة شائعة</h2><p>إجابات قصيرة قبل التقييم أو الشكوى.</p></div><span>RAT-6</span></div><details open><summary>متى يمكنني تقييم التاجر؟</summary><p>بعد تسجيل التسليم أو رفض الاستلام من شركة التوصيل. تعذّر التسليم وحده لا يفتح التقييم.</p></details><details><summary>هل يردّ التاجر على تقييمي؟</summary><p>لا؛ التاجر لا يرد على التقييم داخل التطبيق، ويمكن للإدارة حذف تقييم مخالف عند الحاجة.</p></details><details><summary>ماذا أفعل إذا بقيت المشكلة؟</summary><p>أرسل شكوى من الطلب إلى دعم Spary، وتابع حالة الشكوى والرد داخل التطبيق.</p></details><details><summary>هل أقيّم المورّد؟</summary><p>لا يوجد تقييم للمورّد في الإصدار الأول؛ هذا المسار يخص التاجر صاحب القطعة.</p></details></section>`;
+  const invalid=()=>notice('المتابعة غير متاحة','تحقّق من الطلب والمتجر والقطعة في سجلك.');
+  function newComplaint(key='',id=''){
+    const options=stores();
+    tr=key || (options.length===1?options[0]:'');
+    lineId=id || (tr && items(tr).length===1?items(tr)[0].lineId:'');
+    text='';reason='';rating=0;draftId=crypto.randomUUID().slice(-8).toUpperCase();
+    if(!tr)return render('merchant');
+    if(!lineId)return render('line');
+    if(Object.hasOwn(reasons,q.get('reason')))reason=q.get('reason');
+    render('complaint');
   }
-
-  function complaintEntry() {
-    return `<section class="feedback-help" aria-label="مسار الشكوى"><div><span>${icon('help', 17)}</span><div><b>في مشكلة بدها متابعة؟</b><p>أرسل شكوى من الطلب وتابع رد دعم Spary ضمن نفس السياق.</p></div></div><button type="button" class="feedback-secondary feedback-help__action" data-action="complaint">إرسال شكوى من الطلب ${icon('chev', 14)}</button></section>`;
-  }
-
-  function actions() {
-    if (state === 'rating') return `<div class="feedback-actions"><button type="button" class="feedback-primary" data-action="submit-rating" ${selectedRating ? '' : 'disabled'}>نشر التقييم ${icon('star', 16)}</button><button type="button" class="feedback-secondary" data-action="home">رجوع إلى التقييم والشكوى</button></div>`;
-    if (state === 'complaint') return `<div class="feedback-actions"><button type="button" class="feedback-secondary" data-action="home">رجوع إلى التقييم والشكوى</button></div>`;
-    if (state === 'escalate') return `<div class="feedback-actions"><button type="button" class="feedback-primary" data-action="submit-complaint" ${selectedReason ? '' : 'disabled'}>إرسال شكوى من الطلب ${icon('send', 15)}</button><button type="button" class="feedback-secondary" data-action="complaint-back">رجوع</button></div>`;
-    if (state === 'faq') return `<div class="feedback-actions"><button type="button" class="feedback-secondary" data-action="home">رجوع إلى التقييم والشكوى</button></div>`;
-    if (state === 'offline') return `<div class="feedback-actions"><button type="button" class="feedback-primary" data-action="retry">إعادة الاتصال والمحاولة ${icon('ret', 16)}</button><button type="button" class="feedback-secondary" data-action="back">تفاصيل الطلب</button></div>`;
-    return `<div class="feedback-actions"><a class="feedback-primary" href="../CUS-07-orders/index.html?state=delivered">رجوع إلى تفاصيل الطلب ${icon('chev', 16)}</a>${state === 'default' ? '<button type="button" class="feedback-secondary" data-action="faq">الأسئلة الشائعة</button>' : ''}</div>`;
-  }
-
-  function detailContent() {
-    const merchantListState = ['default', 'rated', 'offline'].includes(state);
-    return `${topbar()}<main class="feedback-main">${state === 'offline' ? `<div class="feedback-inline-alert" role="status">${icon('globe', 15)}<span><b>نسخة محفوظة للقراءة فقط.</b> لا نرسل تقييمًا أو شكوى قبل عودة الاتصال.</span></div>` : ''}${merchantListState ? merchantList() : ''}${state === 'rating' ? ratingForm() : ''}${state === 'complaint' ? complaintIntro() : ''}${state === 'escalate' ? escalationForm() : ''}${['submitted', 'responded'].includes(state) ? submittedPanel() : ''}${state === 'faq' ? faqPanel() : ''}${['default', 'rated'].includes(state) ? complaintEntry() : ''}${actions()}</main>`;
-  }
-
-  function statePanel(kind) {
-    const panels = {
-      guest: { icon: 'user', title: 'سجّل دخولك حتى تقيّم', copy: 'التقييم والشكوى يظهران ضمن طلباتك بعد التسليم.', primary: 'الدخول برقم الموبايل', action: 'login', secondary: 'رجوع' },
-      empty: { icon: 'box', title: 'ما في طلب نقيّمه', copy: 'افتح طلبًا تمّ تسليمه حتى يظهر لك مسار التقييم والشكوى.', primary: 'تفاصيل الطلب', action: 'back', secondary: 'رجوع' },
-      'not-eligible': { icon: 'clock', title: 'التقييم غير متاح بعد', copy: 'يفتح التقييم بعد تسجيل التسليم أو رفض الاستلام من شركة التوصيل.', primary: 'تفاصيل الطلب', action: 'back', secondary: 'رجوع' },
-      loading: { icon: 'clock', title: 'نجيب أهلية التقييم', copy: 'نحدّث حالة الطلب من المصدر بدون قرار محلي.', primary: '', action: '', secondary: '' },
-      error: { icon: 'alert', title: 'ما قدرنا نجيب حالة التقييم', copy: 'صار عطل مؤقت. جرّب مرة ثانية، وبتضل آخر حالة موثوقة محفوظة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'رجوع' },
-    }[kind];
-    if (kind === 'loading') return `${topbar()}<main class="feedback-state feedback-state--loading" role="status"><span class="feedback-state__icon">${icon('clock', 29)}</span><h2>${panels.title}</h2><p>${panels.copy}</p><div class="feedback-skeleton"><i></i><i></i><i></i></div></main>`;
-    return `${topbar()}<main class="feedback-state feedback-state--${kind}" role="${kind === 'error' ? 'alert' : 'status'}"><span class="feedback-state__icon">${icon(panels.icon, 29)}</span><h2>${panels.title}</h2><p>${panels.copy}</p><button type="button" class="feedback-primary" data-action="${panels.action}">${icon(kind === 'error' ? 'ret' : kind === 'guest' ? 'user' : 'search', 17)}${panels.primary}</button><button type="button" class="feedback-secondary" data-action="back">${panels.secondary}</button></main>`;
-  }
-
-  function render() {
-    if (!app) return;
-    app.innerHTML = ['guest', 'empty', 'not-eligible', 'loading', 'error'].includes(state) ? statePanel(state) : detailContent();
-  }
-
-  app?.addEventListener('click', event => {
-    const ratingTarget = event.target.closest('[data-rating]');
-    if (ratingTarget && state === 'rating') {
-      selectedRating = Number(ratingTarget.dataset.rating);
-      render();
-      return;
+  function openTicket(t,update=true){
+    if(!t)return invalid();
+    ticket=t;
+    if(update && !t.demo){
+      const url=flow.url('pages/CUS-11-feedback/index.html',{order:order.id,ref:order.token,example:ctx.example,mode:'customer',role:'customer',
+        scenario:flow.retailScenario || undefined,ticket:t.id,line:t.lineId||undefined,from:q.get('from')||'orders'});
+      history.replaceState({},'',url);
     }
-    const reasonTarget = event.target.closest('[data-reason]');
-    if (reasonTarget && state === 'escalate') {
-      selectedReason = reasonTarget.dataset.reason;
-      render();
-      return;
-    }
-    const merchantTarget = event.target.closest('[data-merchant-action]');
-    if (merchantTarget) {
-      selectedMerchant = merchantTarget.dataset.merchant;
-      selectedReason = '';
-      complaintText = '';
-      setState(merchantTarget.dataset.merchantAction === 'complaint' ? 'complaint' : 'rating');
-      return;
-    }
-    const target = event.target.closest('[data-action]');
-    if (!target) return;
-    const action = target.dataset.action;
-    if (action === 'back') go('../CUS-07-orders/index.html?state=delivered');
-    if (action === 'home') setState('default');
-    if (action === 'faq') setState('faq');
-    if (action === 'complaint') setState('complaint');
-    if (action === 'escalate') setState('escalate');
-    if (action === 'complaint-back') setState('complaint');
-    if (action === 'submit-rating' && selectedRating) setState('rated');
-    if (action === 'submit-complaint' && selectedReason) setState('submitted');
-    if (action === 'login') go('../SH-02-auth/index.html?from=feedback');
-    if (action === 'notifications') go('../SH-07-notifications/index.html');
-    if (action === 'retry') { setState('loading'); window.setTimeout(() => setState('default'), 650); }
+    render('ticket');
+  }
+  function load(){
+    if(!retailOrders.eligible())return notice('تسجيل الدخول مطلوب','افتح الطلب من حسابك.','login','تسجيل الدخول');
+    if(state==='empty')return notice('لا يوجد طلب','ستجد هنا طلباتك عند إتمام الشراء.');
+    if(state==='loading')return notice('نراجع طلبك','جارٍ تحميل السجل.','','');
+    if(state==='error')return notice('تعذّر فتح السجل','أعد المحاولة لقراءة طلبك.','retry','إعادة المحاولة');
+    if(['merchant','line','item','ticket','reason','tab'].some(k=>q.getAll(k).length>1))return invalid();
+    try{
+      const fixture=state==='not-eligible'?'pending':['refused','failed','delivered','collected'].includes(state)?state:'delivered';
+      if(explicit || q.get('from')==='notification')ctx=v.read();
+      else if(demo || fixture!=='delivered' || state==='delivered' || q.has('item') || q.has('merchant'))
+        ctx={order:api.sample(fixture),example:fixture};
+      else{
+        const latest=api.latest();
+        ctx=latest?{order:latest}:{order:api.sample('delivered'),example:'delivered'};
+      }
+      order=ctx.order;
+      if(!order)return invalid();
+      data=feedback.summary(order);
+      const itemMatches=q.has('item')?order.lines.filter(l=>String(l.id)===q.get('item')):[];
+      if(q.has('item') && itemMatches.length!==1)return invalid();
+      lineId=q.get('line')??itemMatches[0]?.lineId??'';
+      const source=byLine(lineId);
+      if(q.has('line') && !source || itemMatches.length && source!==itemMatches[0])return invalid();
+      // Legacy preview receipts may describe a pre-existing example ticket.
+      // No new complaint or score is written by opening these links.
+      tr=q.get('merchant')??source?.merchant??(demo?'nash':'');
+      if(q.has('merchant') && !stores().includes(tr) || source && source.merchant!==tr)return invalid();
+      origin={tr,lineId};
+      if(q.has('ticket')){
+        const t=data.tickets.find(t=>t.id===q.get('ticket'));
+        if(!t || tr && tr!==t.tr || lineId && lineId!==t.lineId)return invalid();
+        return openTicket(t,false);
+      }
+      if(demo && tr){
+        if(state==='rated')data.ratings[tr] ||= {stars:4,at:order.deliveredAt};
+        else return openTicket({id:'EX-1042',demo:true,tr,lineId,reason:'item-issue',text:'وصلت قطعة مختلفة عن الوصف.',
+          at:order.deliveredAt,status:state==='submitted'?'submitted':'responded',respondedAt:new Date().toISOString(),
+          readError:state==='reply-error',response:'راجعنا ملاحظتك عن اختلاف القطعة. يمكنك اختيار “إرجاع” من سطر القطعة وتحديد سبب عدم المطابقة.'});
+      }
+      if(state==='faq')return render('faq');
+      if(['complaint','escalate'].includes(state) || q.get('tab')==='complaint')return newComplaint(tr,lineId);
+      if(['rating','rated'].includes(state) || q.get('tab')==='rating'){
+        if(tr && feedback.canRate(order,tr))return render(data.ratings[tr]?'rated':'rating');
+      }
+      render('home');
+    }catch{notice('تعذّر فتح المتابعة','راجع الاتصال وصلاحية التخزين ثم أعد المحاولة.','retry','إعادة المحاولة');}
+  }
+
+  let previous='home';
+  tools.addEventListener('click',e=>{
+    if(!e.target.dataset.simulate || stage!=='ticket' || !ticket || ticket.demo)return;
+    try{
+      feedback.reply(order,ticket.id,e.target.dataset.simulate==='reply-error');
+      data=feedback.summary(order);
+      openTicket(data.tickets.find(t=>t.id===ticket.id),false);
+    }catch(error){alertUser(error.message);}
   });
-
-  app?.addEventListener('input', event => {
-    if (event.target.matches('[data-field="complaint"]')) complaintText = event.target.value;
+  app.addEventListener('click',e=>{
+    const target=e.target.closest('button');
+    if(!target || target.disabled)return;
+    const d=target.dataset,action=d.action;
+    if(action==='back' && SparyBell.backToInbox())return;
+    if(action==='back' || action==='order')return v.go(ctx);
+    if(action==='login')return authJourney.start('feedback');
+    if(action==='retry'){
+      const url=new URL(location.href);
+      url.searchParams.delete('state');location.replace(url.href);return;
+    }
+    if(!order || !retailOrders.eligible())return;
+    try{
+      if(action==='faq'){if(stage!=='faq')previous=stage;return render('faq');}
+      if(action==='faq-back')return render(previous);
+      if(action==='all'){
+        tr='';lineId='';rating=0;data=feedback.summary(order);
+        if(demo || ticket || q.has('line') || q.has('merchant') || q.has('tab')){
+          const next=flow.url('pages/CUS-11-feedback/index.html',{order:order.id,ref:order.token,example:ctx.example,mode:'customer',role:'customer',
+            scenario:flow.retailScenario||undefined});
+          history.replaceState({},'',next);
+        }
+        ticket=null;origin=null;return render('home');
+      }
+      if(d.merchantAction==='rating'){
+        if(!feedback.canRate(order,d.merchant))return;
+        tr=d.merchant;rating=0;lineId='';return render('rating');
+      }
+      if(d.rating && stage==='rating'){rating=Number(d.rating);return feedback.setStars(app,rating);}
+      if(action==='submit-rating' && stage==='rating'){
+        feedback.rateShop(order,tr,rating);
+        origin=null;
+        data=feedback.summary(order);
+        render('home');
+        const status=document.createElement('p');status.className='fb-info';status.role='status';
+        status.textContent=`تمّ نشر تقييم ${items(tr)[0].name} · ${rating} من 5`;
+        app.querySelector('main').prepend(status);
+        rating=0;return;
+      }
+      if(action==='complaint')return newComplaint(origin?.tr,origin?.lineId);
+      if(action==='pick-merchant' || action==='change-target'){origin=null;return newComplaint();}
+      if(d.merchantAction==='complaint')return newComplaint(d.merchant);
+      if(action==='pick-line')return newComplaint(tr,d.line);
+      if(action==='whole-store'){lineId='';return render('complaint');}
+      if(d.reason && stage==='complaint'){
+        reason=d.reason;
+        app.querySelectorAll('[data-reason]').forEach(b=>b.setAttribute('aria-pressed',String(b===target)));
+        app.querySelector('[data-action=review-complaint]').disabled=offline();
+        return;
+      }
+      if(action==='review-complaint' && stage==='complaint' && reason)return render('review');
+      if(action==='complaint-back')return render('complaint');
+      if(action==='submit-complaint' && stage==='review'){
+        const t=feedback.submit(order,{tr,lineId,reason,text,id:draftId});
+        data=feedback.summary(order);
+        return openTicket(t);
+      }
+      if(action==='ticket')return openTicket(data.tickets.find(t=>t.id===d.ticket));
+    }catch(error){alertUser(error.message);}
   });
-
-  render();
+  app.addEventListener('input',e=>{if(e.target.matches('[data-field=complaint]'))text=e.target.value;});
+  function refresh(){
+    if(!order)return;
+    if(!retailOrders.eligible())return notice('تسجيل الدخول مطلوب','افتح الطلب من حسابك.','login','تسجيل الدخول');
+    try{
+      const latest=ctx.example?api.sample(ctx.example):api.get(order.id,order.token);
+      if(!latest || latest.token!==order.token)return invalid();
+      ctx.order=order=latest;data=feedback.summary(order);
+      if(stage==='ticket' && !ticket.demo){
+        ticket=data.tickets.find(t=>t.id===ticket.id);
+        if(!ticket)return invalid();
+      }
+      if(stage==='rating' && !feedback.canRate(order,tr))stage='home';
+      render(stage,false);
+    }catch{notice('تعذّر فتح المتابعة','أعد المحاولة لقراءة السجل.','retry','إعادة المحاولة');}
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+  for(const event of ['offline','online','storage'])window.addEventListener(event,refresh);
+  document.addEventListener('spary:rolechange',refresh);
+  load();
 })();

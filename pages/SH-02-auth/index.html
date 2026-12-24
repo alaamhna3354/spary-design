@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <title>Spary — تسجيل الدخول</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم تدفق تسجيل الدخول ورمز التحقق">
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device">
+        <iframe title="معاينة تدفق تسجيل الدخول"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const query=new URLSearchParams(location.search);
+    const target=new URL('../../index.html',location.href);
+    target.searchParams.set('screen','auth');
+    target.searchParams.set('frame','1');
+    const allowed=['state','resume','returnTo','journey','from','persona','role','mode','scenario','kind','terms','privacy','embedded'];
+    for(const key of allowed)for(const value of query.getAll(key))target.searchParams.append(key,value);
+    const frame=document.querySelector('iframe');
+    window.addEventListener('message',e=>{
+      if(e.source!==frame.contentWindow||e.data?.type!=='spary:logout'||(location.protocol!=='file:'&&e.origin!==location.origin))return;
+      if(!SparyRoleContext.signedOut())SparyRoleContext.logout();
+      if(window!==parent)parent.postMessage({type:'spary:logout'},location.protocol==='file:'?'*':location.origin);
+    });
+    frame.src=target.href;
+    for(const link of document.querySelectorAll('.auth-state-nav a')){
+      const url=new URL(link.href);
+      for(const key of allowed)if(key!=='state'&&!url.searchParams.has(key))for(const value of query.getAll(key))url.searchParams.append(key,value);
+      link.href=url.href;
+    }
+  </script>
+</body>
+</html>

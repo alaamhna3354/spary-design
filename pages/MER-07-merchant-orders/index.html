@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — طلبات الزبائن</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <style>
+    #merchant-tools:not([hidden]){display:grid;gap:8px;padding:12px;border-radius:14px;background:#fff;color:#132524;font-size:12px}
+    #merchant-tools label{display:grid;gap:4px}
+    #merchant-tools select{width:100%;min-height:44px;border:1px solid #cad4cc;border-radius:10px;background:#f6f8f4;font:inherit;color:inherit}
+  </style>
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلبات الزبائن للتاجر">
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+  <iframe id="merchant-orders-frame" class="merchant-space-frame" title="معاينة طلبات الزبائن"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const frame=document.getElementById('merchant-orders-frame');
+    const target=new URL('../../index.html?screen=merchant-orders&frame=1&v=20261217-returns',location.href);
+    for(const name of ['state','persona','from','role','mode','as','account','merchant','order','ref','example','scenario','lang']){
+      const values=params.getAll(name);
+      if(values.length===1)target.searchParams.set(name,values[0]);
+      if(values.length>1)target.searchParams.set('state','permission');
+    }
+    if(!params.has('persona')&&!params.has('from')&&!params.has('embedded'))target.searchParams.set('persona','customer-merchant');
+    const tools=document.getElementById('merchant-tools');
+    if(window.parent===window && !params.has('embedded') && ['customer-merchant','customer-merchant-supplier'].includes(target.searchParams.get('persona'))){
+      tools.hidden=false;
+      const actor=document.getElementById('merchant-actor'),clock=document.getElementById('merchant-time'),duration=document.getElementById('merchant-duration');
+      const example=document.getElementById('merchant-example');
+      example.value=params.get('example') || '';
+      example.onchange=()=>{
+        const page=new URL(location.href);
+        for(const key of ['state','ref','order','example','scenario'])page.searchParams.delete(key);
+        if(example.value)page.searchParams.set('example',example.value);
+        location.assign(page.href);
+      };
+      const send=data=>frame.contentWindow.postMessage({type:'spary:retail-merchant-preview',...data},location.protocol==='file:'?'*':location.origin);
+      actor.value=history.state?.actor || 'nash';
+      actor.onchange=()=>{history.replaceState({...history.state,actor:actor.value},'');send({actor:actor.value});};
+      clock.onchange=()=>{send({action:clock.value});clock.value='';};
+      duration.onchange=()=>send({duration:Number(duration.value)});
+      frame.addEventListener('load',()=>{
+        if(actor.value!=='nash')send({actor:actor.value});
+        try{duration.value=sessionStorage.getItem('spary-retail-response-v1:duration') || '60';}catch{}
+      });
+    }
+    frame.src=target.href;
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spary — طلب اسم قطعة</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+  <link rel="stylesheet" href="../../assets/merchant-name-request-page.css?v=20261216-save">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة طلب اسم قطعة">
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-name-request-frame" class="merchant-space-frame" title="معاينة طلب اسم قطعة" src="../../index.html?screen=merchant-part-name-request&amp;frame=1&amp;v=20261216-save"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const frame=document.getElementById('merchant-name-request-frame');
+    const params=new URLSearchParams(location.search);
+    const state=params.get('state');
+    const query=params.get('query');
+    if(state||query){
+      const next=new URL(frame.src,location.href);
+      if(state)next.searchParams.set('state',state);
+      if(query)next.searchParams.set('query',query);
+      frame.src=next.href;
+    }
+  </script>
+</body>
+</html>

@@ -56,7 +56,10 @@ function revealTrust(){
 // Services (SVC-1/3/4/5/7): a hi-vis roadside card in the safety-vest colour, barrier stripes on top and a road
 // at its foot; the service types are dark tiles, then providers in the chosen governorate with a WhatsApp button.
 // Services are adverts only: contact, no booking or payment (SVC-1/5). No distance is claimed (SVC-4, SRCH-11).
-const ROAD_TYPES=[['ونش','tow','ونش وسحب سيارات'],['بنشر','wrench','بنشر وإطارات وبلانص'],['بطارية','battery','بطاريات وتشغيل على الطريق'],['كهربائي','bolt','كهربائي سيارات']];
+const ROAD_TYPES=['tow','tires','battery','electric'].map(id=>{
+  const {short,icon,label}=serviceDirectory.types.find(item=>item.id===id);
+  return [id==='battery'?'بطارية':short,icon,label];
+});
 function roadsideCard(){return `<div class="hivis"><div class="hivis-head"><span class="hivis-eyebrow">${ic('truck',15)}خدمات الطريق والسيارة</span><h2>وقفت؟ <em>إلها حل.</em></h2><p>ونش، بنشر، أو تشغيل بطارية. تواصل مباشرة مع صاحب الخدمة.</p></div><div class="hivis-types">${ROAD_TYPES.map(([n,i,type])=>`<button data-action="service-type" data-value="${type}"><span class="hivis-ico">${serviceIcon(i,22)}</span><b>${n}</b><small>${type}</small></button>`).join('')}</div><div class="hivis-more"><span>وكمان كراج، تكييف، غسيل ومفاتيح…</span><button data-action="services">كل الخدمات${ic('chev',14)}</button></div><div class="hivis-road" aria-hidden="true"><i class="hivis-truck">${TOW_SVG}</i></div></div>`;}
 // Nearby providers as a route (owner: the list still looked classic and off-brand). The road at the foot of the
 // roadside card carries on downward as the brand's dashed "connection" line; each provider is a stop on it with its
@@ -105,15 +108,49 @@ document.addEventListener('click',e=>{if(e.target.closest('.nav-home'))spinHomeD
 // advert autoplay, and the services page in the brand.
 const pieces=n=>n===1?'قطعة واحدة':n===2?'قطعتين':n<=10?`${n} قطع`:`${n} قطعة`;
 const SHARE_ICON='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
-function shareOffer(id){
-  const l=L.find(x=>x.id===id),text=`${nm(l.n).name} بـ ${price(lp(l))} د.أ بدل ${price(l.price)}، عرض على Spary حتى ${l.offer.ends}.`;
-  if(navigator.share){navigator.share({title:'عرض على Spary',text}).catch(()=>{});return;}
-  if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('نسخنا تفاصيل العرض، الصقها وين ما بدّك.'),()=>toast(text));else toast(text);
-}
-function shareProduct(id){
-  const l=L.find(x=>x.id===id),text=`${nm(l.n).name} بـ ${price(lp(l))} د.أ، من ${TR[l.tr].name} على Spary.`;
-  if(navigator.share){navigator.share({title:`${nm(l.n).name} على Spary`,text}).catch(()=>{});return;}
-  if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('نسخنا تفاصيل القطعة، الصقها وين ما بدّك.'),()=>toast(text));else toast(text);
+function shareOffer(id){return shareListing(id,true);}
+function shareProduct(id){return shareListing(id,false);}
+async function shareListing(id,offer){
+  const item=retailCatalog.find(id);
+  if(!item || !Object.hasOwn(TR,item.tr) || (offer && (!item.offer || isExpiredOffer(item)))){
+    return toast(offer?'العرض غير متاح للمشاركة.':'القطعة غير متاحة للمشاركة.');
+  }
+  const name=nm(item.n).name;
+  const title=(offer?'عرض ':'')+name+' على Spary';
+  const amount=price(lp(item))+' د.أ'+(offer?' بدل '+price(item.price)+' د.أ، '+offerValidity(item.offer):'');
+  const text=[title,TR[item.tr].name,item.oem?'OEM '+item.oem:'',amount].filter(Boolean).join('\n');
+  const data={title,text};
+  if(['https:','http:'].includes(location.protocol)){
+    // Build from the public preview directory only. Never carry role, search or account parameters.
+    const page=new URL('./index.html',location.href);
+    page.username=page.password='';
+    page.search=new URLSearchParams({screen:'detail',frame:'1',item:id,store:item.tr}).toString();
+    if (item.offer?.example) page.searchParams.set('scenario','active');
+    data.url=page.href;
+  }else{
+    data.text+='\nفي معاينة Spary، ابحث في «كل القطع» عن SPARY-'+id;
+  }
+  if(navigator.share){
+    try { await navigator.share(data); return; }
+    catch(error){ if(error.name==='AbortError') return; }
+  }
+  const message=[data.text,data.url].filter(Boolean).join('\n');
+  try{
+    await navigator.clipboard.writeText(message);
+    toast(data.url?'نسخنا التفاصيل والرابط.':'نسخنا التفاصيل ورمز البحث في المعاينة.');
+  }catch{
+    sheet('مشاركة '+(offer?'العرض':'القطعة'),`<p>تعذّر النسخ التلقائي. حدّد النص لنسخه.</p>
+      <textarea aria-label="نص المشاركة" dir="auto" rows="7" style="width:100%;font:inherit;resize:none;line-height:1.6;padding:10px;border-radius:12px" readonly></textarea>
+      <button class="secondary" type="button" data-action="product" data-id="${id}">${S.page==='detail'?'العودة للتفاصيل':'فتح التفاصيل'}</button>`);
+    const box=document.querySelector('#sheet-body textarea');
+    box.value=message;
+    box.focus();
+    box.select();
+    box.nextElementSibling.addEventListener('click',event=>{
+      if(S.page==='detail' && S.item===id)event.stopPropagation();
+      closeSheet();
+    },{once:true});
+  }
 }
 
 // A side-view tow truck for the road under the roadside card: signal body, amber beacon, hook and spinning wheels.
@@ -174,14 +211,33 @@ function openCategory(id){S.lastCat=id;try{localStorage.setItem('spary-lastcat',
 // the threshold, «100 فأكثر» including 100, and once the cart holds parts from that store, what is left, on a line
 // that fills. Stores with an offer first, lowest threshold first.
 const FEATURED_STORES=['nash','saleem','amana','husseini'];
-const storeCartSum=id=>cartItems().filter(l=>l&&l.tr===id).reduce((n,l)=>n+lp(l),0);
-function freeDeal(id,cls='fd'){
-  const t=TR[id];if(!t.free)return `<div class="${cls} is-none"><span class="fd-ico">${ic('truck',16)}</span><div class="fd-copy"><b>التوصيل حسب منطقتك</b><small>ما في عرض توصيل مجاني من هالمتجر حاليًا.</small></div></div>`;
-  const sum=storeCartSum(id),done=sum>=t.free,p=Math.min(1,sum/t.free);
-  return `<div class="${cls}${done?' is-done':''}" style="--p:${p.toFixed(3)}"><span class="fd-ico">${ic(done?'check':'truck',16)}</span><div class="fd-copy"><b>${done?'توصيل قطعك من هالمتجر مجاني':'توصيل مجاني'}</b><small>${done?'وصلت للحدّ، والمتجر بيتحمّل التوصيل.':sum?`باقي <b class="num">${price(t.free-sum)}</b> د.أ من هالمتجر`:`عند شراء <b class="num">${t.free}</b> د.أ فأكثر من هذا المتجر`}</small></div><i class="fd-line" aria-hidden="true"><i></i></i></div>`;
+const retailRows=()=>window.SparyShopping?.basket(null) || S.cart.map(id=>({id,qty:1}));
+const retailBill=()=>retailDelivery.bill(retailRows());
+const storeCartSum=id=>retailBill().groups.find(g=>g.tr===id)?.subtotal || 0;
+function deliveryChip(id){
+  const {enabled,threshold}=retailDelivery.read(id);
+  if (!enabled) return '';
+  return `<span class="retail-delivery-chip">${ic('truck',14)}<span>توصيل المتجر مجاني${threshold?' من <bdi dir="ltr">'+price(threshold)+'</bdi> د.أ':''}</span></span>`;
 }
-function featuredStores(){const list=[...FEATURED_STORES].sort((a,b)=>(TR[a].free||1e9)-(TR[b].free||1e9));return `<section class="section stores" aria-labelledby="stores-title"><div class="stores-head"><span class="stores-kicker">${ic('store',14)}متاجر مميّزة</span><h2 id="stores-title">من متجر واحد، <em>وفّر التوصيل</em></h2><p>تسوّق من متاجر مميّزة، وشوف تفاصيل التوصيل والعروض المتاحة عند كل متجر.</p></div><div class="stores-rail ms-rail">${list.map((id,i)=>{const t=TR[id];return `<article class="ms" style="--i:${i}"><span class="ms-cover"><img src="assets/stores/${id}.webp" alt="" loading="lazy"><span class="ms-tag">مميّز</span><span class="ms-id"><b>${t.name}</b><small>${ic('pin',12)}${t.area} · ${ic('star',11)}${t.rating}</small></span></span>${freeDeal(id)}<button class="ms-go" data-action="store" data-value="${id}" aria-label="تسوّق من ${t.name}">تسوّق من المتجر${ic('chev',14)}</button></article>`;}).join('')}</div></section>`;}
-function freeTermsSheet(id){const t=TR[id];sheet('توصيل مجاني من '+t.name,`<ul class="fd-terms"><li>لما يوصل مجموع قطعك من هذا المتجر <b class="num">${t.free}</b> د.أ أو أكثر، توصيلها مجاني.</li><li>بينحسب على قطع هالمتجر بس. قطع المتاجر الثانية إلها توصيلها.</li><li>بينحسب بسعر القطعة بعد الخصم.</li><li>المتجر هو اللي بيتحمّل التوصيل، وبيقدر يعدّل العرض أو يوقفه.</li></ul>${freeDeal(id,'fd fd-wide')}`);}
+function freeDeal(id,cls='fd'){
+  const sum=storeCartSum(id);
+  const {enabled,threshold,free:done,remaining,progress}=retailDelivery.quote(id,sum);
+  if(!enabled)return `<div class="${cls} is-none"><span class="fd-ico">${ic('truck',16)}</span><div class="fd-copy"><b>التوصيل حسب منطقتك</b><small>لا يوجد عرض توصيل مجاني من هذا المتجر.</small></div></div>`;
+  const p=done?1:Math.min(.95,progress/100);
+  return `<div class="${cls}${done?' is-done':''}" style="--p:${p.toFixed(3)}">
+    <span class="fd-ico">${ic(done?'check':'truck',16)}</span>
+    <div class="fd-copy"><b>${done?'توصيل هذا المتجر مجاني':'توصيل مجاني من هذا المتجر'}</b>
+      <small>${!threshold?'يتحمّل المتجر حصته مهما كانت قيمة الطلب.':done?'بلغت حدّ <bdi dir="ltr">'+price(threshold)+'</bdi> د.أ.':
+        sum?'باقي <bdi dir="ltr">'+price(remaining)+'</bdi> د.أ لبلوغ <bdi dir="ltr">'+price(threshold)+'</bdi> د.أ':
+        'عند شراء <bdi dir="ltr">'+price(threshold)+'</bdi> د.أ فأكثر'}</small></div>
+    <i class="fd-line" aria-hidden="true"><i></i></i></div>`;
+}
+function featuredStores(){const list=[...FEATURED_STORES].sort((a,b)=>(retailDelivery.read(a).enabled?retailDelivery.read(a).threshold:Infinity)-(retailDelivery.read(b).enabled?retailDelivery.read(b).threshold:Infinity));return `<section class="section stores" aria-labelledby="stores-title"><div class="stores-head"><span class="stores-kicker">${ic('store',14)}متاجر مميّزة</span><h2 id="stores-title">من متجر واحد، <em>وفّر التوصيل</em></h2><p>تسوّق من متاجر مميّزة، وشوف تفاصيل التوصيل والعروض المتاحة عند كل متجر.</p></div><div class="stores-rail ms-rail">${list.map((id,i)=>{const t=TR[id];return `<article class="ms" style="--i:${i}"><span class="ms-cover"><img src="assets/stores/${id}.webp" alt="" loading="lazy"><span class="ms-tag">مميّز</span><span class="ms-id"><b>${t.name}</b><small>${ic('pin',12)}${t.area} · ${ic('star',11)}${t.rating}</small></span></span>${freeDeal(id)}<button class="ms-go" data-action="store" data-value="${id}" aria-label="تسوّق من ${t.name}">تسوّق من المتجر${ic('chev',14)}</button></article>`;}).join('')}</div></section>`;}
+function freeTermsSheet(id){
+  const {enabled,threshold}=retailDelivery.read(id);
+  if(!enabled)return paint(true);
+  sheet('توصيل مجاني من '+TR[id].name,`<ul class="fd-terms"><li>${threshold?'يبدأ التوصيل المجاني من <bdi dir="ltr">'+price(threshold)+'</bdi> د.أ.':'يتحمّل المتجر حصّته من التوصيل مهما كانت قيمة القطع.'}</li><li>تُحسب قطع هذا المتجر وحدها بعد الخصم، ولكل متجر حصّته.</li><li>يمكن للمتجر تغيير العرض أو إيقافه للطلبات الجديدة.</li></ul>${freeDeal(id,'fd fd-wide')}`);
+}
 
 // Featured parts by family (owner: «نعرض باخر الرئيسية مجموعة قطع مميزة مقسمة حسب التصنيفات»): a parts cabinet like
 // the drawers behind a parts-shop counter. Each family is a drawer front with its picture, label and pull; the open
@@ -195,9 +251,9 @@ let shelfCat=null;
 // for another car is noise); with no car, or nothing new for it, every new part.
 let shelfCar=null;
 const shelfFits=l=>!shelfCar||(l.mk===shelfCar.mk&&l.md===shelfCar.md&&matchesYear(l,shelfCar.yr));
-const shelfItems=c=>L.filter(l=>c.parts.includes(l.n)&&!l.offer&&shelfFits(l)).sort((a,b)=>a.days-b.days);
+const shelfItems=c=>retailCatalog.list().filter(l=>c.parts.includes(l.n)&&!l.offer&&shelfFits(l)).sort((a,b)=>a.days-b.days);
 const ageAr=d=>d===0?'اليوم':d===1?'مبارح':d===2?'قبل يومين':d<=10?`قبل ${d} أيام`:`قبل ${d} يوم`;
-function shelfCard(l,i){const t=TR[l.tr],now=lp(l),added=S.cart.includes(l.id);return `<article class="shelf-card" style="--i:${i}"><button class="shelf-open" data-action="product" data-id="${l.id}" aria-label="${productName(l)}، ${price(now)} دينار، من ${t.name}"><span class="shelf-media"><img src="${photo(l)}" alt="" loading="lazy"><span class="shelf-tag is-new">${ic('clock',11)}${ageAr(l.days)}</span></span><b>${productName(l)}</b><span class="shelf-fit">${l.cars}</span><span class="shelf-price">${price(now)}<i>د.أ</i>${l.offer?`<s>${price(l.price)}</s>`:''}</span><span class="shelf-seller">${ic('store',12)}<span>${t.name}</span></span></button><div class="shelf-cta"><button class="shelf-add ${added?'added':''}" data-action="add" data-id="${l.id}" aria-label="${added?'القطعة في السلة':'أضف '+productName(l)+' للسلة'}">${ic(added?'check':'cart',18)}${added?'في السلة':'أضف للسلة'}</button><button class="shelf-share" data-action="share-product" data-id="${l.id}" aria-label="شارك ${productName(l)}">${SHARE_ICON}</button></div></article>`;}
+function shelfCard(l,i){const t=TR[l.tr],now=lp(l),added=S.cart.includes(l.id);return `<article class="shelf-card" style="--i:${i}"><button class="shelf-open" data-action="product" data-id="${l.id}" aria-label="${productName(l)}، ${price(now)} دينار، من ${t.name}"><span class="shelf-media"><img src="${photo(l)}" alt="" loading="lazy"><span class="shelf-tag is-new">${ic('clock',11)}${ageAr(l.days)}</span></span><b>${productName(l)}</b><span class="shelf-fit">${productsFitLabel(l.cars)}</span><span class="shelf-price">${price(now)}<i>د.أ</i>${l.offer?`<s>${price(l.price)}</s>`:''}</span><span class="shelf-seller">${ic('store',12)}<span>${t.name}</span></span></button><div class="shelf-cta"><button class="shelf-add ${added?'added':''}" data-action="add" data-id="${l.id}" aria-label="${added?'القطعة في السلة':'أضف '+productName(l)+' للسلة'}">${ic(added?'check':'cart',18)}${added?'في السلة':'أضف للسلة'}</button><button class="shelf-share" data-action="share-product" data-id="${l.id}" aria-label="شارك ${productName(l)}">${SHARE_ICON}</button></div></article>`;}
 function shelfTray(c){const items=shelfItems(c);return `<div class="shelf-tray" id="shelf-tray" role="tabpanel" aria-labelledby="drawer-${c.id}"><div class="shelf-grid">${items.slice(0,4).map(shelfCard).join('')}</div><button class="shelf-all" data-shelf-all="${c.id}">كل قطع ${c.name}<span>${pieces(items.length)}</span>${ic('chev',15)}</button></div>`;}
 function featuredShelf(){
   shelfCar=S.logged&&myCar()||null;if(shelfCar&&!CATS.some(c=>shelfItems(c).length>1))shelfCar=null;
@@ -216,9 +272,6 @@ document.addEventListener('click',e=>{
   d.scrollIntoView({block:'nearest',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 });
 
-// Services page hero: the same hi-vis card, with the service types as filters and the road with its truck.
-const SVC_FILTERS=[['','الكل','car'],['ونش وسحب سيارات','ونش','tow'],['بنشر وإطارات وبلانص','بنشر','wrench'],['كراج ميكانيك','كراج','wrench'],['كهربائي سيارات','كهربائي','bolt'],['غسيل وتلميع','غسيل','car']];
-function servicesHero(){return `<div class="hivis hivis-page"><div class="hivis-head"><span class="hivis-eyebrow">${ic('truck',15)}خدمات الطريق والسيارة</span><h2>وقفت؟ <em>إلها حل.</em></h2><p>اختار نوع الخدمة، وتواصل مباشرة مع صاحبها.</p></div><div class="svc-chips">${SVC_FILTERS.map(([v,t,i])=>`<button data-action="service-filter" data-value="${v}" aria-pressed="${S.serviceType===v}">${serviceIcon(i,16)}${t}</button>`).join('')}</div><div class="hivis-road" aria-hidden="true"><i class="hivis-truck">${TOW_SVG}</i></div></div>`;}
 
 // Advert autoplay (owner request, «لساتو مش autoplay»): a new advert 5 seconds after the last change, always, while
 // the slider is on screen; the current dot fills as the time runs. Every change, by hand or by the timer, restarts the
@@ -244,12 +297,12 @@ function startAdAutoplay(){
 // Every make (owner: «خلي الصانع بيحوي كل انواع السيارات»): with this many makes the make step becomes the same
 // browser as the models: search in Arabic or Latin, the most requested makes as logo tiles, a letter strip, and every
 // make in letter groups, each with its logo. A make without a published logo shows its Latin initials in the circle.
-const makeMark=(m,cls='pick-logo')=>m.mono?`<span class="${cls} is-mono" aria-hidden="true"><em>${m.mono}</em></span>`:`<span class="${cls}" aria-hidden="true"><i style="-webkit-mask-image:url(assets/brands/${m.id}.svg);mask-image:url(assets/brands/${m.id}.svg)"></i></span>`;
+
 function makeBrowser(){
   const first=n=>n[0].replace(/[أإآ]/,'ا');
   const groups={};[...MAKES].sort((a,b)=>a.name.localeCompare(b.name,'ar')).forEach(m=>{(groups[first(m.name)]=groups[first(m.name)]||[]).push(m);});
   const letters=Object.keys(groups);
-  const item=m=>`<button type="button" class="model-item make-item" data-action="car-choose" data-step="make" data-value="${m.id}" data-search="${esc(norm(m.name+' '+(m.alt||[]).join(' ')))}" aria-pressed="${S.mk===m.id}">${makeMark(m,'make-mark')}<span>${m.name}</span>${S.mk===m.id?ic('check',14):''}</button>`;
+  const item=m=>`<button type="button" class="model-item make-item" data-action="car-choose" data-step="make" data-value="${m.id}" data-search="${esc(carCatalogTerm(m))}" aria-pressed="${S.mk===m.id}">${makeMark(m,'make-mark')}<span>${m.name}</span>${S.mk===m.id?ic('check',14):''}</button>`;
   return `<div class="model-browser"><label class="model-search">${ic('search',18)}<input id="model-q" type="search" placeholder="ابحث: مرسيدس، BMW…" autocomplete="off" aria-label="ابحث عن صانع السيارة"></label><div class="model-pop"><span class="model-label">الأكثر طلبًا</span><div class="pick-grid pick-make">${MAKES.filter(m=>m.pop).map((m,i)=>`<button type="button" class="pick-option" style="--i:${i}" data-action="car-choose" data-step="make" data-value="${m.id}" aria-pressed="${S.mk===m.id}">${makeMark(m)}<b>${m.name}</b>${S.mk===m.id?`<span class="pick-tick" aria-hidden="true">${ic('check',12)}</span>`:''}</button>`).join('')}</div></div><nav class="model-letters" aria-label="انتقل لحرف">${letters.map(l=>`<button type="button" data-letter="${l}">${l}</button>`).join('')}</nav><div class="model-all"><span class="model-label">كل الصانعين · ${MAKES.length}</span>${letters.map(l=>`<section class="model-group" data-group="${l}"><h4>${l}</h4><div class="model-list">${groups[l].map(item).join('')}</div></section>`).join('')}<p class="model-none" hidden>ما لقينا صانع بهالاسم. جرّب اسمه بالإنجليزي.</p></div></div>`;
 }
 
@@ -260,7 +313,7 @@ function modelBrowser(mk){
   const first=n=>n[0].replace(/[أإآ]/,'ا');
   const groups={};[...mk.models].sort((a,b)=>a.name.localeCompare(b.name,'ar')).forEach(m=>{(groups[first(m.name)]=groups[first(m.name)]||[]).push(m);});
   const letters=Object.keys(groups),tick=m=>S.md===m.id?`<span class="pick-tick" aria-hidden="true">${ic('check',12)}</span>`:'';
-  const item=m=>`<button type="button" class="model-item" data-action="car-choose" data-step="model" data-value="${m.id}" data-search="${esc(norm(m.name+' '+(m.alt||[]).join(' ')))}" aria-pressed="${S.md===m.id}">${m.name}${S.md===m.id?ic('check',14):''}</button>`;
+  const item=m=>`<button type="button" class="model-item" data-action="car-choose" data-step="model" data-value="${m.id}" data-search="${esc(carCatalogTerm(m))}" aria-pressed="${S.md===m.id}">${m.name}${S.md===m.id?ic('check',14):''}</button>`;
   return `<div class="model-browser"><label class="model-search">${ic('search',18)}<input id="model-q" type="search" placeholder="ابحث: كورولا، Hilux…" autocomplete="off" aria-label="ابحث عن موديل ${mk.name}"></label><div class="model-pop"><span class="model-label">الأكثر طلبًا</span><div class="pick-grid pick-model">${mk.models.filter(m=>m.pop).map((m,i)=>`<button type="button" class="pick-option" style="--i:${i}" data-action="car-choose" data-step="model" data-value="${m.id}" aria-pressed="${S.md===m.id}"><small>${mk.name}</small><b>${m.name}</b>${tick(m)}</button>`).join('')}</div></div><nav class="model-letters" aria-label="انتقل لحرف">${letters.map(l=>`<button type="button" data-letter="${l}">${l}</button>`).join('')}</nav><div class="model-all"><span class="model-label">كل الموديلات · ${mk.models.length}</span>${letters.map(l=>`<section class="model-group" data-group="${l}"><h4>${l}</h4><div class="model-list">${groups[l].map(item).join('')}</div></section>`).join('')}<p class="model-none" hidden>ما لقينا موديل بهالاسم. جرّب اسمه بالإنجليزي.</p></div></div>`;
 }
 document.addEventListener('input',e=>{
@@ -275,31 +328,46 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-letter]');
 // My car (owner: the customer can add his car). Kept on this device for the preview; the search card gets a one-tap
 // «قطع سيارتي», the home page a section of parts that fit it, and categories go straight to it.
 let carMode=null;
-const myCar=()=>{let c=null;try{c=JSON.parse(localStorage.getItem('spary-mycar')||'null');}catch{}return c||(S.logged&&role!=='guest'?DEMO_CAR:null);};
+const carPersona=()=>!S.logged?'guest':role==='guest'?'customer':role;
+const myCar=()=>carPreference.read(carPersona());
 const myCarName=c=>[makeOf(c.mk)?.name,modelOf(c.mk,c.md)?.name,c.yr].filter(Boolean).join(' ');
 const makeLogo=(mk,cls='mycar-logo')=>makeMark(makeOf(mk)||{id:mk},cls);
-function openMyCar(){carMode='save';catFlow=null;openCarPicker('make');}
-function saveMyCar(){const c={mk:S.mk,md:S.md,yr:S.yr};try{localStorage.setItem('spary-mycar',JSON.stringify(c));}catch{}carMode=null;closeSheet();paint(true);toast(`حفظنا سيارتك: ${myCarName(c)}`);}
+function openMyCar(){
+  if(!carPreference.allowed(carPersona()))return;
+  const saved=myCar();
+  S.mk=saved?.mk||'';S.md=saved?.md||'';S.yr=saved?.yr||'';
+  carMode='save';catFlow=null;openCarPicker('make');
+}
+function saveMyCar(){
+  const c={mk:S.mk,md:S.md,yr:S.yr};
+  if(!carPreference.save(carPersona(),c))return toast('تعذّر حفظ السيارة.');
+  savedFromDetail=S.page==='detail'?{id:S.item,owner:role,car:c}:null;
+  carMode=null;closeSheet();paint(true);toast(`حفظنا سيارتك: ${myCarName(c)}`);
+}
 function searchMyCar(){const c=myCar();if(c)search({mk:c.mk,md:c.md,year:c.yr});}
 // Customers only (owner: guests see no «add my car»). The search card is the one place to add it; the garage
 // section appears once a car is saved.
 function myCarChip(){const c=myCar();if(!S.logged)return '';
-  if(!c)return `<button class="mycar-chip is-empty" data-action="mycar-add">${ic('car',18)}<span class="mycar-text"><b>أضف سيارتك</b><small>ومنطلّعلك القطع المطابقة لبياناتها</small></span><span class="mycar-plus">${ic('plus',16)}</span></button>`;
-  return `<div class="mycar-row"><button class="mycar-chip" data-action="mycar-search" aria-label="قطع سيارتي: ${myCarName(c)}">${makeLogo(c.mk)}<span class="mycar-text"><small>سيارتي</small><b>${myCarName(c)}</b></span><span class="mycar-go">قطعها${ic('chev',14)}</span></button><button class="mycar-edit" data-action="mycar-add" aria-label="غيّر سيارتك">${ic('swap',17)}</button></div>`;}
+  if(!c)return `<button class="mycar-chip is-empty" data-action="mycar-add">${ic('car',18)}<span class="mycar-text"><b>أضف سيارتك</b><small>لتسهيل البحث عن القطع</small></span><span class="mycar-plus">${ic('plus',16)}</span></button>`;
+  return `<div class="mycar-row"><button class="mycar-chip" data-action="mycar-search" aria-label="قطع سيارتي: ${myCarName(c)}">${makeLogo(c.mk)}<span class="mycar-text"><small>سيارتي${c.cc?` · <bdi dir="ltr">${c.cc} cc</bdi>`:''}</small><b>${myCarName(c)}</b></span><span class="mycar-go">قطعها${ic('chev',14)}</span></button><button class="mycar-edit" data-action="mycar-add" aria-label="غيّر سيارتك">${ic('swap',17)}</button></div>`;}
 
 // A drawn side view of a saloon, in the signal colour, for the garage card.
 const CAR_SVG='<svg class="car-art" viewBox="0 0 230 84" aria-hidden="true"><path class="car-speed" d="M4 44h22M10 54h26M2 64h18"/><path class="car-body" d="M30 64c0-11 7-16 19-18l26-4c11-13 27-21 48-21h29c17 0 29 8 41 20l17 4c9 2 14 9 14 19z"/><path class="car-glass" d="M83 42c9-10 22-15 37-15h28c13 0 23 5 31 15z"/><path class="car-line" d="M128 27v15M52 52h22M196 52h10"/><g class="car-wheel"><circle cx="72" cy="64" r="14"/><circle class="car-hub" cx="72" cy="64" r="5"/></g><g class="car-wheel"><circle cx="186" cy="64" r="14"/><circle class="car-hub" cx="186" cy="64" r="5"/></g></svg>';
 function fitCard(l){const now=lp(l),added=S.cart.includes(l.id);return `<article class="fit-card"><button class="fit-open" data-action="product" data-id="${l.id}" aria-label="${nm(l.n).name}، ${price(now)} دينار"><span class="fit-media"><img src="${photo(l)}" alt="" loading="lazy"><span class="fit-badge">${ic('check',12)}مطابقة لبيانات سيارتك</span></span><b>${productName(l)}</b><span class="fit-meta">${l.cond==='new'?'جديدة':'مستعملة'} · ${TR[l.tr].name}</span><span class="fit-price">${price(now)}<i>د.أ</i>${l.offer?`<s>${price(l.price)}</s>`:''}</span></button><button class="fit-add ${added?'added':''}" data-action="add" data-id="${l.id}" aria-label="${added?'القطعة في السلة':'أضف '+nm(l.n).name+' للسلة'}">${ic(added?'check':'plus',18)}</button></article>`;}
 function myCarSection(){const c=myCar();
   if(!S.logged||!c)return '';
-  const fits=L.filter(l=>l.mk===c.mk&&l.md===c.md&&matchesYear(l,c.yr));
-  return `<section class="section mycar-sec" aria-labelledby="mycar-title"><div class="garage">${CAR_SVG}<div class="garage-top">${makeLogo(c.mk,'garage-logo')}<button class="garage-change" data-action="mycar-add">${ic('swap',15)}غيّر</button></div><span class="garage-kicker">${ic('car',14)}سيارتك</span><h2 id="mycar-title">${myCarName(c)}</h2><p>${fits.length?`${fits.length} ${fits.length===1?'قطعة مطابقة':'قطع مطابقة'} لبياناتها هلّق، من تجّار الأردن.`:'ما في قطع معروضة لسيارتك هلّق، بس منعرضها هون أول ما تنزل.'}</p></div>${fits.length?`<div class="fit-rail">${fits.slice(0,8).map(fitCard).join('')}</div><p class="fit-note">${ic('info',14)}المطابقة حسب الصانع والموديل والسنة. تأكّد من ملاءمة القطعة مع التاجر قبل الطلب.</p><button class="fit-all" data-action="mycar-search">كل قطع سيارتي${ic('chev',15)}</button>`:''}</section>`;}
+  const fits=retailCatalog.list().filter(l=>l.mk===c.mk&&l.md===c.md&&matchesYear(l,c.yr));
+  return `<section class="section mycar-sec" aria-labelledby="mycar-title"><div class="garage">${CAR_SVG}<div class="garage-top">${makeLogo(c.mk,'garage-logo')}<button class="garage-change" data-action="mycar-add">${ic('swap',15)}غيّر</button></div><span class="garage-kicker">${ic('car',14)}سيارتك</span><h2 id="mycar-title">${myCarName(c)}</h2><p>${fits.length?`${fits.length} ${fits.length===1?'قطعة مطابقة':'قطع مطابقة'} لبياناتها هلّق، من تجّار الأردن.`:'ما في قطع معروضة لسيارتك هلّق، بس منعرضها هون أول ما تنزل.'}</p></div>${fits.length?`<div class="fit-rail">${fits.slice(0,8).map(fitCard).join('')}</div><p class="fit-note">${ic('info',14)}المطابقة حسب الصانع والموديل والسنة. راجع مواصفات القطعة قبل الطلب.</p><button class="fit-all" data-action="mycar-search">كل قطع سيارتي${ic('chev',15)}</button>`:''}</section>`;}
 
 // Offers stage (OFR-1/2/3, CAT-2/6): a dark showroom with its own heading, the limited-time line and «كل العروض».
 // Each card keeps the approved data only: photo, condition and authenticity as two words, name, car, offer price
 // with the old price struck, the saving derived from both, the end date (no countdown), merchant and rating.
 // Other pages keep the shared card().
-function dealsHead(){return `<div class="deals-head"><div class="deals-top"><span class="deals-pill">${ic('clock',14)}عروض لفترة محدودة</span><button class="deals-all" data-action="offers">كل العروض${ic('chev',15)}</button></div><h2 id="deals-title">عروض <em>سارية</em></h2><p>نفس القطعة، بسعر أخف. تاريخ الانتهاء على كل قطعة.</p></div>`;}
+function dealsHead(count){
+  const title=count?'عروض <em>سارية</em>':'العروض';
+  const label=count && retailCatalog.demo?'أمثلة عروض':'عروض القطع';
+  return `<div class="deals-head"><div class="deals-top"><span class="deals-pill">${ic('clock',14)}${label}</span><button class="deals-all" data-action="offers">كل العروض${ic('chev',15)}</button></div><h2 id="deals-title">${title}</h2>${count?'<p>نفس القطعة، بسعر أخف. شوف مدّة كل عرض على البطاقة.</p>':''}</div>`;
+}
 // The cards glide in once when the stage reaches the eye (same position check as the trust strip).
 let dealsShown=false;
 function revealDeals(){
@@ -311,7 +379,7 @@ function revealDeals(){
 }
 function offerCard(l,i=0){
   const t=TR[l.tr],now=lp(l),added=S.cart.includes(l.id),o=l.offer;
-  return `<article class="deal" style="--i:${i}"><button class="deal-open" data-action="product" data-id="${l.id}" aria-label="عرض ${nm(l.n).name} من ${t.name}، بسعر العرض ${price(now)} دينار بدل ${price(l.price)}، حتى ${o.ends}"><span class="deal-sticker" aria-hidden="true"><b>${o.pct}%</b><small>خصم</small></span><div class="deal-media"><img src="${photo(l)}" alt="${nm(l.n).name}" loading="lazy"><div class="deal-tags"><span>${l.cond==='new'?'جديدة':'مستعملة'}</span><span>${l.auth==='agency'?'قطعة وكالة':'قطعة تاجر'}</span>${l.special?'<span>شحن خاص</span>':''}</div></div><div class="deal-body"><h3>${productName(l)}</h3><span class="deal-fit">${ic('car',14)}${l.cars}</span><div class="deal-price"><div class="now"><small>سعر العرض</small><b>${price(now)}<i>د.أ</i></b></div><div class="was"><small>قبل العرض</small><s>${price(l.price)}</s></div></div><div class="deal-stock"><div class="deal-stock-row"><span class="deal-ends">${ic('clock',13)}العرض ساري حتى ${o.ends}</span></div></div><div class="deal-shop">${ic('store',13)}<span>${t.name}</span><b>${ic('star',11)}${t.rating}</b></div></div></button><div class="deal-cta"><button class="deal-add ${added?'added':''}" data-action="add" data-id="${l.id}" aria-label="${added?'القطعة في السلة':'أضف '+nm(l.n).name+' للسلة'}">${ic(added?'check':'cart',17)}${added?'في السلة':'أضف للسلة'}</button><button class="deal-share" data-action="share-offer" data-id="${l.id}" aria-label="شارك عرض ${nm(l.n).name}">${SHARE_ICON}</button></div></article>`;
+  return `<article class="deal" style="--i:${i}"><button class="deal-open" data-action="product" data-id="${l.id}" aria-label="عرض ${nm(l.n).name} من ${t.name}، بسعر العرض ${price(now)} دينار بدل ${price(l.price)}، ${offerValidity(o)}"><span class="deal-sticker" aria-hidden="true"><b>${o.percent?Number(o.percent)+'%':o.saving.toFixed(3)}</b><small>${o.percent?'خصم':'توفير · د.أ'}</small></span><div class="deal-media"><img src="${photo(l)}" alt="${nm(l.n).name}" loading="lazy"><div class="deal-tags"><span>${l.cond==='new'?'جديدة':'مستعملة'}</span><span>${l.auth==='agency'?'قطعة وكالة':'قطعة تاجر'}</span>${l.special?'<span>شحن خاص</span>':''}</div></div><div class="deal-body"><h3>${productName(l)}</h3><span class="deal-fit">${ic('car',14)}<span>${productsFitLabel(l.cars)}</span></span><div class="deal-price"><div class="now"><small>سعر العرض</small><b>${price(now)}<i>د.أ</i></b></div><div class="was"><small>قبل العرض</small><s>${price(l.price)}</s></div></div><div class="deal-stock"><div class="deal-stock-row"><span class="deal-ends">${ic('clock',13)}العرض ${offerValidity(o)}</span></div></div><div class="deal-shop">${ic('store',13)}<span>${t.name}</span><b>${ic('star',11)}${t.rating}</b></div>${deliveryChip(l.tr)}</div></button><div class="deal-cta"><button class="deal-add ${added?'added':''}" data-action="add" data-id="${l.id}" aria-label="${added?'القطعة في السلة':'أضف '+nm(l.n).name+' للسلة'}">${ic(added?'check':'cart',17)}${added?'في السلة':'أضف للسلة'}</button><button class="deal-share" data-action="share-offer" data-id="${l.id}" aria-label="شارك عرض ${nm(l.n).name}">${SHARE_ICON}</button></div></article>`;
 }
 // Manual controls avoid interrupting reading. Native horizontal swipes are also
 // supported without preventing normal vertical page scrolling.
@@ -320,7 +388,15 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.merchant-home-
 document.addEventListener('pointerup',e=>{const target=e.target.closest('.ad-stage');if(merchantBannerStart){const dx=e.clientX-merchantBannerStart.x,dy=e.clientY-merchantBannerStart.y;merchantBannerStart=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&target?.closest('.merchant-home-ads')){changeMerchantAd(merchantAdIndex+(dx>0?1:-1));window.sparySuppressAdClick=true;setTimeout(()=>window.sparySuppressAdClick=false,250);}return;}if(!bannerStart)return;const dx=e.clientX-bannerStart.x,dy=e.clientY-bannerStart.y;bannerStart=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&target?.closest('.home-ads:not(.merchant-home-ads)')){changeHomeAd(homeAdIndex+(dx>0?1:-1));window.sparySuppressAdClick=true;setTimeout(()=>window.sparySuppressAdClick=false,250);}});
 document.addEventListener('pointercancel',()=>{bannerStart=null;merchantBannerStart=null;});
 
-function recognizedName(text){if(!text.trim())return "";const result=parse(text);return result.part?`<span>نبحث عن:</span> <strong>${esc(nm(result.part).name)}</strong>`:"";}
+function recognizedName(text){
+  if (!text.trim()) return '';
+  if (S.page === 'home' || S.page === 'products' || S.page === 'offers') {
+    const { labels } = customerPartSearch(text);
+    return labels.length ? `<span>نبحث عن:</span> ${labels.map(label => `<strong>${esc(label)}</strong>`).join(' ')}` : '';
+  }
+  const result = parse(text);
+  return result.part ? `<span>نبحث عن:</span> <strong>${esc(nm(result.part).name)}</strong>` : '';
+}
 
 // «جرّب» chips: the tapped word travels into the field, then fills it and shows what the search understood.
 function flyExample(chip,val){
@@ -343,8 +419,11 @@ const CAR_STEPS=[['make','الصانع'],['model','الموديل'],['year','ا�
 const CAR_TITLES={make:'اختَر الصانع',model:'اختَر الموديل',year:'اختَر سنة الصنع'};
 function carPickerBody(step){
   const mk=makeOf(S.mk),md=modelOf(S.mk,S.md),value={make:mk?.name,model:md?.name,year:S.yr},open={make:true,model:!!S.mk,year:!!S.md};
-  const steps=catFlow?CAR_STEPS.slice(0,2):CAR_STEPS,lead=catFlow?`<span class="pick-step done cat-lead"><span>${ic('check',12)}</span>${catFlow.name}</span><i class="pick-link" aria-hidden="true"></i>`:'';
-  const chain=lead+steps.map(([id,label],i)=>{const shown=value[id]&&id!==step;return `<button type="button" class="pick-step ${id===step?'now':shown?'done':''}" data-action="car-pick" data-value="${id}" ${open[id]?'':'disabled'} ${id===step?'aria-current="step"':''}><span>${shown?ic('check',12):i+1}</span>${shown?value[id]:label}</button>`;}).join('<i class="pick-link" aria-hidden="true"></i>');
+  const catalog=catFlow||carMode==='category-car',yearOnly=carMode==='category-year';
+  const steps=yearOnly?[]:catalog?CAR_STEPS.slice(0,2):CAR_STEPS;
+  const shortcut=yearOnly?'<button type="button" class="category-pick-all" data-action="category-all-years">كل السنوات</button>':
+    catalog?'<button type="button" class="category-pick-all" data-action="category-all-cars">كل السيارات</button>':'';
+  const chain=shortcut+steps.map(([id,label],i)=>{const shown=value[id]&&id!==step;return `<button type="button" class="pick-step ${id===step?'now':shown?'done':''}" data-action="car-pick" data-value="${id}" ${open[id]?'':'disabled'} ${id===step?'aria-current="step"':''}><span>${shown?ic('check',12):i+1}</span>${shown?value[id]:label}</button>`;}).join('<i class="pick-link" aria-hidden="true"></i>');
   const opts=step==='make'?MAKES.map(m=>({v:m.id,t:m.name,logo:m.id,sel:S.mk===m.id})):step==='model'?(mk?.models||[]).map(m=>({v:m.id,t:m.name,sub:mk.name,sel:S.md===m.id})):Array.from({length:19},(_,i)=>2026-i).map(y=>({v:y,t:y,sel:+S.yr===y}));
   if(step==='make'&&MAKES.length>12)return `<div class="car-picker"><nav class="pick-chain" aria-label="خطوات اختيار السيارة">${chain}</nav>${makeBrowser()}</div>`;
   if(step==='model'&&mk&&mk.models.length>12)return `<div class="car-picker"><nav class="pick-chain" aria-label="خطوات اختيار السيارة">${chain}</nav>${modelBrowser(mk)}</div>`;
@@ -352,20 +431,48 @@ function carPickerBody(step){
 }
 function openCarPicker(step){
   const d=$('#sheet'),first=!d.open;
-  sheet(catFlow?`قطع ${catFlow.name}: ${CAR_TITLES[step]}`:carMode==='save'?`أضف سيارتك: ${CAR_TITLES[step]}`:CAR_TITLES[step],carPickerBody(step));d.classList.add('car-sheet'); // sheet() clears it for every other sheet
+  sheet(carMode==='category-year'?`سنة ${carName(S.mk,S.md)}`:catFlow?`${catFlow.name} · ${CAR_TITLES[step]}`:carMode==='save'?`سيارتي · ${CAR_TITLES[step]}`:CAR_TITLES[step],carPickerBody(step));d.classList.add('car-sheet'); // sheet() clears it for every other sheet
   if(first)d.addEventListener('close',()=>{catFlow=null;carMode=null;if(document.activeElement===document.body)($('#car-form .car-step.now')||$('#car-form .car-go'))?.focus();},{once:true});
-  (d.querySelector('.pick-option[aria-pressed=true]')||d.querySelector('.pick-option'))?.focus();
+  const shortcut=d.querySelector('.category-pick-all');
+  if(shortcut)d.scrollTop=0;
+  (d.querySelector('.pick-option[aria-pressed=true]')||d.querySelector('.pick-option'))?.focus({preventScroll:!!shortcut});
+}
+function editCategoryCar(step){
+ const current=S.productsFilter==='car'?S.productsVehicle:null;
+ S.mk=current?.mk||'';S.md=current?.md||'';S.yr=current?.yr||'';
+ carMode=step==='year'?'category-year':'category-car';
+ openCarPicker(step);
+}
+function setCategoryCar(vehicle){
+ const category=catFlow;
+ catFlow=null;
+ carMode=null;
+ closeSheet();
+ if(category)return search({category:category.id,...vehicle});
+ S.productsVehicle=vehicle||{mk:'',md:'',yr:''};
+ S.productsFilter=vehicle?'car':'all';
+ S.productsSearchTab=vehicle?'car':'name';
+ S.productsState='default';
+ paint(true);
+ revealCatalogResults(true);
 }
 function chooseCar(step,val){
   if(step==='make'){if(S.mk!==val){S.md='';S.yr='';}S.mk=val;}
   if(step==='model'){if(S.md!==val)S.yr='';S.md=val;}
   if(step==='year')S.yr=val;
   if(S.tab==='car'&&$('#search-panel'))$('#search-panel').innerHTML=searchPanel();
-  if(catFlow&&step==='model'){const c=catFlow;catFlow=null;closeSheet();search({category:c.id,mk:S.mk,md:S.md});return;}
+  if(catFlow||carMode==='category-car'){
+    if(step==='make')return openCarPicker('model');
+    return setCategoryCar({mk:S.mk,md:S.md,yr:''});
+  }
+  if(carMode==='category-year')return setCategoryCar({mk:S.mk,md:S.md,yr:S.yr});
   if(carMode==='save'){if(step==='year')return saveMyCar();return openCarPicker(step==='make'?'model':'year');}
-  const next=catFlow?(step==='make'?'model':null):step==='make'&&!S.md?'model':step==='model'&&!S.yr?'year':null;
+  const next=step==='make'&&!S.md?'model':step==='model'&&!S.yr?'year':null;
   if(next)return openCarPicker(next);
-  closeSheet();$('#car-form .car-go')?.focus();
+  if(S.page==='offers'&&S.offerSearchTab==='car')directorySearchSheet('offers',true);
+  else if(S.page==='products'&&S.productsSearchTab==='car')directorySearchSheet('products',true);
+  else closeSheet();
+  $('#car-form .car-go')?.focus();
 }
 
 // Search demo (NAM-1/3, SRCH-1/3): once per visit the empty name field types a popular
@@ -416,7 +523,6 @@ const PERSONA_CAPABILITIES={
  'customer-merchant-supplier':['customer','merchant','supplier'],
  'customer-supplier':['customer','supplier'],'customer-provider':['customer','provider']
 };
-const DEMO_CAR={mk:'hyundai',md:'avante',yr:'2013'};
 let role='guest';
 const personaHas=cap=>(PERSONA_CAPABILITIES[role]||[]).includes(cap);
 const reviewModes=()=>window.SparyRoleContext?.modesFor(role)||[];
@@ -471,64 +577,92 @@ function orderTrack(){
 // The store side carries the clock of the order closest to its 15-minute limit (ORD-5).
 const MY_STORE='nash';
 const STORE_ORDERS=[{id:1043,item:1,who:'أحمد',area:'ماركا، عمّان',secs:760,state:'wait'},{id:1044,item:18,who:'رنا',area:'حي معصوم، الزرقاء',secs:530,state:'wait'}];
-let storeT0=0,storeTick=null;
-const STORE_ORDER_UNDO_MS=120000;
-const storeOrderUndo=Object.create(null);
-let storeOrderConfirmId=0;
-let storeOrderConfirmAction='';
-const leftOf=o=>Math.max(0,Math.round(o.secs-(Date.now()-storeT0)/1000));
+let storeTick=null;
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-const nextOrder=()=>STORE_ORDERS.filter(o=>o.state==='wait').sort((a,b)=>leftOf(a)-leftOf(b))[0];
+function storeQueue(){
+  if (S.merchantOrdersView==='empty') return [];
+  try { return retailResponse.queue().filter(o=>o.state==='wait' && (!o.example || !businessSpace.profile(carPersona(),'merchant').name)); }
+  catch { return []; }
+}
+const nextOrder=()=>storeQueue()[0];
 function capacitySwitch(){
   const modes=reviewModes();if(modes.length<2)return '';
   const active=reviewMode(),visualMode=reviewVisualMode(active),o=active==='merchant'?nextOrder():null;
-  return `<div class="capacity" role="group" aria-label="بأي صفة عم تستخدم Spary" data-mode="${visualMode}" data-count="${modes.length}"><span class="capacity-ink" aria-hidden="true"></span>${modes.map(mode=>`<button type="button" data-action="mode" data-value="${mode.id}" aria-pressed="${active===mode.id}">${ic(mode.icon,15)}${mode.label}${mode.id==='merchant'&&o?`<span class="capacity-clock" aria-label="أقرب مهلة رد">${ic('clock',11)}<b data-clock="next">${mmss(leftOf(o))}</b></span>`:''}</button>`).join('')}</div>`;
+  return `<div class="capacity" role="group" aria-label="بأي صفة عم تستخدم Spary" data-mode="${visualMode}" data-count="${modes.length}"><span class="capacity-ink" aria-hidden="true"></span>${modes.map(mode=>`<button type="button" data-action="mode" data-value="${mode.id}" aria-pressed="${active===mode.id}">${ic(mode.icon,15)}${mode.label}${mode.id==='merchant'&&o?`<span class="capacity-clock" aria-label="أقرب مهلة رد">${ic('clock',11)}<b data-clock="next">${mmss(o.clock.remaining)}</b></span>`:''}</button>`).join('')}</div>`;
 }
 function startStoreClock(){
-  clearInterval(storeTick);if(!S.store)return;if(!storeT0)storeT0=Date.now();
-  storeTick=setInterval(()=>{let late=false,undoExpired=false;
-    STORE_ORDERS.forEach(o=>{if(o.state!=='wait')return;const s=leftOf(o);if(!s){o.state='late';late=true;}
-      document.querySelectorAll(`[data-clock="${o.id}"]`).forEach(el=>el.textContent=mmss(s));
-      document.querySelectorAll(`[data-ring="${o.id}"]`).forEach(el=>el.style.setProperty('--p',(s/900).toFixed(4)));});
-    Object.keys(storeOrderUndo).forEach(id=>{
-      const record=storeOrderUndo[id];
-      if(!record.expired&&record.expiresAt<=Date.now()){record.expired=true;undoExpired=true;}
-      if(!record.expired)document.querySelectorAll(`[data-store-order-undo-clock="${id}"]`).forEach(el=>el.textContent=mmss(Math.max(0,Math.ceil((record.expiresAt-Date.now())/1000))));
-    });
-    const n=nextOrder();document.querySelectorAll('[data-clock="next"]').forEach(el=>el.textContent=n?mmss(leftOf(n)):'');
-    if((late||undoExpired)&&S.page==='home')paint(true);},1000);
+  clearInterval(storeTick);
+  if(!S.store || S.mode!=='store' || S.page!=='home')return;
+  const stamp=queue=>JSON.stringify([queue.length,queue[0]?.key,queue[0]?.who,queue[0]?.area,queue[0]?.clock.paused]);
+  const initial=stamp(storeQueue());
+  storeTick=setInterval(()=>{
+    const queue=storeQueue(),n=queue[0];
+    if(stamp(queue)!==initial)return paint(true);
+    document.querySelectorAll('[data-clock="next"]').forEach(el=>el.textContent=n?mmss(n.clock.remaining):'');
+  },1000);
 }
-
-// The store's home, behind «متجري».
-const SO_STATE={done:['check','أكّدت التوفّر. بننتظر باقي التجار، وبعدها شركة التوصيل.'],sorry:['x','اعتذرت. بلّغنا الزبون يختار تاجر بديل.'],late:['clock','انتهت مهلة الرد. بلّغنا الزبون يختار تاجر بديل.']};
-function storeOrderUndoMarkup(o){
-  const record=storeOrderUndo[o.id];if(!record)return '';
-  const remaining=Math.max(0,Math.ceil((record.expiresAt-Date.now())/1000));
-  if(!record.expired&&remaining>0)return `<div class="so-undo so-undo--active" role="status"><span class="so-undo__icon">${ic('ret',15)}</span><span class="so-undo__copy"><b>فيك تتراجع عن الإجراء</b><small>بعد انتهاء المهلة، تواصل مع دعم Spary لأي تعديل.</small></span><strong class="num" data-store-order-undo-clock="${o.id}">${mmss(remaining)}</strong><button type="button" class="so-undo__button" data-action="so-undo" data-id="${o.id}">تراجع</button></div>`;
-  record.expired=true;
-  return `<div class="so-undo so-undo--expired" role="status"><span class="so-undo__icon">${ic('shield',15)}</span><span class="so-undo__copy"><b>انتهت مهلة التراجع</b><small>إذا احتجت تعديل هذا الإجراء، تواصل مع دعم Spary.</small></span><strong class="so-undo__ended">منتهٍ</strong></div>`;
-}
-function storeOrderConfirmDialog(){
-  if(!storeOrderConfirmId)return '';
-  const accepting=storeOrderConfirmAction==='accept';
-  const title=accepting?'تأكيد توفر القطعة':'تأكيد الاعتذار عن الطلب';
-  const copy=accepting?'سيتم إبلاغ الزبون بأن القطعة متوفرة، ثم ينتقل الطلب للخطوة التالية.':'سيتم إبلاغ الزبون بأن القطعة غير متوفرة ليختار بديلًا أو يلغي الجزء.';
-  const actionLabel=accepting?'نعم، أكّد التوفر':'نعم، اعتذر';
-  return `<div class="so-confirm-backdrop" data-action="so-confirm-cancel" aria-hidden="true"></div><section class="so-confirm" role="dialog" aria-modal="true" aria-labelledby="so-confirm-title"><span class="so-confirm__icon ${accepting?'':'so-confirm__icon--danger'}">${ic(accepting?'check':'x',21)}</span><span class="so-confirm__eyebrow">${accepting?'تأكيد التوفّر':'قرار الطلب'}</span><h2 id="so-confirm-title">${title}</h2><p>${copy}</p><div class="so-confirm__actions"><button type="button" class="so-confirm__secondary" data-action="so-confirm-cancel">رجوع</button><button type="button" class="${accepting?'so-confirm__primary':'so-confirm__danger'}" data-action="so-confirm-submit" data-id="${storeOrderConfirmId}">${actionLabel}</button></div></section>`;
-}
-function storeOrder(o){const l=L.find(x=>x.id===o.item),s=leftOf(o),wait=o.state==='wait';return `<article class="so-card is-${o.state}"><div class="so-top">${wait?`<span class="so-ring" data-ring="${o.id}" style="--p:${(s/900).toFixed(4)}"><b data-clock="${o.id}">${mmss(s)}</b><small>للرد</small></span>`:`<span class="so-ring is-end">${ic(SO_STATE[o.state][0],20)}</span>`}<div class="so-copy"><span class="so-no">طلب <span class="num">${o.id}</span> · ${o.who} · ${o.area}</span><b>${nm(l.n).name}</b><small>${l.cars}</small></div><img class="so-photo" src="${photo(l)}" alt=""></div>${wait?`<div class="so-foot"><b class="so-price"><span class="num">${price(lp(l))}</span> <small>د.أ</small></b><div class="so-acts"><button type="button" class="so-sorry" data-action="so-sorry" data-id="${o.id}">اعتذر</button><button type="button" class="so-yes" data-action="so-ok" data-id="${o.id}">${ic('check',16)}متوفرة، أكّد</button></div></div>`:`<p class="so-note">${SO_STATE[o.state][1]}</p>${storeOrderUndoMarkup(o)}`}</article>`;}
-const SUP_DEALS=[{n:'pads_f',sup:'الريّان لتوزيع قطع الكوري',pct:15,ends:'7 تشرين الثاني',was:11.2,tiers:[[5,9.5],[20,8.25]]},{n:'shock',sup:'الريّان لتوزيع قطع الكوري',pct:18,ends:'5 تشرين الثاني',was:25.6,tiers:[[4,21],[12,18.9]]},{n:'headlight',sup:'مستودع الأفق للقطع',pct:12,ends:'10 تشرين الثاني',was:59,tiers:[[2,52],[6,47.5]]},{n:'hybatt',sup:'هايبرد بلس للتوريد',pct:10,ends:'14 تشرين الثاني',was:680,tiers:[[1,610],[3,575]]}];
-const SUP_BONUS=[{n:'pads_f',sup:'مؤسسة النخبة للقطع',ends:'30 تشرين الثاني',tiers:[[10,2],[50,6]]},{n:'shock',sup:'مستودع العجل',ends:'20 كانون الأول',tiers:[[8,1],[20,3]]},{n:'hybatt',sup:'هايبرد بلس للتوريد',ends:'14 كانون الأول',tiers:[[5,1],[15,4]]}];
-const SUPPLIERS=[
-  {id:'rayyan',name:'الريّان لتوزيع قطع الكوري',meta:'قطع كورية · توريد بالجملة',focus:'فرامل وتعليق'},
-  {id:'horizon',name:'مستودع الأفق للقطع',meta:'إنارة وهيكل · توريد بالجملة',focus:'إنارة وقطع خارجية'},
-  {id:'hybrid-plus',name:'هايبرد بلس للتوريد',meta:'هايبرد وبطاريات · توريد بالجملة',focus:'بطاريات هايبرد'},
-];
 const units=n=>n===1?'حبّة':n===2?'حبّتين':n<=10?`${n} حبّات`:`${n} حبّة`;
-function supDeal(d,i){return `<article class="sup-card" style="--i:${i}"><span class="sup-photo"><img src="assets/${media[d.n]}" alt="" loading="lazy"><span class="sup-pct">−${d.pct}٪</span></span><b class="sup-name">${nm(d.n).name}</b><span class="sup-from">${ic('supply',13)}${d.sup}</span><ul class="sup-tiers">${d.tiers.map(([q,p],k)=>`<li><span>من ${units(q)}</span><b><span class="num">${price(p)}</span> <small>د.أ</small></b>${k?'':`<s class="num">${price(d.was)}</s>`}</li>`).join('')}</ul><span class="sup-ends">${ic('clock',12)}الخصم لـ ${d.ends}</span><button type="button" class="sup-go" data-action="sup-order" data-id="${i}">اطلب من المورّد${ic('chev',14)}</button></article>`;}
-function supBonusDeal(d,i){return `<article class="sup-card sup-card--bonus" style="--i:${i}"><span class="sup-photo"><img src="assets/${media[d.n]}" alt="" loading="lazy"><span class="sup-pct sup-pct--bonus">بونص</span></span><b class="sup-name">${nm(d.n).name}</b><span class="sup-from">${ic('supply',13)}${d.sup}</span><span class="sup-pricing-label">شرائح البونص</span><ul class="sup-tiers sup-bonus-tiers">${d.tiers.map(([q,g])=>`<li><span>اشترِ ${units(q)}</span><b><span class="num">${g}</span> <small>مجانًا</small></b></li>`).join('')}</ul><span class="sup-ends">${ic('clock',12)}البونص لـ ${d.ends}</span><button type="button" class="sup-go" data-action="sup-bonus-order" data-id="${i}">شوف العرض${ic('chev',14)}</button></article>`;}
-function supplierCard(s,i){const lead=SUP_DEALS.find(d=>d.sup===s.name),image=lead?`assets/${media[lead.n]}`:'assets/brand/image-placeholder.svg',count=SUP_DEALS.filter(d=>d.sup===s.name).length,countLabel=countAr(count,'منتج واحد','منتجين','منتجات');return `<article class="supplier-card" style="--i:${i}"><button type="button" class="supplier-open" data-action="supplier-preview" data-value="${s.id}" aria-label="${s.name}، استكشف المورد، ${countLabel}"><span class="supplier-visual"><img src="${image}" alt=""><span class="supplier-visual-mark">${ic('supply',24)}</span><span class="supplier-visual-label">مورّد للتجّار</span></span><span class="supplier-card-body"><span class="supplier-name">${s.name}</span><span class="supplier-meta">${s.meta}</span><span class="supplier-divider" aria-hidden="true"></span><span class="supplier-info"><span class="supplier-focus">${ic('supply',14)}${s.focus}</span><b>${countLabel}</b></span><span class="supplier-cta"><span>استكشف المورد</span><span class="supplier-cta-mark">${ic('chev',14)}</span></span></span></button></article>`;}
-function supplierDirectory(){return `<section class="section suppliers" aria-labelledby="suppliers-title"><span class="suppliers-watermark" aria-hidden="true">${ic('supply',190)}</span><div class="st-head"><div><span class="st-label">${ic('supply',14)}للتاجر المقبول</span><h2 id="suppliers-title">موردين <em>لمتجرك</em></h2></div></div><p class="st-sub">تصفّح الموردين، وقارن مجالهم قبل ما تختار المورد المناسب لمحلّك.</p><div class="supplier-rail">${SUPPLIERS.map(supplierCard).join('')}</div></section>`;}
+function supplierCampaigns(){
+  const q = new URLSearchParams(location.search);
+  if (['role','mode'].some(key=>q.has(key) && q.get(key)!=='merchant') ||
+      ['rejected','suspended','blocked'].includes(q.get('state'))) return [];
+  return supplierBanners.visible();
+}
+function supplierBannerCards(){
+  return supplierCampaigns().map(({id,buy,get,start,end,items,image})=>`
+    <article class="supplier-banner" data-banner="${esc(id)}">
+      <img src="assets/${esc(image)}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:12px;margin-bottom:8px">
+      <header><span>${ic('supply',16)}إعلان المورّد</span><strong>${esc(items[0].supplier)}</strong></header>
+      <h2>اشترِ ${units(buy)} واحصل على ${units(get)} مجانًا</h2>
+      <p>تُحسب الكمية لكل صنف على حدة.</p>
+      <p class="supplier-banner__period">من <bdi dir="ltr">${esc(start)}</bdi> إلى <bdi dir="ltr">${esc(end)}</bdi></p>
+      <ul>${items.map(item=>`<li><button type="button" data-action="supplier-banner-part" data-value="${esc(item.id)}">
+        <span>${esc(item.item)}${item.oem?`<small><bdi dir="ltr">${esc(item.oem)}</bdi></small>`:''}</span>
+        ${ic('chev',18)}
+      </button></li>`).join('')}</ul>
+      <p>راجع البونص الحالي في تفاصيل الصنف. الإعلان وحده لا يغيّر سعر السلة أو كمياتها.</p>
+    </article>`).join('');
+}
+function refreshSupplierBanners(){
+  const region=document.querySelector('[data-supplier-banners]');
+  if (!region) return;
+  const content=supplierBannerCards();
+  if (region.innerHTML!==content) region.innerHTML=content;
+}
+window.addEventListener('supplier-banners-changed',refreshSupplierBanners);
+window.addEventListener('pageshow',refreshSupplierBanners);
+document.addEventListener('visibilitychange',refreshSupplierBanners);
+document.addEventListener('spary:rolechange',refreshSupplierBanners);
+function merchantSupplyPreview(){
+  try{
+    const {supplierDirectory:stores,supplierProducts:items}=supplyMarket.catalog();
+    if(!stores.length)return '';
+    const path=file=>file?.replace(/^(?:\.\.\/){2}assets\//,'assets/');
+    const storeCards=stores.map((store,index)=>{
+      const rows=items.filter(item=>item.supplierId===store.id),label=countAr(rows.length,'منتج واحد','منتجين','منتجات');
+      return `<article class="supplier-card" style="--i:${index}"><button type="button" class="supplier-open" data-action="supplier-preview" data-value="${esc(store.id)}"><span class="supplier-visual"><img src="assets/${esc(store.image)}" alt=""><span class="supplier-visual-mark">${ic('supply',24)}</span><span class="supplier-visual-label">مورّد للتجّار</span></span><span class="supplier-card-body"><span class="supplier-name">${esc(store.name)}</span><span class="supplier-meta">${esc(store.area)}</span><span class="supplier-divider"></span><span class="supplier-info"><span class="supplier-focus">${ic('supply',14)}ضمن اختصاصاتك</span><b>${label}</b></span><span class="supplier-cta"><span>استكشف المورد</span><span class="supplier-cta-mark">${ic('chev',14)}</span></span></span></button></article>`;
+    }).join('');
+    function offers(bonus){
+      const rows=items.filter(item=>bonus?item.bonusActive:item.pricingActive);
+      if(!rows.length)return '';
+      const cards=rows.map((item,index)=>{
+        const until=bonus?item.bonusExpiry:item.pricingExpiry;
+        const tiers=(bonus?item.bonus:item.tiers).slice(0,2).map(([min,n])=>{
+          const q=supplyMarket.quote(item,min);
+          if(!q.ok)throw Error();
+          return `<li><span>من ${units(min)}</span><b><bdi dir="ltr">${bonus?n:q.unit.toFixed(3)}</bdi> <small>${bonus?'مجانًا':'د.أ'}</small></b></li>`;
+        }).join('');
+        const image=catalogMedia({src:path(item.imageSrc)||(item.image?'assets/'+item.image:''),illustration:item.illustration || item.id},item.item);
+        return `<article class="sup-card" style="--i:${index}"><span class="sup-photo">${image}<span class="sup-pct">${bonus?'بونص':item.discount?'−'+item.discount+'٪':'عرض'}</span></span>
+          <b class="sup-name">${esc(item.item)}</b><span class="sup-from">${ic('supply',13)}${esc(item.supplier)}</span>
+          <ul class="sup-tiers">${tiers}</ul><span class="sup-ends">${ic('clock',12)}${until?'حتى <bdi dir="ltr">'+esc(until)+'</bdi>':'لا ينتهي'}</span>
+          <button type="button" class="sup-go" data-action="supply-preview" data-value="${esc(item.id)}">تفاصيل العرض${ic('chev',14)}</button></article>`;
+      }).join('');
+      return `<section class="section sup"><div class="st-head"><h2>${bonus?'بونص':'خصومات'} <em>المورّدين</em></h2></div><div class="sup-rail">${cards}</div></section>`;
+    }
+    return `<section class="section suppliers" aria-labelledby="suppliers-title"><span class="suppliers-watermark" aria-hidden="true">${ic('supply',190)}</span><div class="st-head"><div><span class="st-label">${ic('supply',14)}للتاجر المقبول</span><h2 id="suppliers-title">مورّدون <em>لمتجرك</em></h2></div></div><p class="st-sub">يعرض كل مورّد القطع المطابقة لاختصاصاتك المعتمدة.</p><div class="supplier-rail">${storeCards}</div></section>${offers(false)}${offers(true)}`;
+  }catch{return '';}
+}
 function merchantRuntimeState(){
   const state=S.merchantState;
   if(!state||state==='default')return '';
@@ -545,98 +679,194 @@ function merchantRuntimeState(){
   return `<section class="merchant-runtime-state merchant-runtime-state--${kind}" role="${['error','offline'].includes(kind)?'alert':'status'}"><div class="merchant-runtime-state__mark">${ic(kind==='error'?'alert':kind==='offline'?'info':kind==='pending'?'clock':kind==='unauthorized'?'shield':'store',30)}</div><span class="merchant-runtime-state__kicker">MER-02 · مساحة التاجر</span><h1>${title}</h1><p>${copy}</p>${action?`<button type="button" class="primary" data-action="${action}">${label}${ic('chev',17)}</button>`:''}</section>`;
 }
 function storeHome(){
+  const businessProfile=businessSpace.profile(carPersona(),'merchant');
   const agency=Boolean(S.merchantAgency),t=TR[MY_STORE];
-  const offers=L.filter(l=>l.tr===MY_STORE&&l.offer).length;
-  const wait=STORE_ORDERS.filter(o=>o.state==='wait').length;
+  const offers=retailCatalog.list().filter(l=>l.tr===MY_STORE&&l.offer).length;
+  const waitingOrders=storeQueue(),wait=waitingOrders.length;
   const shownCount=t.count;
-  const orderQueueEmpty=S.merchantOrdersView==='empty';
-  const orderSection=orderQueueEmpty?`<section class="section st-orders st-orders--empty" aria-labelledby="st-orders-title"><div class="st-head"><div><span class="st-label">${ic('bell',14)}طلبات جديدة</span><h2 id="st-orders-title">طابورك <em>هادئ.</em></h2></div><span class="st-count"><b>0</b>طلب</span></div><p class="st-sub">ما في طلبات بانتظار ردّك الآن. سننبهك عندما يرسل أحد الزبائن طلبًا جديدًا.</p><button type="button" class="st-first-run__body" data-action="merchant-orders" aria-label="فتح طلبات الزبائن"><span class="st-first-run__icon">${ic('bell',22)}</span><span class="st-first-run__copy"><b>لا توجد طلبات بعد</b><p>كتالوجك جاهز لاستقبال الطلبات. راقب هذا القسم عند وصول أول طلب.</p></span><span class="st-first-run__arrow">${ic('chev',15)}</span></button></section>`:`<section class="section st-orders" aria-labelledby="st-orders-title"><div class="st-head"><div><span class="st-label">${ic('bell',14)}طلبات جديدة</span><h2 id="st-orders-title">بانتظار <em>ردّك</em></h2></div>${wait?`<span class="st-count"><b>${wait}</b>${wait===1?'طلب':'طلبين'}</span>`:''}</div><p class="st-sub">أكّد توفّر القطعة خلال 15 دقيقة من أوقات العمل. بتشوف اسم الزبون ومنطقته بس، ورقمه وعنوانه بيروحوا لشركة التوصيل.</p><div class="so-list">${STORE_ORDERS.map(storeOrder).join('')}</div></section>`;
+  const orderQueueEmpty=!wait;
+  const orderSection=orderQueueEmpty?`<section class="section st-orders st-orders--empty" aria-labelledby="st-orders-title"><div class="st-head"><div><span class="st-label">${ic('bell',14)}طلبات جديدة</span><h2 id="st-orders-title">طابورك <em>هادئ.</em></h2></div><span class="st-count" role="group" aria-label="${SparyCount.text(0,'order')}"><b aria-hidden="true">0</b><span aria-hidden="true">الطلبات</span></span></div><p class="st-sub">ما في طلبات بانتظار ردّك الآن. سننبهك عندما يرسل أحد الزبائن طلبًا جديدًا.</p><button type="button" class="st-first-run__body" data-action="merchant-orders" aria-label="فتح طلبات الزبائن"><span class="st-first-run__icon">${ic('bell',22)}</span><span class="st-first-run__copy"><b>افتح طلبات الزبائن</b><p>كتالوجك جاهز لاستقبال الطلبات. راقب هذا القسم عند وصول أول طلب.</p></span><span class="st-first-run__arrow">${ic('chev',15)}</span></button></section>`:`<section class="section st-orders" aria-labelledby="st-orders-title"><div class="st-head"><div><span class="st-label">${ic('bell',14)}طلبات جديدة</span><h2 id="st-orders-title">بانتظار <em>ردّك</em></h2></div>${wait?`<span class="st-count" role="group" aria-label="${SparyCount.text(wait,'order')}"><b aria-hidden="true">${wait}</b><span aria-hidden="true">الطلبات</span></span>`:''}</div><p class="st-sub">أكّد توفّر القطعة خلال 15 دقيقة من أوقات العمل. بتشوف اسم الزبون ومنطقته بس، ورقمه وعنوانه بيروحوا لشركة التوصيل.</p><div class="so-list"><button type="button" class="st-first-run__body" data-action="merchant-orders"><span class="st-first-run__icon">${ic('clock',22)}</span><span class="st-first-run__copy merchant-order-next"><span class="sr-only">راجع طلبات الزبائن</span><b>${retailResponse.customerLabel(waitingOrders[0])}</b><p>أقرب مهلة · <bdi dir="ltr" data-clock="next">${mmss(waitingOrders[0].clock.remaining)}</bdi> ${waitingOrders[0].clock.paused?'· متوقفة خارج الدوام':''}</p></span><span class="st-first-run__arrow">${ic('chev',15)}</span></button></div></section>`;
   const agencyNote=agency?`<div class="st-agency-note">${ic('shield',17)}<span><b>وكالة معتمدة</b><small>ستظهر شارة «قطعة وكالة» تلقائيًا على القطع التي تضيفها من هذا المتجر.</small></span></div>`:'';
   const runtime=merchantRuntimeState();
   if(runtime)return runtime;
   const agencySeal=agency?`<svg viewBox="0 0 100 100"><path id="seal-mine" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0" fill="none"/><text><textPath href="#seal-mine" textLength="229" lengthAdjust="spacing">وكالة • ${esc(S.merchantAgencyInitials||'وكالة')} • وكالة • </textPath></text></svg>`:'';
-  return `<section class="st-hero"><img class="st-cover" src="assets/store-cover.webp" alt=""><header class="app-header"><div class="app-logo" aria-label="Spary">${LOCKUP}</div><div class="header-actions">${notificationButton()}<button class="icon-btn" data-action="cart" aria-label="السلة، ${S.cart.length} قطع">${ic('cart',21)}${S.cart.length?`<span class="cart-badge">${S.cart.length}</span>`:''}</button></div></header>${capacitySwitch()}<div class="st-id"><span class="st-profile"><span class="my-seal" aria-hidden="true">${agencySeal}<b>ن</b></span>${agency?`<span class="st-agency-badge">${ic('shield',13)}وكالة معتمدة</span>`:''}</span><div><span class="st-kicker">متجرك على Spary</span><h1>${t.name}</h1><p>${ic('pin',13)}${t.area} · <b>${t.rating}</b> ${ic('star',12)}</p></div></div><div class="st-plan st-plan--eligibility" aria-label="أهلية التاجر: مقبولة"><span>${ic('shield',15)}أهلية التاجر</span><b>مقبولة</b></div></section>${agencyNote}
+  return `<section class="st-hero"><img class="st-cover" src="assets/store-cover.webp" alt=""><header class="app-header"><div class="app-logo" aria-label="Spary">${LOCKUP}</div><div class="header-actions">${notificationButton()}<button class="icon-btn" data-action="cart" aria-label="السلة، ${SparyCount.text(S.cart.length,'part')}">${ic('cart',21)}${S.cart.length?`<span class="cart-badge">${S.cart.length}</span>`:''}</button></div></header>${capacitySwitch()}<div class="st-id"><span class="st-profile"><span class="my-seal" aria-hidden="true">${agencySeal}<b>${esc(businessProfile.name?.trim().charAt(0) || 'ن')}</b></span>${agency?`<span class="st-agency-badge">${ic('shield',13)}وكالة معتمدة</span>`:''}</span><div><span class="st-kicker">متجرك على Spary</span><h1>${esc(businessProfile.name || t.name)}</h1><p>${ic('pin',13)}${businessProfile.name?esc(businessProfile.governorate)+' · الكتالوج والطلبات أمثلة':`${t.area} · <b>${t.rating}</b> ${ic('star',12)}`}</p></div></div><div class="st-plan st-plan--eligibility" aria-label="أهلية التاجر: مقبولة"><span>${ic('shield',15)}أهلية التاجر</span><b>مقبولة</b></div>${businessSpace.entry(carPersona(),'merchant')}</section>${agencyNote}
   ${orderSection}
   ${merchantAdvertisingBanner()}
-  <section class="section st-pulse" aria-labelledby="st-pulse-title"><span class="st-pulse-watermark" aria-hidden="true">${ic('store',190)}</span><div class="st-pulse-head"><h2 id="st-pulse-title">متجرك <em>بالأرقام</em></h2></div><div class="st-stats"><div class="st-stat"><span>قطعك المنشورة</span><b><span class="num">${shownCount}</span><small>قطعة</small></b></div><div class="st-stat st-stat--sales"><span>${ic('check',14)}المبيعات</span><b><span class="num">18</span><small>طلب مكتمل</small></b></div><div class="st-stat"><span>عروضك السارية</span><b class="num">${offers}</b></div><div class="st-stat"><span>تقييم زبائنك</span><b><span class="num">${t.rating}</span> ${ic('star',15)}</b></div></div><div class="st-quick" aria-label="إدارة متجرك">${[['box','قطع متجري','merchant-parts'],['plus','إضافة قطعة','st-add'],['tag','إنشاء عرض','st-offer'],['truck','التوصيل المجاني','st-free']].map(([i,txt,a])=>`<button type="button" data-action="${a}"><span>${ic(i,20)}</span>${txt}</button>`).join('')}</div></section>
-  ${supplierDirectory()}
-  <section class="section sup" aria-labelledby="sup-title"><span class="sup-watermark" aria-hidden="true">${ic('supply',190)}</span><div class="st-head"><div><span class="st-label">${ic('supply',14)}للتجار فقط</span><h2 id="sup-title">خصومات <em>الموردين</em></h2></div></div><p class="st-sub">اشترِ لمحلّك بسعر الجملة. السعر بينزل كل ما زادت الكمية.</p><div class="sup-rail">${SUP_DEALS.map(supDeal).join('')}</div></section>
-  <section class="section sup sup-bonus-section" aria-labelledby="sup-bonus-title"><span class="sup-watermark" aria-hidden="true">${ic('gift',190)}</span><div class="st-head"><div><span class="st-label">${ic('gift',14)}للتجار فقط</span><h2 id="sup-bonus-title">بونص <em>الموردين</em></h2></div></div><p class="st-sub">اشترِ الكمية المطلوبة، واحصل على قطع إضافية مجانًا حسب شرائح المورد.</p><div class="sup-rail">${SUP_BONUS.map(supBonusDeal).join('')}</div></section>${platformAdSupportNotice('merchant')}${homeSign()}${storeOrderConfirmDialog()}`;
+  <section class="section st-pulse" aria-labelledby="st-pulse-title"><span class="st-pulse-watermark" aria-hidden="true">${ic('store',190)}</span><div class="st-pulse-head"><h2 id="st-pulse-title">${businessProfile.name?'أرقام <em>تجريبية</em>':'متجرك <em>بالأرقام</em>'}</h2></div><div class="st-stats"><div class="st-stat"><span>قطعك المنشورة</span><b><span class="num">${shownCount}</span><small>قطعة</small></b></div><div class="st-stat st-stat--sales"><span>${ic('check',14)}المبيعات</span><b><span class="num">18</span><small>طلب مكتمل</small></b></div><div class="st-stat"><span>عروضك السارية</span><b class="num">${offers}</b></div><div class="st-stat"><span>تقييم زبائنك</span><b><span class="num">${t.rating}</span> ${ic('star',15)}</b></div></div><div class="st-quick" aria-label="إدارة متجرك">${[['box','قطع متجري','merchant-parts'],['plus','إضافة قطعة','st-add'],['tag','إنشاء عرض','st-offer'],['truck','التوصيل المجاني','st-free']].map(([i,txt,a])=>`<button type="button" data-action="${a}"><span>${ic(i,20)}</span>${txt}</button>`).join('')}</div></section>
+  <div class="st-commission">${saleCommission.example()}</div>
+  <div data-supplier-banners>${supplierBannerCards()}</div>
+  ${merchantSupplyPreview()}${platformAdSupportNotice('merchant')}${homeSign()}`;
 }
 
-// Services page on Alaa's sections (owner 2026-10-31: «صفحة الخدمات متل ماعملها علاء… من حيث التقسيم»): the hi-vis hero
-// with the search area inside it, the directory head with its count, a switch between service type and area (SVC-4
-// asks for the area filter; Alaa's «الحالة» has no basis in the SRS), the chips, a card per provider with its photo,
-// type, name, description and area and three actions (call, WhatsApp as SVC-5, location), then the closing note
-// (SVC-1). Nearest first (SVC-4); distances show only once the customer shares his location (SRCH-11).
-const SVC_KINDS=[['ونش وسحب سيارات','ونش','tow'],['سطحة بين المحافظات','سطحة','truck'],['كراج ميكانيك','كراج','wrench'],['كهربائي سيارات','كهربائي','bolt'],['تكييف','تكييف','snow'],['بنشر وإطارات وبلانص','بنشر','tire'],['بطاريات وتشغيل على الطريق','بطاريات','battery'],['سمكرة ودهان','سمكرة ودهان','paint'],['زجاج وتظليل','زجاج وتظليل','glass'],['غسيل وتلميع','غسيل','sparkle'],['تنظيف داخلي','تنظيف داخلي','seat'],['فحص قبل الشراء','فحص قبل الشراء','search'],['برمجة مفاتيح','مفاتيح','key'],['كاميرات وأنظمة صوت','صوت وكاميرات','cam'],['تغيير زيت متنقّل','زيت متنقّل','drop'],['تأمين','تأمين','shield'],['معاملات ترخيص','ترخيص','doc'],['تأجير سيارات','تأجير','car'],['شراء سيارات حوادث','سيارات حوادث','cash'],['عُدد صناعية','عُدد صناعية','wrench']];
-const svcType=t=>SVC_KINDS.find(x=>x[0]===t)||[t,t,'wrench'];
-let svcBy='type';
-function svcCard(s,i){const [,short,icon]=svcType(s.type),availability=s.available===false?['unavailable','غير متاح حالياً','clock']:['available','متاح الآن','check'];return `<article class="svc-card" style="--i:${i}"><button type="button" class="svc-open" data-action="service" data-id="${s.id}" aria-label="${s.name}، ${s.type}، ${s.area}"><span class="svc-photo"><img src="assets/services/${s.photo}.webp" alt="" loading="lazy"><i class="svc-badge">${serviceIcon(icon,15)}</i>${S.gps?`<span class="svc-km"><b class="num">${s.km}</b>كم</span>`:''}</span><span class="svc-copy"><span class="svc-meta"><span class="svc-tag">${short}</span><span class="svc-availability svc-availability--${availability[0]}" role="status">${ic(availability[2],13)}${availability[1]}</span></span><b class="svc-name">${s.name}</b><span class="svc-desc">${s.info}</span><span class="svc-place">${ic('pin',13)}${s.area} · ${s.gov}</span></span></button><div class="svc-acts"><button type="button" class="svc-call" data-action="svc-call" data-id="${s.id}" aria-label="اتصل بـ${s.name}">${ic('phone',16)}اتصال</button><button type="button" class="svc-wapp" data-action="whatsapp" data-id="${s.id}" aria-label="راسل ${s.name} على واتساب">${WHATSAPP_ICON}واتساب</button><button type="button" class="svc-loc" data-action="svc-map" data-id="${s.id}" aria-label="موقع ${s.name}">${ic('pin',16)}الموقع</button></div></article>`;}
-function servicePageHero(){const title=S.serviceType?esc(S.serviceType):'حلّ سيارتك <em>أقرب.</em>';const copy=S.serviceType?'مزودو الخدمة المختارة حولك، تواصل مباشرة مع الأنسب.':'مزودون محليون حولك، جاهزون لمساعدة سيارتك.';return `<header class="surface-page-hero surface-page-hero--services service-page-hero"><div class="surface-page-top service-page-top"><button class="surface-top-action service-top-action" data-action="back" aria-label="رجوع">${ic('back')}</button><div class="surface-page-brand surface-page-brand--page-title service-page-brand">${mark(24)}<span>خدمات السيارة</span></div><button class="surface-top-action surface-top-action--accent service-top-action service-cart-action" data-action="cart" aria-label="السلة، ${S.cart.length} قطع">${ic('cart')}${S.cart.length?`<span class="cart-badge">${S.cart.length}</span>`:''}</button></div><div class="surface-page-copy service-page-copy"><h1>${title}</h1><p>${copy}</p></div><button class="surface-page-context service-page-location" data-action="location"><span class="surface-page-context__icon service-location-icon">${ic('pin',17)}</span><span class="surface-page-context__copy"><small>نبحث حول</small><b>${esc(S.gov)}</b></span>${ic('down',15)}</button></header>`;}
-function servicesPage(){
-  const inGov=SVCS.filter(s=>s.gov===S.gov).sort((a,b)=>a.km-b.km);
-  const list=inGov.filter(s=>(!S.serviceType||s.type===S.serviceType)&&(!S.svcArea||s.area===S.svcArea));
-  const types=[...new Set(inGov.map(s=>s.type))],areas=[...new Set(inGov.map(s=>s.area))];
-  const chips=svcBy==='type'?[['','الكل','car',inGov.length],...SVC_KINDS.filter(t=>types.includes(t[0])||t[0]===S.serviceType).map(([v,t,i])=>[v,t,i,inGov.filter(s=>s.type===v).length])]:[['','كل المناطق','pin',inGov.length],...areas.map(a=>[a,a,'pin',inGov.filter(s=>s.area===a).length])];
-  const cur=svcBy==='type'?S.serviceType||'':S.svcArea||'';
-  return `${servicePageHero()}<div class="page-body svc-page2"><section class="svc-dir" aria-labelledby="svc-dir-title"><div class="svc-dir-head"><div><span class="svc-dir-kicker">${ic('wrench',14)}دليل مزوّدي الخدمة</span><h2 id="svc-dir-title">اختار <em>الأقرب</em> لسيارتك</h2></div><span class="svc-count"><b class="num">${list.length}</b>${list.length===1?'مزوّد':'مزوّد'}</span></div><div class="svc-seg" role="group" aria-label="فلترة حسب" data-by="${svcBy}"><span class="svc-seg-ink" aria-hidden="true"></span><button type="button" data-action="svc-by" data-value="type" aria-pressed="${svcBy==='type'}">نوع الخدمة</button><button type="button" data-action="svc-by" data-value="area" aria-pressed="${svcBy==='area'}">المنطقة</button></div><div class="svc-chips2">${chips.map(([v,t,i,n])=>`<button type="button" data-action="${svcBy==='type'?'service-filter':'svc-area'}" data-value="${v}" aria-pressed="${cur===v}">${serviceIcon(i,15)}${t}<small class="num">${n}</small></button>`).join('')}${svcBy==='type'?`<button type="button" class="svc-all-types" data-action="svc-types">${ic('filter',15)}كل الأنواع<small class="num">${SVC_KINDS.length}</small></button>`:''}</div>${list.length?`<div class="svc-list">${list.map(svcCard).join('')}</div>`:`<div class="svc-none">${ic('search',22)}<b>ما في مزوّد ${S.serviceType?`«${svcType(S.serviceType)[1]}» `:''}هون هلّق.</b><p>جرّب منطقة ثانية، أو كل الأنواع.</p><button type="button" class="secondary" data-action="svc-reset">اعرض كل المزوّدين</button></div>`}<p class="svc-foot">${ic('info',16)}<span>تواصل مباشرة مع صاحب الخدمة واتفق معه. Spary بتعرض الإعلان بس، بلا حجز ولا دفع.</span></p></section></div>`;
-}
-function svcTypesSheet(){const inGov=SVCS.filter(s=>s.gov===S.gov);sheet('كل أنواع الخدمات',`<p style="margin-bottom:14px">بـ${S.gov}. اختار النوع اللي بدّك ياه.</p><div class="svc-types-grid">${SVC_KINDS.map(([v,t,i])=>{const n=inGov.filter(s=>s.type===v).length;return `<button type="button" data-action="service-filter" data-value="${v}" aria-pressed="${S.serviceType===v}" ${n?'':'class="is-empty"'}><span>${serviceIcon(i,18)}</span><b>${t}</b><small>${n?`${n} ${n===1?'مزوّد':'مزوّدين'}`:'ما في حواليك'}</small></button>`;}).join('')}</div>`);}
+function servicePageHero(){const title=S.serviceType?esc(S.serviceType):'حلّ سيارتك <em>أقرب.</em>';const copy='تواصل مع المزوّد مباشرة للتأكّد من توافر الخدمة.';return `<header class="surface-page-hero surface-page-hero--services service-page-hero"><div class="surface-page-top service-page-top"><button class="surface-top-action service-top-action" data-action="back" aria-label="رجوع">${ic('back')}</button><div class="surface-page-brand surface-page-brand--page-title service-page-brand">${mark(24)}<span>خدمات السيارة</span></div><button class="surface-top-action surface-top-action--accent service-top-action service-cart-action" data-action="cart" aria-label="السلة، ${SparyCount.text(S.cart.length,'part')}">${ic('cart')}${S.cart.length?`<span class="cart-badge">${S.cart.length}</span>`:''}</button></div><div class="surface-page-copy service-page-copy"><h1>${title}</h1><p>${copy}</p></div><button class="surface-page-context service-page-location" data-action="location"><span class="surface-page-context__icon service-location-icon">${ic('pin',17)}</span><span class="surface-page-context__copy"><small>نبحث حول</small><b>${esc(S.gov)}</b></span>${ic('down',15)}</button></header>`;}
 
-// «اسأل عن القطعة» (owner 2026-10-31: the AI feature agreed with the client sits in the part's details, where the customer
-// asks about that part). Not in the signed SRS; its scope waits for the owner and the client.
-// The prototype answers from the listing itself, deterministically, to show the behaviour the real assistant must keep:
-// it reads the part's data and the merchant's, compares the part's cars with the customer's saved car and calls that a
-// match on make, model and year, never a guarantee (SRCH-5/9); it does not promise availability (ORD-4), does not
-// diagnose faults, and sends anything it cannot answer from the data to the merchant.
+// Local catalogue assistant. Never use supplier records or a merchant contact channel.
 const ASK_SUGS=['بتركب على سيارتي؟','شو يعني قطعة وكالة؟','شو بتغطّي الكفالة؟','في سعر أرخص لنفس القطعة؟','فيني أرجّعها؟','متوفرة هلّق؟'];
-let askItem=null,askLog=[],askBusy=false;
+const assistantEnabled=()=>previewParams.get('assistant')!=='off';
 const askFacts=rows=>`<dl class="msg-facts">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const askWarn=t=>`<p class="msg-warn">${ic('info',13)}<span>${t}</span></p>`;
-const askCall=t=>`<span class="msg-phone">${ic('phone',14)}<span dir="ltr">${t.phone}</span><small>${t.name}</small></span>`;
-function askAnswer(l,q){
-  const t=TR[l.tr],n=norm(q),has=re=>re.test(n),car=S.logged&&myCar();
-  const same=L.filter(x=>x.n===l.n&&x.id!==l.id).sort((a,b)=>lp(a)-lp(b));
-  if(has(/عطل|صوت|بيصفر|بتصفر|بتطقطق|مشكله|حراره|بيهز|رجفه/))return `<p>ما بقدر أشخّص أعطال السيارة، ولا أقرّر شو القطعة اللي بتلزمك من وصف العطل.</p>${askWarn('الكراج أو التاجر بيقدروا يساعدوك تحدّد القطعة. وإذا عرفت اسمها أو رقمها، بدوّر لك عليها.')}${askCall(t)}`;
-  if(has(/متوفر|موجود|متاح|كميه|بقي منها|في منها/))return `<p>التوفّر بيأكّده التاجر نفسه عند كل طلب، خلال 15 دقيقة من أوقات العمل. ما بقدر أأكّده هلّق.</p>${askWarn('إذا اعتذر التاجر، منبلّغك وبتختار تاجر بديل أو بتلغي.')}`;
-  if(has(/بتركب|تركب|يركب|بيركب|مناسب|ملائم|تناسب|سيارتي|بتمشي|بتزبط/)){
-    const rows=[['مسجّلة عند التاجر لـ',l.cars]];
-    if(!l.mk)return `<p>هالقطعة عامة، مش لموديل محدّد. التاجر كاتب: <b>${l.cars}</b>.</p>${askWarn('تأكّد من المواصفة المطلوبة لسيارتك من دليلها أو من التاجر قبل الطلب.')}${askCall(t)}`;
-    if(!car)return `<p>هاد اللي حطّه التاجر عن السيارات اللي بتركب عليها:</p>${askFacts([...rows,['رقم OEM',l.oem||'ما حطّه التاجر']])}${askWarn(S.logged?'أضف سيارتك من الرئيسية، وبقارنها لك مباشرة. وللتأكيد النهائي اتصل بالتاجر.':'قارن رقم OEM برقم قطعتك القديمة، أو اتصل بالتاجر قبل الطلب.')}${askCall(t)}`;
-    const ok=l.mk===car.mk&&l.md===car.md&&matchesYear(l,car.yr);rows.push(['سيارتك المحفوظة',myCarName(car)]);
-    return `<span class="msg-pill ${ok?'is-ok':'is-no'}">${ic(ok?'check':'x',13)}${ok?'مطابقة لبيانات سيارتك':'مش مطابقة لبيانات سيارتك'}</span>${askFacts(rows)}${askWarn(ok?`المطابقة حسب الصانع والموديل والسنة اللي حطّها التاجر، مش ضمان. ${l.oem?`قارن رقم OEM <b dir="ltr">${l.oem}</b> برقم قطعتك، أو `:''}اتصل بالتاجر قبل الطلب.`:'إذا متأكد إنها بتلزمك، اسأل التاجر قبل الطلب.')}${askCall(t)}`;
-  }
-  if(has(/ارجاع|ارجع|ارجعها|رجع|استرجاع|استبدال|بدل/))return `<p>بتقدر تطلب إرجاع القطعة خلال <b>3 أيام</b> من استلامها. شركة التوصيل بتستلمها منك، وبترجّع ثمنها.</p>${askFacts([['أجرة الإرجاع','على اللي منه الخطأ: التاجر إذا القطعة غلط منه، وإنت إذا الخطأ منك']])}${askWarn('القطعة اللي ما بتشتغل بعد التركيب أمرها بينك وبين التاجر حسب الكفالة.')}`;
-  if(has(/كفال|ضمان|كفاله/))return `<p>الكفالة على هالقطعة: <b>${l.war}</b>. التاجر هو اللي بيحدّدها وبيتحمّلها.</p>${askWarn('أي خلل بعد التركيب بتراجع فيه التاجر مباشرة ضمن مدّة الكفالة.')}${askCall(t)}`;
-  if(has(/oem|رقم/))return l.oem?`<p>رقم القطعة الأصلي: <b dir="ltr">${l.oem}</b>.</p>${askWarn('قارنه بالرقم المكتوب على قطعتك القديمة، أو ابحث فيه عن عروض ثانية.')}<div class="msg-acts"><button type="button" data-ask-go="oem">دوّر بنفس الرقم${ic('chev',14)}</button></div>`:`<p>التاجر ما حطّ رقم OEM لهالقطعة المستعملة، وهو اختياري للمستعمل.</p>${askWarn('اطلب الرقم من التاجر، أو صورة القطعة الفعلية.')}${askCall(t)}`;
-  if(has(/ارخص|سعر|بكم|غالي|عروض|قارن|مقارنه/)){
-    if(!same.length)return `<p>هالقطعة موجودة عند هالتاجر بس على Spary: <b>${price(lp(l))} د.أ</b>.</p>`;
-    const best=same[0],cheaper=lp(best)<lp(l);
-    const others=same.length===1?'تاجر ثاني':same.length===2?'تاجرين ثانيين':same.length+' تجار ثانيين';
-    return `<p>${cheaper?`في ${others} عندهم نفس القطعة، الأرخص بينهم:`:`هاد أرخص سعر لهالقطعة على Spary. وفي ${others} عندهم ياها بسعر أعلى.`}</p>${cheaper?askFacts([['السعر',`${price(lp(best))} د.أ${best.offer?' · عرض':''}`],['التاجر',TR[best.tr].name],['الحالة',`${best.cond==='new'?'جديدة':'مستعملة'} · ${best.auth==='agency'?'قطعة وكالة':'قطعة تاجر'}`]]):''}<div class="msg-acts"><button type="button" data-ask-go="part">قارن كل التجار${ic('chev',14)}</button></div>`;
-  }
-  if(has(/توصيل|شحن|يوصل|بيوصل/))return `<p>أجرة التوصيل حسب منطقتك، وبتشوفها قبل ما تأكّد الطلب. والدفع عند الاستلام.</p>${t.free?askFacts([['من هالمتجر',`توصيل مجاني عند شراء ${t.free} د.أ فأكثر`]]):''}${l.special?askWarn('هالقطعة كبيرة وبتنشحن شحن خاص، بنفس أجرة الشحن العادي لمنطقتك.'):''}`;
-  if(has(/وكاله|وكالة|تجاري|اصلي|تقليد|بديل|ماركه|نوعيه|جوده/))return `<p>هالقطعة <b>${l.cond==='new'?'جديدة':'مستعملة'}</b>، و<b>${l.auth==='agency'?'قطعة وكالة':'قطعة تاجر'}</b>.</p>${askFacts([['قطعة وكالة','من الشركة المصنّعة للسيارة أو مورّدها الرسمي'],['قطعة تاجر','بديل من ماركة ثانية، عادةً أرخص'],['ماركة هالقطعة',l.brand]])}${askWarn('الجديد والمستعمل صفة، والوكالة والتاجر صفة ثانية. الثنتين مكتوبات على كل قطعة.')}`;
-  if(has(/منشا|صنع|بلد|وين/))return `<p>المنشأ: <b>${l.origin}</b>، والماركة: <b>${l.brand}</b>.</p>`;
-  return `<p>ما لقيت جواب أكيد لهالسؤال ببيانات القطعة.</p>${askWarn('اسأل التاجر مباشرة، هو أعرف بقطعته.')}${askCall(t)}`;
+const askWarn=text=>`<p class="msg-warn">${ic('info',13)}<span>${text}</span></p>`;
+const askNumber=value=>`<bdi dir="ltr">${esc(String(value))}</bdi>`;
+const askCarQuestion=q=>/سيارتي|سيارتنا|سياره حسابي|سيار[هة] محفوظ|سيارتك المحفوظ/.test(norm(q));
+const askCode=q=>norm(q).match(/\b[pbcu][a-f0-9]{4}\b/i)?.[0].toUpperCase();
+function askCodeHelp(query){
+ const code=askCode(query);
+ if(!code)return '';
+ return `<section class="ask-code-note" aria-label="أكواد الأعطال">
+   <b>${ic('info',16)}هل تقصد كود العطل ${askNumber(code)}؟</b>
+   <p>${assistantEnabled()?'لا يتوفّر شرح مُراجع لهذا الكود في المعاينة.':'مساعد Spary غير متاح حاليًا.'}
+   الكود وحده لا يحدّد قطعة تالفة. يمكنك متابعة البحث بالاسم أو رقم القطعة.</p></section>`;
 }
-function askCard(l){return `<section class="ask-card" aria-labelledby="ask-title"><span class="ask-kicker">${ic('sparkle',14)}مساعد Spary الذكي</span><h3 id="ask-title">عندك سؤال عن <em>هالقطعة</em>؟</h3><p>بجاوبك من بيانات القطعة والتاجر، بثواني.</p><div class="ask-chips">${ASK_SUGS.slice(0,3).map(q=>`<button type="button" data-ask="${q}">${q}</button>`).join('')}</div><button type="button" class="ask-open" data-ask="">${ic('sparkle',15)}<span>اكتب سؤالك عن القطعة…</span><i>${ic('send',16)}</i></button></section>`;}
-const askMsg=m=>m.me?`<div class="msg me"><p>${esc(m.text)}</p></div>`:m.typing?`<div class="msg bot typing" aria-label="عم يكتب"><i></i><i></i><i></i></div>`:`<div class="msg bot"><span class="msg-who">${ic('sparkle',13)}مساعد Spary</span><div class="msg-body">${m.html}</div><span class="msg-src">${ic('doc',12)}من بيانات القطعة والتاجر</span></div>`;
-function askRender(){const th=$('#ask-thread');if(!th)return;th.innerHTML=askLog.length?askLog.map(askMsg).join(''):`<div class="ask-hello">${ic('sparkle',22)}<b>اسألني عن ${nm(askItem.n).name}</b><small>المطابقة، الكفالة، الإرجاع، والأسعار عند التجار الثانيين.</small></div>`;const asked=askLog.filter(m=>m.me).map(m=>m.text);$('#ask-sugs').innerHTML=ASK_SUGS.filter(q=>!asked.includes(q)).slice(0,4).map(q=>`<button type="button" data-ask="${q}">${q}</button>`).join('');th.scrollTop=th.scrollHeight;}
-function openAsk(q){
-  const l=L.find(x=>x.id===S.item);if(!l)return;if(askItem!==l){askItem=l;askLog=[];}
-  sheet('اسأل عن القطعة',`<div class="ask"><div class="ask-part"><img src="${photo(l)}" alt=""><div><b>${nm(l.n).name}</b><small>${l.cars} · ${TR[l.tr].name}</small></div></div><p class="ask-rules">${ic('info',13)}<span>بجاوب من بيانات القطعة اللي حطّها التاجر. ما بضمن الملاءمة، وما بشخّص أعطال.</span></p><div class="ask-thread" id="ask-thread" aria-live="polite"></div><div class="ask-sugs" id="ask-sugs"></div><form id="ask-form" class="ask-form"><input id="ask-q" type="text" placeholder="اكتب سؤالك…" autocomplete="off" aria-label="سؤالك عن القطعة" maxlength="160"><button type="submit" aria-label="أرسل السؤال">${ic('send',18)}</button></form></div>`);
-  $('#sheet').classList.add('ask-sheet');askRender();
-  if(q)askSend(q);else $('#ask-q')?.focus();
+function askFitment(l,car){
+ const facts=[['بيانات الإعلان',l.cars?productsFitLabel(l.cars):'لم تُذكر سيارة']];
+ if(l.oem)facts.push(['رقم القطعة',askNumber(l.oem)]);
+ if(car)facts.push(['سيارتك',esc(myCarName(car))]);
+ const range=String(l.cars||'').match(/\b(\d{4})(?:[–-](\d{4}))?\b/);
+ const mentioned=car&&l.mk===car.mk&&l.md===car.md&&range&&Number(car.yr)>=Number(range[1])&&Number(car.yr)<=Number(range[2]||range[1]);
+ const statement=mentioned?'الصانع والطراز والسنة مذكورة في الإعلان. هذا لا يضمن التوافق.':
+  'التوافق غير معلوم. '+(car?'غياب سيارتك عن بيانات الإعلان لا يعني أن القطعة غير مناسبة.':'راجع مواصفات السيارة والقطعة قبل الطلب.');
+ const tip=l.cond==='used'?'يمكنك الاستفسار عن توافق هذه القطعة المستعملة من صفحة القطعة داخل Spary.':
+  l.oem?'قارن رقم القطعة ومواصفاتها بقطعتك، فقد تختلف النسخ حسب المحرّك والتجهيزات.':'رقم القطعة غير مذكور. راجع مواصفات النسخة قبل الطلب.';
+ return `<p>${statement}</p>${askFacts(facts)}${askWarn(tip)}`;
+}
+function askCompare(l){
+ const amount=x=>askNumber(price(lp(x)))+' د.أ';
+ const sameVersion=x=>x.id!==l.id&&Object.hasOwn(TR,x.tr)&&!isExpiredOffer(x)&&
+  ['n','g','oem','brand','cond','auth','mk','md','cars'].every(field=>l[field]&&x[field]===l[field])&&
+  ['variant','side','axle','origin','specs'].every(field=>JSON.stringify(x[field])===JSON.stringify(l[field]));
+ if(isExpiredOffer(l))return '<p>انتهى هذا العرض. لا يمكن اعتماد سعره للمقارنة.</p>';
+ const sellers=new Map();
+ if(l.cond==='new'){
+   for(const other of retailCatalog.list().filter(sameVersion)){
+     if(other.tr===l.tr)continue;
+     const previous=sellers.get(other.tr);
+     if(!previous||lp(other)<lp(previous))sellers.set(other.tr,other);
+   }
+ }
+ const count=sellers.size;
+ const facts=[['السعر المعروض',amount(l)]];
+ if(!count)return askFacts(facts)+askWarn('لا تتوفّر مقارنة موثوقة لهذه النسخة. تشابه الاسم أو الرقم وحده لا يكفي.');
+ const best=[...sellers.values()].sort((a,b)=>lp(a)-lp(b))[0];
+ facts.push(['متاجر أخرى',askNumber(count)],['أقل سعر بينها',amount(best)],['المتجر',esc(TR[best.tr].name)]);
+ return askFacts(facts)+askWarn('المقارنة بين الإعلانات المطابقة للنسخة، قبل الشحن ولا تؤكد التوفّر.')+
+  `<div class="msg-acts"><button type="button" data-ask-item="${best.id}">عرض تفاصيل القطعة${ic('chev',14)}</button></div>`;
+}
+function askAnswer(l,q){
+ const text=norm(q), has=re=>re.test(text);
+ if(!assistantEnabled())return '<p>المساعد غير متاح حاليًا. يمكنك متابعة البحث وتصفّح القطع.</p>';
+ if(has(/هاتف|موبايل|جوال|تلفون|تليفون|واتس|اتصل|تواصل|رقم (?:ال)?(?:بائع|صاحب|تاجر|مورد|متجر|محل)/))return '<p>لا يشارك مساعد Spary بيانات الاتصال. يمكنك مراجعة بيانات الإعلان والطلب داخل التطبيق.</p>';
+ if(askCode(q)||has(/عطل|اعطال|كود|صوت|بيصفر|بتصفر|بتطقطق|مشكله|حراره|بيهز|رجفه/))return '<p>لا أستطيع تشخيص الأعطال أو اقتراح شراء قطعة من الأعراض أو كود العطل وحده.</p>'+askWarn(askCode(q)?'لا يتوفّر شرح مُراجع لهذا الكود هنا.':'يلزم فحص السيارة لتحديد السبب.');
+ if(has(/متوفر|موجود|متاح|كميه|بقي منها|في منها/))return '<p>لا تتوفر لديّ معلومات مؤكدة عن المخزون. يُؤكَّد التوفر عند مراجعة طلبك داخل Spary.</p>';
+ if(askCarQuestion(q)||has(/تركب|يركب|مناسب|ملائم|تناسب|توافق|تطابق|بتمشي|بتزبط/))return askFitment(l,askCarQuestion(q)&&S.logged?myCar():null);
+ if(has(/ارجاع|ارجع|رجع|استرجاع|استبدال/))return '<p>يمكنك طلب الإرجاع من تفاصيل الطلب خلال 3 أيام من الاستلام. تستلم شركة التوصيل القطعة وتردّ المبلغ وفق سياسة الإرجاع.</p>';
+ if(has(/كفال|ضمان/))return `<p>الكفالة المسجّلة في الإعلان: <b>${esc(l.war||'غير مذكورة')}</b>.</p>`+askWarn('لا تتوفر هنا تفاصيل إضافية عن نطاق التغطية.');
+ if(has(/oem|رقم/))return l.oem?`<p>رقم القطعة في الإعلان ${askNumber(l.oem)}.</p>${askWarn('قد يحمل الرقم أكثر من نسخة. راجع الماركة والمواصفات قبل الطلب.')}<div class="msg-acts"><button type="button" data-ask-go="oem">ابحث بنفس الرقم${ic('chev',14)}</button></div>`:'<p>رقم القطعة غير مذكور في الإعلان. قارن المواصفات قبل الطلب.</p>';
+ if(has(/ارخص|سعر|بكم|غالي|عروض|قارن|مقارنه/))return askCompare(l);
+ if(has(/توصيل|شحن|يوصل/))return '<p>تظهر أجرة التوصيل حسب منطقتك قبل تأكيد الطلب.</p>'+(l.special?askWarn('تحتاج القطعة شحنًا خاصًا بأجرة الشحن العادي للمنطقة نفسها.'):'');
+ if(has(/وكاله|تجاري|اصلي|تقليد|بديل|ماركه|نوعيه|جوده/)){
+   const tags=partTagInfo(l).filter(tag=>['new','used','agency','trader','first','baladi'].includes(tag.kind));
+   return askFacts([['القطعة',tags.map(tag=>esc(tag.label)).join(' · ')],['الماركة',esc(l.brand||'غير مذكورة')]])+
+    (has(/وكاله/)?askWarn('الوكالة صفة اعتماد. وصف القطعة بأنها أصلية لا يمنح الإعلان اعتماد الوكالة.'):'');
+ }
+ if(has(/منشا|صنع|بلد/))return askFacts([['المنشأ',esc(l.origin||'غير مذكور')],['الماركة',esc(l.brand||'غير مذكورة')]]);
+ return '<p>لا أجد إجابة موثوقة في بيانات هذه القطعة. يمكنك السؤال عن رقمها أو كفالتها أو سعرها.</p>';
+}
+
+let askItem=null,askLog=[],askOwner='',pendingQuestion=null;
+const askSession=()=>JSON.stringify([role,S.logged,S.phone,S.item]);
+function resetAssistant(){
+ if($('#sheet')?.open && $('#sheet').classList.contains('ask-sheet'))closeSheet();
+ askItem=null;
+ askOwner='';
+ askLog=[];
+ pendingQuestion=null;
+ if(S.afterLogin==='detail')S.afterLogin='';
+}
+document.addEventListener('spary:rolechange',resetAssistant);
+function askCard(l){
+ if(!assistantEnabled())return '<p class="ask-code-note" role="status">مساعد Spary غير متاح حاليًا. يمكنك متابعة البحث والطلب كالمعتاد.</p>';
+ return `<section class="ask-card" aria-labelledby="ask-title"><span class="ask-kicker">${ic('sparkle',14)}مساعد Spary</span>
+   <h3 id="ask-title">عندك سؤال عن <em>هالقطعة</em>؟</h3><p>إجابات من بيانات الإعلان. سؤالك لا يُرسل للتاجر.</p>
+   <div class="ask-chips">${ASK_SUGS.slice(0,3).map(q=>`<button type="button" data-ask="${q}">${q}</button>`).join('')}</div>
+   <button type="button" class="ask-open" data-ask="">${ic('sparkle',15)}<span>اكتب سؤالك عن القطعة…</span><i>${ic('send',16)}</i></button></section>`;
+}
+function askRender(){
+ const thread=$('#ask-thread');
+ if(!thread || !askItem || askOwner!==askSession())return;
+ thread.innerHTML=askLog.length?askLog.map(entry=>`<div class="msg me"><p>${esc(entry.q)}</p></div>
+  <div class="msg bot"><span class="msg-who">${ic('sparkle',13)}مساعد Spary</span>
+   <div class="msg-body">${entry.html}</div></div>`).join(''):
+  `<div class="ask-hello">${ic('sparkle',22)}<b>اسألني عن ${esc(productName(askItem))}</b>
+    <small>المواصفات والكفالة والأسعار والإرجاع.</small></div>`;
+ $('#ask-sugs').innerHTML=ASK_SUGS.filter(q=>!askLog.some(m=>m.q===q)).slice(0,4)
+    .map(q=>`<button type="button" data-ask="${q}">${q}</button>`).join('');
+ thread.scrollTop=thread.scrollHeight;
+}
+function openAsk(q='',draft=''){
+ const l=retailCatalog.find(S.item);
+ if(!l||S.page!=='detail'||!assistantEnabled())return;
+ askItem=l;
+ askLog=[];
+ askOwner=askSession();
+ sheet('اسأل مساعد Spary',`<div class="ask">
+   <div class="ask-part"><span class="ask-image">${catalogMedia({src:photo(l)},productName(l),true)}</span>
+    <div><b>${esc(productName(l))}</b><small>${productsFitLabel(l.cars)} · ${esc(TR[l.tr].name)}</small></div></div>
+   <p class="ask-rules">${ic('info',13)}<span>أجيب من بيانات الإعلان. لا أضمن التوافق أو التوفّر ولا أشخّص الأعطال.</span></p>
+   <div class="ask-thread" id="ask-thread" aria-live="polite"></div><div class="ask-sugs" id="ask-sugs"></div>
+   <form id="ask-form" class="ask-form"><input id="ask-q" type="text" placeholder="اكتب سؤالك…" autocomplete="off" aria-label="سؤالك عن القطعة" maxlength="160">
+    <button type="submit" aria-label="أرسل السؤال">${ic('send',18)}</button></form></div>`);
+ $('#sheet').classList.add('ask-sheet');
+ askRender();
+ if(q)askSend(q);
+ else {$('#ask-q').value=draft;$('#ask-q').focus();}
 }
 function askSend(q){
-  q=String(q||'').trim();if(!q||askBusy||!askItem)return;if(!S.logged){closeSheet();login('detail');return;}askBusy=true;
-  askLog.push({me:true,text:q},{typing:true});askRender();
-  setTimeout(()=>{askLog.pop();askLog.push({html:askAnswer(askItem,q)});askBusy=false;askRender();},matchMedia('(prefers-reduced-motion: reduce)').matches?250:900);
+ q=String(q||'').trim();
+ if(!q||!askItem||askOwner!==askSession()||S.page!=='detail')return;
+ if(askCarQuestion(q)&&!S.logged){
+   pendingQuestion={q,id:S.item,role};
+   closeSheet();
+   login('detail');
+   return;
+ }
+ askLog.push({q,html:askAnswer(askItem,q)});
+ askRender();
 }
-document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-ask]');if(a){if($('#sheet').open&&$('#sheet').classList.contains('ask-sheet'))askSend(a.dataset.ask);else openAsk(a.dataset.ask);return;}
-  const g=e.target.closest('[data-ask-go]');if(g&&askItem){const l=askItem;closeSheet();search(g.dataset.askGo==='oem'?{oem:l.oem,text:l.oem}:{part:l.n,text:nm(l.n).name});}
+function resumeDetailQuestion(authenticated){
+ const saved=pendingQuestion;
+ pendingQuestion=null;
+ S.afterLogin='';
+ back();
+ if(S.page!=='detail')return;
+ if(saved && saved.id===S.item && saved.role===role){
+   if(authenticated)openAsk(saved.q);
+   else openAsk('',saved.q);
+ }else if(!saved) {
+   const button=$('[data-inquiry-status]');
+   button?.focus({preventScroll:true});
+   button?.scrollIntoView({block:'center'});
+ }
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-ask]');
+ if(button){
+  if(button.closest('.ask-sheet'))askSend(button.dataset.ask);
+  else openAsk(button.dataset.ask);
+  return;
+ }
+ if(!askItem || askOwner!==askSession())return;
+ if(event.target.closest('[data-ask-go="oem"]')&&askItem.oem){
+  closeSheet();search({oem:askItem.oem,text:askItem.oem});
+ }
+ const target=event.target.closest('[data-ask-item]');
+ if(target){
+  closeSheet();go('detail',{item:Number(target.dataset.askItem)});
+ }
 });
-document.addEventListener('submit',e=>{if(e.target.id!=='ask-form')return;e.preventDefault();const i=$('#ask-q');askSend(i.value);i.value='';});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='ask-form')return;
+ e.preventDefault();
+ const input=$('#ask-q'),q=input.value;
+ input.value='';
+ askSend(q);
+});

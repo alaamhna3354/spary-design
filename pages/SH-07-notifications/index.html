@@ -8,52 +8,23 @@
   <link rel="stylesheet" href="../../assets/design-tokens.css">
   <link rel="stylesheet" href="../../assets/page-shells.css">
   <link rel="stylesheet" href="../../assets/unified-surface-shell.css">
-  <script src="../preview-embed.js"></script>
+  <script src="../../assets/role-context.js?v=20261218-notifications"></script>
+  <script src="../preview-embed.js?v=20261218-notifications"></script>
+  <script src="../../assets/auth-journey.js?v=20261217-auth"></script>
   <link rel="stylesheet" href="../preview.css?v=20261115-embed">
-  <link rel="stylesheet" href="../../assets/notifications-page.css">
+  <link rel="stylesheet" href="../../assets/notifications-page.css?v=20261218-notifications">
 </head>
 <body>
   <main class="page-preview" aria-label="تسليم شاشة الإشعارات">
-    <aside class="page-preview__notes" aria-labelledby="surface-title">
-      <span class="page-preview__kicker">SH-07 / NOTIFICATIONS</span>
-      <h1 id="surface-title">الإشعارات</h1>
-      <p>مركز واحد لتحديثات الطلب والدعم والعروض، مع تحكم واضح بقنوات الوصول دون افتراض أن كل إشعار يرسل عبر SMS.</p>
-      <div class="page-preview__rule"></div>
-      <ul class="handoff-list">
-        <li><strong>الدخول</strong><span>تظهر أيقونة الجرس في هيدر التطبيق للمستخدم المسجّل فقط؛ الضيف يصل إلى بوابة الدخول ولا يرى بيانات خاصة.</span></li>
-        <li><strong>الترتيب</strong><span>غير المقروء واضح بالنص والنقطة، ويمكن قراءة عنصر واحد أو تعليم القائمة كلها كمقروءة.</span></li>
-        <li><strong>القنوات</strong><span>التطبيق والمتصفح وSMS قابلة للضبط؛ OTP يبقى عبر SMS، ولا تُفترض العروض كرسائل SMS عند الإطلاق.</span></li>
-        <li><strong>المعاينة</strong><span>المحتوى تجريبي محلي، والوجهات والأحداث النهائية ترتبط بحالة العمل ومصدرها عند التنفيذ.</span></li>
-      </ul>
-      <nav class="page-preview__links" aria-label="مراجع الصفحة">
-        <a href="handoff.md">ملاحظات handoff</a>
-        <a href="../../DESIGN-SCREEN-MAP.md">خريطة الصفحات</a>
-        <a href="../../FLUTTER-HANDOFF.md">Flutter handoff</a>
-        <a href="../SH-05-account/index.html?state=logged">حسابي</a>
-      </nav>
-      <nav class="legal-state-nav" aria-label="حالات معاينة SH-07">
-        <span>حالات المعاينة</span>
-        <a href="?state=default&amp;role=customer&amp;roles=customer">زبون فقط</a>
-        <a href="?state=default&amp;role=merchant&amp;roles=customer%2Cmerchant">زبون + تاجر</a>
-        <a href="?state=default&amp;role=supplier&amp;roles=customer%2Cmerchant%2Csupplier">زبون + تاجر + مورّد</a>
-        <a href="?state=default&amp;role=supplier&amp;roles=customer%2Csupplier">زبون + مورّد</a>
-        <a href="?state=default&amp;role=provider">قائمة مزود خدمة</a>
-        <a href="?state=all-read&amp;role=customer">مقروءة</a>
-        <a href="?state=settings&amp;role=customer">إعدادات القنوات</a>
-        <a href="?state=empty&amp;role=customer">فارغ</a>
-        <a href="?state=loading&amp;role=customer">تحميل</a>
-        <a href="?state=error&amp;role=customer">خطأ</a>
-        <a href="?state=offline&amp;role=customer">انقطاع</a>
-        <a href="?state=guest&amp;role=customer">ضيف</a>
-        <a href="?state=save-error&amp;role=customer">فشل الحفظ</a>
-      </nav>
-    </aside>
     <div class="page-preview__device-wrap">
       <div class="page-preview__device notification-preview-device">
         <div id="notifications-app" class="notifications-app"></div>
       </div>
     </div>
   </main>
-  <script src="../../assets/notifications-page.js"></script>
+  <script src="../../assets/arabic-count.js?v=20261215-count"></script>
+  <script src="../../assets/order-hours.js?v=20261218-notifications"></script>
+  <script src="../../assets/notification-store.js?v=20261218-notifications"></script>
+  <script src="../../assets/notifications-page.js?v=20261218-notifications"></script>
 </body>
 </html>

@@ -3,49 +3,17 @@
 // MER-07 keeps the merchant's response queue focused: confirm availability or
 // decline the merchant's part, while exposing only the customer data allowed by ORD-14.
 let merchantOrdersFeedback = null;
-let merchantOrderConfirmId = 0;
-let merchantOrderRatingId = 0;
-let merchantOrderRatingValue = 0;
-let merchantOrderRatingPosted = 0;
-
 function merchantOrdersState(){
   const params = new URLSearchParams(location.search);
   return S.merchantOrdersState || params.get('state') || 'default';
 }
 
-function merchantOrdersEnsureClock(){
-  if (typeof storeT0 !== 'undefined' && !storeT0) storeT0 = Date.now();
-}
-
 function merchantOrdersItems(){
-  merchantOrdersEnsureClock();
-  const source = typeof STORE_ORDERS === 'undefined' ? [] : STORE_ORDERS;
-  const state = merchantOrdersState();
-  if (!['delivered','refused','customer-rating','customer-rated'].includes(state)) return source;
-  const fixtures = {
-    delivered: ['delivered', 'done'],
-    refused: ['refused', 'late'],
-    'customer-rating': ['rating', 'delivered'],
-    'customer-rated': ['rated', 'delivered'],
-  }[state];
-  return source.map((order, index) => ({ ...order, state: fixtures[index] || fixtures[0] }));
+  return retailResponse.queue().map(part=>({...part,returns:window.retailReturns?.merchantHistory(part) || []}));
 }
-
+const merchantNeedsReply=o=>o.state==='wait'||o.returns.some(r=>r.status==='approval');
 function merchantOrdersPending(items){
-  return items.filter(order => order.state === 'wait');
-}
-
-function merchantOrdersStatus(order){
-  return {
-    wait:['clock','بانتظار ردّك','merchant-order-status--pending'],
-    done:['check','أكدت التوفّر','merchant-order-status--done'],
-    sorry:['x','اعتذرت عن الطلب','merchant-order-status--declined'],
-    late:['clock','انتهت مهلة الرد','merchant-order-status--late'],
-    delivered:['truck','تمّ التسليم','merchant-order-status--done'],
-    refused:['x','رفض الزبون الاستلام','merchant-order-status--declined'],
-    rating:['star','تقييم الزبون متاح','merchant-order-status--rating'],
-    rated:['check','قيّمت الزبون','merchant-order-status--done']
-  }[order.state] || ['info','حالة الطلب غير متاحة','merchant-order-status--neutral'];
+  return items.filter(merchantNeedsReply);
 }
 
 function merchantOrdersHeader(){
@@ -88,7 +56,7 @@ function merchantOrdersRouteSwitcher(){
 
 function merchantOrdersSummary(items){
   const pending = merchantOrdersPending(items).length;
-  const answered = items.filter(order => ['done','sorry','delivered','refused','rating','rated'].includes(order.state)).length;
+  const answered = items.filter(order=>!merchantNeedsReply(order)&&order.state!=='late').length;
   const late = items.filter(order => order.state === 'late').length;
   return '<div class="merchant-orders-summary" aria-label="ملخص الطلبات"><span><b>' + pending + '</b><small>بانتظار ردّك</small></span><i aria-hidden="true"></i><span><b>' + answered + '</b><small>تمت معالجتها</small></span><i aria-hidden="true"></i><span><b>' + late + '</b><small>فاتتها المهلة</small></span></div>';
 }
@@ -96,42 +64,8 @@ function merchantOrdersSummary(items){
 function merchantOrdersFilter(items){
   const current = S.merchantOrdersFilter || 'all';
   return '<nav class="merchant-orders-filters" aria-label="فلترة طلبات الزبائن" role="tablist">' +
-    [['all','كل الطلبات',items.length],['pending','بانتظار ردّك',merchantOrdersPending(items).length],['closed','المعالجة',items.filter(order => ['done','sorry','late','delivered','refused','rating','rated'].includes(order.state)).length]].map(([value,label,count]) => '<button type="button" role="tab" aria-selected="' + (current === value) + '" data-action="merchant-orders-filter" data-value="' + value + '">' + label + '<small>' + count + '</small></button>').join('') +
+    [['all','كل الحصص',items.length],['pending','بانتظار ردّك',merchantOrdersPending(items).length],['closed','المعالجة',items.filter(order=>!merchantNeedsReply(order)).length]].map(([value,label,count]) => '<button type="button" role="tab" aria-selected="' + (current === value) + '" data-action="merchant-orders-filter" data-value="' + value + '">' + label + '<small>' + count + '</small></button>').join('') +
     '</nav>';
-}
-
-function merchantOrdersRatingForm(order){
-  const labels = ['نجمة واحدة','نجمتان','٣ نجوم','٤ نجوم','٥ نجوم'];
-  return '<div class="merchant-order-rating" aria-label="تقييم الزبون"><div><b>قيّم تجربة الاستلام</b><small>تقييم الزبون متاح بعد التسليم أو رفض الاستلام.</small></div><div class="merchant-order-rating__stars" role="radiogroup" aria-label="تقييم الزبون بالنجوم">' + [1,2,3,4,5].map(value => '<button type="button" class="merchant-order-rating__star ' + (value <= merchantOrderRatingValue ? 'is-selected' : '') + '" data-rating-order="' + order.id + '" data-rating-value="' + value + '" role="radio" aria-checked="' + (value === merchantOrderRatingValue) + '" aria-label="' + labels[value - 1] + '">' + ic('star',20) + '</button>').join('') + '</div><button type="button" class="merchant-orders-primary" data-action="merchant-order-rate-submit" data-id="' + order.id + '" ' + (merchantOrderRatingValue ? '' : 'disabled') + '>نشر تقييم الزبون ' + ic('star',15) + '</button></div>';
-}
-
-function merchantOrdersCard(order){
-  const l = L.find(item => item.id === order.item);
-  if (!l) return '';
-  const cardState = merchantOrderRatingPosted === order.id ? 'rated' : order.state;
-  const [icon,label,statusClass] = merchantOrdersStatus({ ...order, state: cardState });
-  const waiting = cardState === 'wait';
-  const remaining = waiting ? leftOf(order) : 0;
-  const nearLimit = waiting && remaining <= 300;
-  const confirm = merchantOrderConfirmId === order.id;
-  const offline = merchantOrdersState() === 'offline';
-  const ratingEligible = !offline && ['delivered','refused','rating'].includes(cardState);
-  const ratingOpen = ratingEligible && merchantOrderRatingId === order.id;
-  const result = {
-    done: 'أكدت توفر القطعة. ننتظر اكتمال بقية أجزاء الطلب.',
-    sorry: 'اعتذرت عن التوفر، وأُبلغ الزبون ليختار بديلًا أو يلغي.',
-    late: 'لم يصل رد ضمن المهلة، وأُبلغ الزبون بخيار التاجر البديل.',
-    delivered: 'تمّ تسجيل التسليم. يمكنك تقييم الزبون عن تجربة الاستلام.',
-    refused: 'سجّلت شركة التوصيل رفض الاستلام؛ التقييم متاح وفق هذا الحدث.',
-    rated: 'نشرت تقييم الزبون من حسابك. لا يمكن تعديله من هنا.',
-  }[cardState] || 'تمت معالجة الطلب.';
-  return '<article class="merchant-order-card merchant-order-card--' + cardState + (nearLimit ? ' is-near-limit' : '') + '" data-order-id="' + order.id + '">' +
-    '<div class="merchant-order-card__head"><div><span class="merchant-order-number">طلب <b class="num">' + order.id + '</b></span><span class="merchant-order-status ' + statusClass + '">' + ic(icon,13) + label + '</span></div><time>' + (waiting ? 'وصل الآن' : 'تمت المعالجة') + '</time></div>' +
-    '<div class="merchant-order-customer"><span class="merchant-order-customer__avatar" aria-hidden="true">' + merchantOrdersEsc(order.who.slice(0,1)) + '</span><div><b>' + merchantOrdersEsc(order.who) + '</b><small>' + merchantOrdersEsc(order.area) + '</small></div><span class="merchant-order-privacy">' + ic('shield',12) + 'بيانات محدودة</span></div>' +
-    '<div class="merchant-order-part"><span class="merchant-order-part__media"><img src="' + photo(l) + '" alt=""></span><div><b>' + merchantOrdersEsc(nm(l.n).name) + '</b><small>' + merchantOrdersEsc(l.cars) + '</small><span class="merchant-order-part__price"><strong class="num">' + price(lp(l)) + '</strong> د.أ · قطعة واحدة</span></div></div>' +
-    (waiting ? '<div class="merchant-order-deadline"><span>' + ic(nearLimit ? 'alert' : 'clock',15) + '<span><b>' + (nearLimit ? 'اقتربت نهاية المهلة' : 'مهلة الرد من أوقات العمل') + '</b><small>التذكير يُرسل تلقائيًا بعد 10 دقائق عمل</small></span></span><strong class="num" data-merchant-order-clock="' + order.id + '">' + mmss(remaining) + '</strong></div>' : ratingOpen ? merchantOrdersRatingForm(order) : '<p class="merchant-order-result">' + ic(icon,15) + result + '</p>') +
-    (waiting && !offline && confirm ? '<div class="merchant-order-confirm" role="alert"><b>متأكد من الاعتذار؟</b><span>سنبلغ الزبون ليختار تاجرًا بديلًا أو يلغي الجزء.</span><div><button type="button" class="merchant-orders-secondary" data-action="merchant-order-decline-cancel" data-id="' + order.id + '">رجوع</button><button type="button" class="merchant-orders-danger" data-action="merchant-order-decline-confirm" data-id="' + order.id + '">نعم، اعتذر</button></div></div>' : waiting && !offline ? '<div class="merchant-order-actions"><button type="button" class="merchant-orders-secondary" data-action="merchant-order-decline" data-id="' + order.id + '">اعتذر</button><button type="button" class="merchant-orders-primary" data-action="merchant-order-accept" data-id="' + order.id + '">' + ic('check',15) + 'متوفرة، أكّد</button></div>' : ratingEligible && !ratingOpen && cardState !== 'rated' ? '<div class="merchant-order-actions merchant-order-actions--single"><button type="button" class="merchant-orders-primary" data-action="merchant-order-rate-open" data-id="' + order.id + '">' + ic('star',15) + 'قيّم الزبون</button></div>' : '') +
-  '</article>';
 }
 
 function merchantOrdersOffline(){
@@ -145,73 +79,216 @@ function merchantOrdersEmpty(filtered){
 function merchantOrdersPage(){
   const state = merchantOrdersState();
   if (['loading','permission','error'].includes(state)) return merchantOrdersHeader() + merchantOrdersRuntime(state);
-  const items = merchantOrdersItems();
-  if (state === 'customer-rating' && !merchantOrderRatingId) merchantOrderRatingId = items[0]?.id || 0;
+  if(!retailResponse.merchant())return merchantOrdersHeader()+merchantOrdersRuntime('permission');
+  let items;
+  try{items=merchantOrdersItems();}catch{return merchantOrdersHeader()+merchantOrdersRuntime('error');}
+  queueVersion=queueStamp(items);
   const displayItems = state === 'empty' ? [] : items;
   const current = S.merchantOrdersFilter || 'all';
-  const visible = current === 'pending' ? displayItems.filter(order => order.state === 'wait') : current === 'closed' ? displayItems.filter(order => ['done','sorry','late','delivered','refused','rating','rated'].includes(order.state)) : displayItems;
-  const reminder = state === 'reminder' || merchantOrdersPending(displayItems).some(order => leftOf(order) <= 300);
-  return merchantOrdersHeader() + '<main class="merchant-orders-page"><section class="merchant-orders-content">' + merchantOrdersHero(displayItems) + merchantOrdersRouteSwitcher() + (merchantOrdersFeedback ? '<div class="merchant-orders-feedback merchant-orders-feedback--' + merchantOrdersFeedback.type + '" role="status">' + ic(merchantOrdersFeedback.type === 'good' ? 'check' : 'info',16) + '<span>' + merchantOrdersEsc(merchantOrdersFeedback.text) + '</span></div>' : '') + (state === 'offline' ? merchantOrdersOffline() : '') + (reminder ? '<div class="merchant-orders-reminder" role="status">' + ic('bell',16) + '<span><b>تذكير طلب غير مجاب</b><small>التذكير تلقائي بعد 10 دقائق عمل، والمهلة تُحسب ضمن ساعات العمل المعتمدة.</small></span></div>' : '') + merchantOrdersSummary(displayItems) + '<div class="merchant-orders-list-head"><div><span>طابور الطلبات</span><h2>راجع، ثم <em>جاوب بوضوح.</em></h2></div><small>' + visible.length + ' طلب</small></div>' + merchantOrdersFilter(displayItems) + '<section class="merchant-orders-list" aria-label="قائمة طلبات الزبائن">' + (visible.length ? visible.map(merchantOrdersCard).join('') : merchantOrdersEmpty(current !== 'all')) + '</section><p class="merchant-orders-privacy-note">' + ic('shield',15) + '<span>خصوصية الزبون محفوظة: يظهر الاسم والمنطقة فقط. رقم الهاتف والعنوان التفصيلي يصلان لشركة التوصيل وحدها.</span></p></section></main>';
+  const visible = current === 'pending' ? merchantOrdersPending(displayItems) : current === 'closed' ? displayItems.filter(order=>!merchantNeedsReply(order)) : displayItems;
+  const reminder = state === 'reminder' || merchantOrdersPending(displayItems).some(order => order.clock?.reminder);
+  if(new URLSearchParams(location.search).get('from')==='notification') {
+    const feedback=merchantOrdersFeedback?
+      '<p class="merchant-orders-feedback" role="status">'+merchantOrdersEsc(merchantOrdersFeedback.text)+'</p>':'';
+    const detail=displayItems.length?displayItems.map(partCard).join(''):
+      '<p role="alert">الطلب غير متاح في هذا الحساب.</p><button class="merchant-orders-primary" data-action="merchant-orders-back">العودة إلى الإشعارات</button>';
+    return merchantOrdersHeader()+'<main class="merchant-orders-page"><section class="merchant-orders-content">'+
+      feedback+(state==='offline' || !navigator.onLine?merchantOrdersOffline():'')+
+      '<section class="merchant-orders-list" aria-label="الطلب من الإشعارات">'+detail+'</section></section></main>';
+  }
+  return merchantOrdersHeader() + '<main class="merchant-orders-page"><section class="merchant-orders-content">' + merchantOrdersHero(displayItems) + '<div class="mo-shop">'+ic('store',16)+merchantOrdersEsc(TR[retailResponse.merchant()].name)+'</div>' + merchantOrdersRouteSwitcher() + (merchantOrdersFeedback ? '<div class="merchant-orders-feedback merchant-orders-feedback--' + merchantOrdersFeedback.type + '" role="status">' + ic(merchantOrdersFeedback.type === 'good' ? 'check' : 'info',16) + '<span>' + merchantOrdersEsc(merchantOrdersFeedback.text) + '</span></div>' : '') + (state === 'offline' || !navigator.onLine ? merchantOrdersOffline() : '') + (reminder ? '<div class="merchant-orders-reminder" role="status">' + ic('bell',16) + '<span><b>تذكير طلب غير مجاب</b><small>التذكير تلقائي بعد 10 دقائق عمل، والمهلة تُحسب ضمن ساعات العمل المعتمدة.</small></span></div>' : '') + merchantOrdersSummary(displayItems) + '<div class="merchant-orders-list-head"><div><span>طابور الطلبات</span><h2>راجع، ثم <em>جاوب بوضوح.</em></h2></div><small>الحصص · ' + visible.length + '</small></div>' + merchantOrdersFilter(displayItems) + '<section class="merchant-orders-list" aria-label="قائمة طلبات الزبائن">' + (visible.length ? visible.map(partCard).join('') : merchantOrdersEmpty(current !== 'all')) + '</section><p class="merchant-orders-privacy-note">' + ic('shield',15) + '<span>خصوصية الزبون محفوظة: يظهر الاسم والمنطقة فقط. رقم الهاتف والعنوان التفصيلي يصلان لشركة التوصيل وحدها.</span></p></section></main>';
 }
 
 const merchantOrdersEsc = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
+const mMoney=n=>'<bdi dir="ltr">'+Number(n).toFixed(3)+'</bdi>&nbsp;د.أ';
+const mDate=t=>new Date(t).toLocaleString('ar-JO-u-nu-latn',{dateStyle:'short',timeStyle:'short'});
+const mEsc=merchantOrdersEsc;
+const mClosed=()=>!navigator.onLine || merchantOrdersState()==='offline';
+let orderPopup=null,queueVersion='';
+const queueStamp=items=>JSON.stringify(items.map(o=>[o.key,o.state,o.revision,o.who,o.area,o.clock?.reminder,o.clock?.paused,o.returns.map(r=>[r.id,r.status])]));
+let merchantReturnDialog=null;
+function merchantAfterSale(part){
+  const blocks=part.returns.map(r=>{
+    const item=part.items.find(i=>i.lineId===r.lineId);
+    return `<section class="mo-return"><b>إرجاع · ${mEsc(item.product.name)}</b>
+      <span><bdi dir="ltr">${r.qty} × ${r.unit.toFixed(3)}</bdi> د.أ · ${mEsc(retailReturns.reasons[r.reason])}</span>
+      <small>طُلب في ${mDate(r.at)} · <bdi dir="ltr">${mEsc(r.id)}</bdi></small>
+      <strong>${r.status==='approval'?'بانتظار قرارك':mEsc(r.label)}</strong>
+      ${r.status==='approval'?`<div>
+        <button class="merchant-orders-primary" data-action="merchant-return-approve" data-return="${r.id}" ${mClosed()?'disabled':''}>الموافقة</button>
+        <button class="merchant-orders-secondary" data-action="merchant-return-reject" data-return="${r.id}" ${mClosed()?'disabled':''}>الرفض</button></div>`:''}
+    </section>`;
+  }).join('');
+  if(!part.merchantCanRate || !window.retailFeedback)return blocks;
+  const stars=retailFeedback.buyerRated(part);
+  return blocks+(stars===0?`<button class="merchant-orders-secondary mo-buyer-rating" data-action="merchant-order-rate-open" ${mClosed()?'disabled':''}>${ic('star',15)}قيّم الزبون</button>`:
+    `<div class="mo-outcome">${stars?'تقييمك للزبون · '+stars+' من 5':'تعذّر جلب تقييم الزبون.'}</div>`);
+}
+function decideReturn(part,item,approve,button){
+  if(merchantReturnDialog || !item || item.status!=='approval' || mClosed())return;
+  const dialog=document.createElement('dialog');
+  merchantReturnDialog=dialog;
+  dialog.className='mo-dialog';dialog.dir='rtl';
+  dialog.setAttribute('aria-labelledby','mo-return-title');
+  const label=approve?'الموافقة على الإرجاع':'رفض الإرجاع';
+  const product=part.items.find(l=>l.lineId===item.lineId).product;
+  dialog.innerHTML=`<form><b>طلب ${part.id} · <bdi>${mEsc(item.id)}</bdi></b>
+    <h2 id="mo-return-title">${label}</h2><p>${mEsc(product.name)} · <bdi dir="ltr">${item.qty} × ${item.unit.toFixed(3)}</bdi> د.أ</p>
+    <p>غيّر الزبون رأيه. ${approve?'تبدأ متابعة إعادة القطعة بعد موافقتك.':'سيظهر قرار الرفض للزبون مع إمكان مراجعة الدعم.'}</p>
+    <p role="alert" hidden tabindex="-1"></p>
+    <button class="merchant-orders-primary" data-action="merchant-return-confirm">تأكيد ${label}</button>
+    <button class="merchant-orders-secondary" type="button">رجوع</button></form>`;
+  document.body.append(dialog);
+  const cancel=dialog.querySelector('[type=button]');
+  cancel.onclick=()=>dialog.close();
+  dialog.onclose=()=>{dialog.remove();merchantReturnDialog=null;if(button.isConnected)button.focus();};
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const result=retailReturns.respond(part.key,item.id,approve);
+    if(!result.ok){
+      const alert=dialog.querySelector('[role=alert]');
+      alert.hidden=false;alert.textContent=result.reason;alert.focus();return;
+    }
+    merchantOrdersFeedback={type:'good',text:'طلب '+part.id+' · '+(approve?'وافقت على الإرجاع.':'رُفض الإرجاع.')};
+    dialog.close();merchantOrdersRender();
+    const notice=document.querySelector('.merchant-orders-feedback');
+    if(notice){notice.tabIndex=-1;notice.focus();}
+  };
+  dialog.showModal();cancel.focus();
+}
+function partCard(o){
+  const active=o.state==='wait',near=o.clock?.reminder;
+  const stage={sent:'أُرسلت بيانات الشحنة. لم يستلمها المندوب بعد.',picked:'استلم المندوب الطلب من المتاجر.',failed:'تعذّر التسليم. لم يُسجَّل رفض أو تحصيل.',refused:'رفض الزبون الاستلام.',delivered:'سُلّم الطلب للزبون. لم يُؤكّد التحصيل بعد.',collected:'تأكّد التسليم والتحصيل.'}[o.deliveryStage];
+  const label={wait:'بانتظار ردّك',late:'انتهت مهلة الردّ',done:({picked:'قيد التوصيل',failed:'تعذّر التسليم',refused:'رفض الاستلام',delivered:'تمّ التسليم',collected:'تمّ التحصيل'}[o.deliveryStage] || 'أكّدت التوفّر'),proposed:'اقترحت المتاح',sorry:'اعتذرت عن حصتك',cancelled:o.cancelled?'أُلغي الطلب':'أُلغي الصنف'}[o.state];
+  const tone=active?'pending':o.state==='done'?(['failed','refused'].includes(o.deliveryStage)?'declined':'done'):o.state==='proposed'?'rating':o.state==='late'?'late':'declined';
+  return `<article class="merchant-order-card mo-row ${near?'is-near-limit':''}" data-order-id="${o.id}" data-key="${o.key}">
+    <div class="merchant-order-card__head"><b>طلب ${o.id} ${o.example?'· مثال':''}${o.reference?'<small class="mo-ref">مرجع <bdi dir="ltr">'+mEsc(o.reference)+'</bdi></small>':''}</b><span class="merchant-order-status merchant-order-status--${tone}">${label}</span></div>
+    <div class="merchant-order-customer"><b>${retailResponse.customerLabel(o)}</b><small>${mDate(o.createdAt)}</small></div>
+    ${o.items.map(l=>`<div class="merchant-order-part"><span class="merchant-order-part__media"><img src="${photo(l.product)}" alt=""></span>
+      <div><b>${mEsc(l.product.name)}</b><small>${mEsc(l.product.cars).replace(/\d{4}–\d{4}/g,'<bdi dir="ltr">$&</bdi>')}</small>
+      <small><bdi>${mEsc(l.product.brand)}</bdi> <bdi dir="ltr">${mEsc(l.product.oem)}</bdi></small>
+      <small>${l.cancelledQty&&!l.qty?'ألغى الزبون الكمية كاملة · '+l.cancelledQty:`${l.cancelledQty?'ألغى الزبون '+l.cancelledQty+' · المتبقّي ':l.qty!==l.requested?'المطلوب '+l.requested+' · المتاح ':''}<bdi dir="ltr">${l.qty} × ${l.unit.toFixed(3)}</bdi> د.أ`}</small></div></div>`).join('')}
+    <div class="mo-sub"><span>قيمة القطع</span><b>${mMoney(o.subtotal)}</b></div>
+    ${active?`<div class="merchant-order-deadline"><span>${ic(near?'alert':'clock',16)}<span><b>${o.clock.paused?'متوقفة خارج الدوام':near?'اقتربت نهاية المهلة':'المتبقّي للردّ'}</b><small>من أوقات العمل</small></span></span>
+      <strong dir="ltr" data-merchant-order-clock="${o.key}">${mmss(o.clock.remaining)}</strong></div>
+      <div class="merchant-order-actions mo-controls">${[['accept','تأكيد التوفّر','primary'],['propose','اقتراح المتاح','secondary'],['decline','الاعتذار عن حصتي','danger']].map(([action,text,tone])=>`<button class="merchant-orders-${tone}" data-id="${o.id}" data-action="merchant-order-${action}" ${mClosed()?'disabled':''}>${text}</button>`).join('')}</div>`
+    :`<div class="mo-outcome">${o.state==='proposed'?'يحتاج الاقتراح موافقة الزبون على الإجمالي.':o.state==='done'?stage || (o.confirmed?'اكتمل تأكيد الطلب. حصتك مؤكّدة.':'سُجّل تأكيد حصتك. انتظر اكتمال الطلب.'):o.state==='cancelled'?(o.cancelled?'توقّف تجهيز هذا الطلب.':'لا تجهّز هذا الصنف الملغى.'):'أُبلغ الزبون ليقرّر كيف يتابع طلبه.'}
+      ${o.syncPending && o.items.some(i=>i.cancelledQty)?'<p>الإلغاء معتمد. نتابع مزامنة الشحنة مع الناقل.</p>':''}${o.reason?`<p>${mEsc(o.reason)}</p>`:''}${o.at?`<small>${mDate(o.at)}</small>`:''}</div>`}
+    ${merchantAfterSale(o)}</article>`;
+}
+function openPart(o,action,button) {
+  if (!o || o.state!=='wait' || mClosed() || orderPopup) return;
+  const proposing=action==='propose',declining=action==='decline';
+  const dialog=document.createElement('dialog');
+  dialog.className='mo-dialog';dialog.dir='rtl';
+  dialog.setAttribute('aria-labelledby','mo-title');
+  dialog.innerHTML=`<form novalidate>
+    <div class="mo-sub"><b>طلب ${o.id}${o.reference?'<small class="mo-ref">مرجع <bdi dir="ltr">'+mEsc(o.reference)+'</bdi></small>':''}</b><strong dir="ltr" data-merchant-order-clock="${o.key}">${mmss(o.clock.remaining)}</strong></div>
+    <h2 id="mo-title">${proposing?'اقتراح الكمية المتاحة':declining?'الاعتذار عن حصتي':'تأكيد توفّر حصتي'}</h2>
+    <p>${proposing?'التزم بالكميات المقترحة حتى مهلة موافقة الزبون. الصفر يعني اعتذارًا عن الصنف.':declining?'سيصل السبب للزبون فور الإرسال. لا يمكن التراجع بعد إبلاغه، ولا تُلغى حصص المتاجر الأخرى.':'تأكّد من قدرتك على تجهيز كل الكميات قبل إبلاغ الزبون.'}</p>
+    ${o.items.map(l=>`<label class="mo-item"><span>${mEsc(l.product.name)} · <bdi>${mEsc(l.product.brand)}</bdi><small>المطلوب ${l.qty} · الوحدة ${mMoney(l.unit)}</small></span>
+      ${proposing?`<span>المتاح<input aria-label="المتاح من ${mEsc(l.product.name)}" inputmode="numeric" dir="ltr" value="${l.qty}" data-line-id="${l.lineId}"></span>`:''}</label>`).join('')}
+    ${proposing?'<div class="mo-impact" aria-live="polite"></div>':''}
+    ${declining||proposing?`<label>سبب ${declining?'الاعتذار':'الاقتراح (اختياري)'}<textarea name="reason" maxlength="180" rows="2" placeholder="مثال · لم تعد الكمية متوفّرة"></textarea></label>`:''}
+    <div role="alert" tabindex="-1" hidden></div>
+    <button type="submit" class="merchant-orders-${declining?'danger':'primary'}" data-action="merchant-order-confirm-submit">${proposing?'إرسال الاقتراح':declining?'إبلاغ الزبون بالاعتذار':'تأكيد التوفّر'}</button>
+    <button type="button" class="merchant-orders-secondary" data-action="merchant-order-confirm-cancel">رجوع دون إرسال</button>
+  </form>`;
+  document.body.append(dialog);
+  const form=dialog.querySelector('form'),warning=form.querySelector('[role=alert]'),submit=form.querySelector('button[type=submit]');
+  const qty=()=>Object.fromEntries([...form.querySelectorAll('input')].map(e=>{
+    const value=e.value.trim().replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15);
+    return [e.dataset.lineId,/^\d+$/.test(value)?Number(value):NaN];
+  }));
+  const warn=text=>{warning.hidden=false;warning.textContent=text;warning.focus();};
+  const refresh=()=>{
+    submit.disabled=mClosed();
+    if(proposing){
+      const impact=retailResponse.proposal(o,qty());
+      form.querySelector('.mo-impact').innerHTML=impact.ok?`قيمة القطع من ${mMoney(o.subtotal)} إلى ${mMoney(impact.subtotal)}<br>توصيل الزبون من ${mMoney(impact.before.customer)} إلى ${mMoney(impact.shipping.customer)}` :mEsc(impact.reason);
+      submit.disabled ||= !impact.ok;
+    }
+  };
+  form.oninput=()=>{warning.hidden=true;refresh();};
+  dialog.querySelector('[data-action=merchant-order-confirm-cancel]').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    orderPopup=null;dialog.remove();
+    const target=button.isConnected?button:document.querySelector('.merchant-orders-feedback') || document.querySelector('.merchant-orders-filters button');
+    target?.focus();
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const result=retailResponse.respond(o,action,{qty:qty(),reason:form.elements.reason?.value});
+    if(!result.ok)return warn(result.reason);
+    merchantOrdersFeedback={type:declining?'notice':'good',text:declining?'أبلغنا الزبون باعتذارك عن حصتك.':proposing?'أرسلت اقتراحك. انتظر موافقة الزبون.':'أكّدت توفّر حصتك.'};
+    dialog.close();merchantOrdersRender();
+  };
+  orderPopup={key:o.key,dialog,refresh,warn,submit};
+  refresh();dialog.showModal();
+  (form.querySelector('input,textarea')||form.querySelector('[data-action=merchant-order-confirm-cancel]')).focus();
+}
 function merchantOrdersRender(){
-  const root = document.querySelector('#screen');
-  if (!root || S.page !== 'merchant-orders') return;
-  root.innerHTML = merchantOrdersPage();
+  const root=document.querySelector('#screen');
+  if (!root || S.page!=='merchant-orders') return;
+  const left=root.querySelector('.merchant-orders-filters')?.scrollLeft || 0;
+  root.innerHTML=merchantOrdersPage();
+  const filters=root.querySelector('.merchant-orders-filters');
+  if(filters)filters.scrollLeft=left;
 }
-
 function merchantOrdersUpdateClock(){
-  if (S?.page !== 'merchant-orders') return;
-  merchantOrdersItems().filter(order => order.state === 'wait').forEach(order => {
-    document.querySelectorAll('[data-merchant-order-clock="' + order.id + '"]').forEach(node => node.textContent = mmss(leftOf(order)));
-  });
-}
-
-document.addEventListener('click', event => {
-  const ratingTarget = event.target.closest('[data-rating-order]');
-  if (ratingTarget && S?.page === 'merchant-orders') {
-    merchantOrderRatingId = Number(ratingTarget.dataset.ratingOrder);
-    merchantOrderRatingValue = Number(ratingTarget.dataset.ratingValue);
-    merchantOrdersRender();
-    event.stopImmediatePropagation();
-    return;
+  if(typeof S==='undefined'||S.page!=='merchant-orders'||!retailResponse.merchant()||['loading','permission','error'].includes(merchantOrdersState()))return;
+  let rows;
+  try{rows=merchantOrdersItems();}catch{return;}
+  if(orderPopup && !rows.some(o=>o.key===orderPopup.key && o.state==='wait')){
+    orderPopup.dialog.querySelector('[data-merchant-order-clock]').hidden=true;
+    orderPopup.submit.disabled=true;
+    if(!orderPopup.expired){orderPopup.expired=true;orderPopup.warn('انتهت مهلة الرد أو تغيّرت الحصة. لم نرسل قرارًا جديدًا.');}
   }
+  if(queueVersion!==queueStamp(rows))merchantOrdersRender();
+  for(const o of rows)if(o.clock)document.querySelectorAll('[data-merchant-order-clock="'+o.key+'"]').forEach(node=>node.textContent=mmss(o.clock.remaining));
+}
+function refreshReview(event){
+  if(typeof S==='undefined')return;
+  if(event.type==='focus')return merchantOrdersUpdateClock();
+  if(S.page==='home' && S.mode==='store')return paint(true);
+  if(S.page!=='merchant-orders')return;
+  if(event.type==='spary:rolechange'||event.detail?.changedActor || !retailResponse.merchant()) {
+    orderPopup?.dialog.close();merchantReturnDialog?.close();merchantOrdersFeedback=null;
+  }
+  if(orderPopup && !orderPopup.expired){
+    orderPopup.refresh();
+    if(event.type==='offline')orderPopup.warn('انقطع الاتصال. لم نرسل الردّ.');
+    if(event.type==='online')orderPopup.warn('عاد الاتصال. راجع المهلة والكميات قبل الإرسال.');
+  }
+  merchantOrdersRender();merchantOrdersUpdateClock();
+}
+for(const type of ['online','offline','pageshow','focus']) window.addEventListener(type,refreshReview);
+document.addEventListener('spary:retail-merchant-refresh',refreshReview);
+document.addEventListener('spary:rolechange',refreshReview);
+setInterval(merchantOrdersUpdateClock,1000);
+document.addEventListener('click', event => {
   const target = event.target.closest('[data-action]');
-  if (!target || S?.page !== 'merchant-orders' || !target.closest('.merchant-orders-page, .merchant-orders-header')) return;
+  if (!target || S?.page !== 'merchant-orders' || !target.closest('.merchant-orders-page, .merchant-orders-header, .merchant-orders-confirm, .merchant-orders-confirm-backdrop')) return;
   const action = target.dataset.action;
   const id = Number(target.dataset.id);
   if (action === 'merchant-orders-back') {
-    back();
+    if(!SparyBell.backToInbox())back();
   } else if (action === 'merchant-orders-supplier') {
     if (typeof openMerchantSupplierOrders === 'function') openMerchantSupplierOrders();
   } else if (action === 'merchant-orders-filter') {
     S.merchantOrdersFilter = target.dataset.value || 'all';
-    merchantOrderConfirmId = 0;
     merchantOrdersRender();
-  } else if (action === 'merchant-order-accept') {
-    const order = merchantOrdersItems().find(item => item.id === id);
-    if (order) { order.state = 'done'; merchantOrderConfirmId = 0; merchantOrdersFeedback = {type:'good',text:'تم تأكيد توفر القطعة، وبلغنا الزبون.'}; merchantOrdersRender(); }
-  } else if (action === 'merchant-order-decline') {
-    merchantOrderConfirmId = id;
-    merchantOrdersRender();
-  } else if (action === 'merchant-order-decline-cancel') {
-    merchantOrderConfirmId = 0;
-    merchantOrdersRender();
-  } else if (action === 'merchant-order-decline-confirm') {
-    const order = merchantOrdersItems().find(item => item.id === id);
-    if (order) { order.state = 'sorry'; merchantOrderConfirmId = 0; merchantOrdersFeedback = {type:'notice',text:'اعتذرت عن الطلب، وبلغنا الزبون بخيار التاجر البديل.'}; merchantOrdersRender(); }
-  } else if (action === 'merchant-order-rate-open') {
-    merchantOrderRatingId = id;
-    merchantOrderRatingValue = 0;
-    merchantOrdersRender();
-  } else if (action === 'merchant-order-rate-submit') {
-    if (merchantOrderRatingValue) {
-      merchantOrderRatingPosted = id;
-      merchantOrderRatingId = 0;
-      merchantOrdersFeedback = {type:'good',text:'تم نشر تقييم الزبون ضمن سجل الطلب.'};
-      merchantOrdersRender();
+  } else if (['merchant-order-accept','merchant-order-decline','merchant-order-propose'].includes(action)) {
+    const key=target.closest('[data-key]')?.dataset.key;
+    const order=merchantOrdersItems().find(o=>o.key===key);
+    openPart(order,action.replace('merchant-order-',''),target);
+  } else if (['merchant-order-rate-open','merchant-return-approve','merchant-return-reject'].includes(action)) {
+    const key=target.closest('[data-key]')?.dataset.key;
+    const part=merchantOrdersItems().find(o=>o.key===key);
+    if(part&&!mClosed()){
+      if(action==='merchant-order-rate-open' && part.merchantCanRate)retailFeedback.rateBuyer(part);
+      else decideReturn(part,part.returns.find(r=>r.id===target.dataset.return),action==='merchant-return-approve',target);
     }
   } else if (action === 'merchant-orders-retry') {
     S.merchantOrdersState = 'default';
@@ -224,5 +301,3 @@ document.addEventListener('click', event => {
   }
   event.stopImmediatePropagation();
 }, true);
-
-setInterval(merchantOrdersUpdateClock, 1000);

@@ -1,0 +1,10 @@
+/* Only the merchant commercial and supplier five-button docks load this sheet.
+   Keep the raised center, button size and active indicator independent of text scaling. */
+@media (max-width: 400px) {
+  .supplier-catalog-app, .supplier-orders-app, .supplier-subscription-app {
+    --supply-label-size: var(--fs-xs);
+  }
+  .dock .nav-item:not(.nav-home) .nav-label {
+    font-size: min(var(--supply-label-size, 1rem), .6875rem + max(0px, (100vw - 320px) / 28));
+  }
+}

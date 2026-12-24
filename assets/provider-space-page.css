@@ -1,0 +1,33 @@
+/* PRO-02 keeps service controls separate from provider applications and editing. */
+#provider-space-app button { min-height:44px; min-width:44px }
+#provider-space-app .provider-capacity[data-count="4"] { grid-template-columns:repeat(4,minmax(0,1fr)) }
+#provider-space-app .provider-capacity[data-count="4"] .capacity-ink { width:calc((100% - 8px)/4); transform:translateX(-300%) }
+#provider-space-app .provider-capacity[data-count="4"] button { font-size:12px; padding-inline:1px }
+#provider-space-app .provider-capacity[data-count="4"] button svg { display:none }
+#provider-space-app .provider-listing__body { grid-template-columns:minmax(0,1fr) }
+#provider-space-app .provider-listing__title b {
+  white-space:normal; overflow-wrap:anywhere; overflow:visible; font-size:13px; line-height:1.65;
+}
+#provider-space-app .provider-listing__top { gap:6px; flex-wrap:wrap; align-items:flex-start }
+#provider-space-app .provider-listing__title { flex:1 1 105px }
+#provider-space-app .provider-status { flex:none; font-size:10px }
+#provider-space-app .provider-listing__copy { font-size:11px; overflow-wrap:anywhere }
+#provider-space-app .provider-listing__image { display:grid; place-items:center; background:var(--sp-color-paper) }
+#provider-space-app .provider-photo-empty { padding:5px; font-size:11px; text-align:center; color:var(--sp-color-muted) }
+#provider-space-app .provider-listing__actions button { padding-inline:5px; font-size:11px }
+#provider-space-app .provider-listing__actions button:only-child { grid-column:1/-1 }
+#provider-space-app .provider-count { display:inline-flex; align-items:center; gap:5px }
+#provider-space-app .provider-section-head p { font-size:11px; line-height:1.8 }
+#provider-space-app .provider-section-head p span { white-space:nowrap }
+#provider-space-app .provider-listing__meta span { font-size:10px; overflow-wrap:anywhere }
+#provider-space-app .provider-toast { pointer-events:none; max-width:calc(100% - 24px) }
+#provider-space-app .provider-toast[role="alert"] {
+  color:var(--sp-color-text); background:var(--sp-color-surface);
+  border-color:var(--sp-color-warm); font-size:12px;
+}
+#provider-space-app .provider-toast[role="alert"] .provider-icon { color:var(--sp-color-warm) }
+#provider-space-app .provider-plan__action { font-size:11px; padding-inline:12px }
+#provider-space-app .provider-plan--grace {border-color:#e4b46a}
+#provider-space-app .provider-plan--grace .provider-plan__status {background:#ffe5af}
+#provider-space-app .provider-title h1 {white-space:normal;overflow-wrap:anywhere}
+#provider-space-app .provider-title {min-width:0}

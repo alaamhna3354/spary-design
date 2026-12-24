@@ -1,134 +1,163 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-palette="volt">
+<html lang="ar" dir="rtl" data-palette="volt" data-entry="customer-merchant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111c20">
-  <meta name="description" content="Spary — مركز مراجعة مسار التاجر">
-  <title>Spary — مركز مراجعة التاجر</title>
-  <link rel="stylesheet" href="assets/design-tokens.css">
-  <link rel="stylesheet" href="review.css">
+  <title>Spary — التاجر</title>
+  <link rel="stylesheet" href="assets/design-tokens.css?v=20261122a">
+  <link rel="stylesheet" href="assets/style.css?v=20261128">
+  <link rel="stylesheet" href="assets/home-sections.css">
+  <link rel="stylesheet" href="assets/home.css?v=20261218-review">
+  <link rel="stylesheet" href="assets/sale-commission.css?v=20261218-banner">
+  <link rel="stylesheet" href="assets/listing-inquiry.css?v=20261216-assistant">
+  <link rel="stylesheet" href="assets/car-make.css?v=20261215-makes">
+  <link rel="stylesheet" href="assets/navigation-dock.css">
+  <link rel="stylesheet" href="assets/page-shells.css">
+  <link rel="stylesheet" href="assets/offers-page.css?v=20261216-retail">
+  <link rel="stylesheet" href="assets/products-page.css?v=20261217-retail-cart">
+  <link rel="stylesheet" href="assets/orders-page.css">
+  <link rel="stylesheet" href="assets/detail-page.css?v=20261216-retail">
+  <link rel="stylesheet" href="assets/merchant-parts-page.css?v=20261218-banner">
+  <link rel="stylesheet" href="assets/merchant-part-editor-page.css?v=20261216-retail">
+  <link rel="stylesheet" href="assets/merchant-name-request-page.css?v=20261215-name-flow">
+  <link rel="stylesheet" href="assets/merchant-orders-page.css?v=20261218-notifications">
+  <link rel="stylesheet" href="assets/merchant-subscription-page.css?v=20261218-banner">
+  <link rel="stylesheet" href="assets/unified-surface-shell.css?v=20261115b">
+  <link rel="stylesheet" href="assets/typography.css">
+  <link rel="stylesheet" href="assets/cart-page.css?v=20261217-retail-cart">
+  <link rel="stylesheet" href="assets/workflow-cart-page.css?v=20261217-retail-cart">
+  <link rel="stylesheet" href="assets/customer-journey.css?v=20261212-part-tags">
+  <link rel="stylesheet" href="assets/workflow-reviewer.css?v=20261218-review">
+  <link rel="stylesheet" href="assets/page-catalog.css?v=20261218-review">
+  <script>
+    if (self !== top || new URLSearchParams(location.search).get('frame') === '1') {
+      document.documentElement.classList.add('frame-mode');
+    }
+  </script>
+  <link rel="stylesheet" href="assets/catalog-illustration.css?v=20261215-supply-media">
+  <link rel="stylesheet" href="assets/listing-media.css?v=20261216-identity">
+  <link rel="stylesheet" href="assets/listing-details.css?v=20261216-fit">
+  <link rel="stylesheet" href="assets/listing-fitment.css?v=20261216-fit">
+  <link rel="stylesheet" href="assets/listing-bulk-ui.css?v=20261217-bulk">
+  <link rel="stylesheet" href="assets/retail-feedback.css?v=20261217-returns">
+  <link rel="stylesheet" href="assets/auth-preview.css?v=20261217-account">
+  <link rel="stylesheet" href="assets/account-preview.css?v=20261217-account">
+  <script src="assets/role-context.js?v=20261217-account"></script>
+  <script src="assets/specialties.js?v=20261218-specialties"></script>
+  <script src="assets/business-space.js?v=20261218-specialties"></script>
+  <link rel="stylesheet" href="assets/business-space.css?v=20261218-specialties">
+  <link rel="stylesheet" href="assets/services-page.css?v=20261218-services">
+  <link rel="stylesheet" href="assets/client-preview.css">
+  <script src="assets/client-preview.js"></script>
 </head>
 <body>
-  <main class="review-shell">
-    <header class="review-hero">
-      <a class="review-brand" href="index.html">spary</a>
-      <p class="review-kicker">CLIENT HANDOFF · MERCHANT PATH</p>
-      <h1>مركز مراجعة <em>التاجر.</em></h1>
-      <p class="review-lead">مسار التاجر من تقديم النشاط، إلى إدارة قطع متجري وعروضك، ثم التوريد من الموردين ومتابعة الطلبات. افتح أي شاشة لمراجعة التصميم والحالات التفاعلية من اللوحة الموجودة بجانب الهاتف.</p>
-      <div class="review-actions">
-        <a class="review-button" href="merchant-runtime/pages/MER-02-merchant-space/index.html?state=default&amp;from=handoff">ابدأ من مساحة التاجر</a>
-        <a class="review-button--quiet" href="index.html">مركز مراجعة الزبون</a>
-      </div>
-      <div class="review-notice"><b>مهم</b><span>هذه معاينات UI/UX محلية ثابتة للمراجعة فقط. لا يوجد Backend أو طلب حقيقي، ولا تظهر أي وسيلة تواصل مباشرة بين التاجر والمورد أو الزبون. نموذج العمولة على القطع المباعة هو المعتمد؛ صفحة MER-09 مرفقة كمرجع أرشيفي للتصاميم القديمة فقط.</span></div>
-    </header>
-
-    <section class="review-section" aria-labelledby="start-title">
-      <div class="review-section__head">
-        <div>
-          <span class="review-section__eyebrow">MERCHANT PATH</span>
-          <h2 id="start-title">نقطة البداية</h2>
+  <main class="presentation" aria-label="معاينة تطبيق Spary">
+    <aside id="review-panel" class="review-panel" aria-label="أدوات مراجعة الواجهات">
+      <header class="review-heading">
+        <h1>معاينة Spary</h1>
+        <button type="button" id="review-close">إغلاق</button>
+      </header>
+      <div id="roles" class="roles" aria-label="شخصيات المعاينة"></div>
+      <section class="flow-reviewer" aria-labelledby="flow-label">
+        <label id="flow-label" for="flow-select">دليل الرحلات</label>
+        <select id="flow-select"><option value="">اختر رحلة من 20 رحلة</option></select>
+        <div id="flow-guide" hidden>
+          <p id="flow-summary"></p>
+          <p id="flow-status"></p>
+          <nav id="flow-steps" aria-label="اختصارات لشاشات الرحلة"></nav>
         </div>
-        <p>المساحة التي ينطلق منها التاجر للوصول إلى الموردين، الطلبات، قطع متجري، العروض والتوصيل.</p>
+      </section>
+      <section class="page-catalog" aria-labelledby="page-catalog-title">
+        <label id="page-catalog-title" for="page-catalog-select">عرض شاشة مباشرة</label>
+        <select id="page-catalog-select" disabled></select>
+        <a id="page-catalog-open" class="page-catalog__open" href="pages/SH-02-auth/index.html">اعرض داخل المراجعة</a>
+        <p id="page-catalog-status" class="page-catalog__status" role="status"></p>
+        <div id="inquiry-review" hidden></div>
+      </section>
+    </aside>
+    <section class="review-stage" aria-label="التصميم الجاري مراجعته">
+      <div class="review-stage__meta">
+        <button type="button" id="review-tools" aria-controls="review-panel" aria-expanded="false">المراجعة</button>
+        <span id="review-stage-screen" dir="ltr">SH-01</span>
+        <b id="review-stage-title" aria-live="polite">الصفحة الرئيسية</b>
+        <button id="review-stage-home" class="review-stage__home" type="button" hidden>الرئيسية</button>
       </div>
-      <nav class="review-path" aria-label="نقطة بداية مسار التاجر">
-        <a href="merchant-runtime/pages/MER-01-merchant-application/index.html?state=default"><b>MER-01</b><span>طلب فتح نشاط</span></a>
-        <a href="merchant-runtime/pages/MER-02-merchant-space/index.html?state=default&amp;from=handoff"><b>MER-02</b><span>مساحة التاجر</span></a>
-        <a href="merchant-runtime/pages/MER-07-merchant-orders/index.html?state=default"><b>MER-07</b><span>طلبات الزبائن</span></a>
-        <a href="merchant-runtime/pages/MER-11-supplier-market/index.html?state=default"><b>MER-11</b><span>الموردون</span></a>
-      </nav>
-    </section>
-
-    <section class="review-section" aria-labelledby="store-title">
-      <div class="review-section__head">
-        <div>
-          <span class="review-section__eyebrow">STORE MANAGEMENT</span>
-          <h2 id="store-title">إدارة متجري</h2>
+      <p id="review-stage-notice" class="review-stage__notice" role="status" hidden></p>
+      <div class="device" id="device">
+        <div id="app" class="app">
+          <div id="screen" class="screen"></div>
+          <nav id="dock" class="dock" aria-label="التنقل الرئيسي"></nav>
+          <div id="toast" class="toast" role="status" hidden></div>
         </div>
-        <p>القطع التي يضيفها التاجر، طلب اسم قطعة غير موجود، الطلبات القادمة من الزبائن، العروض، وإعداد التوصيل المجاني.</p>
-      </div>
-      <div class="review-cards">
-        <a class="review-card" href="merchant-runtime/pages/MER-04-merchant-parts/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-04</span><h3>قطع متجري</h3><p>عرض القطع المضافة للمتجر والبحث والفلترة والحالات المختلفة.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-05-merchant-part/index.html?mode=add&amp;state=default&amp;from=handoff">
-          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MER-05</span><h3>إضافة وتعديل قطعة</h3><p>اختيار اسم القطعة أو رقم OEM، بيانات القطعة، السعر والصور ضمن هوية Spary الواضحة.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-06-part-name-request/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">MER-06</span><h3>طلب اسم قطعة</h3><p>البحث باسم القطعة أو رقم OEM، ثم طلب الاسم عند عدم وجوده.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-07-merchant-orders/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">04</span><span class="review-card__copy"><span class="review-card__id">MER-07</span><h3>طلبات الزبائن</h3><p>تابع الطلبات الواردة من الزبائن وحالات القبول والتسليم والتقييم.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-08-free-delivery/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">05</span><span class="review-card__copy"><span class="review-card__id">MER-08</span><h3>التوصيل المجاني</h3><p>تفعيل التوصيل المجاني وتحديد الحد الأدنى للشراء مع معاينة أثر الإعداد على الطلب.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-10-offers/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">06</span><span class="review-card__copy"><span class="review-card__id">MER-10</span><h3>عروضك</h3><p>إضافة عرض إلى قطعة موجودة، مع رابط مباشر لإضافة قطعة جديدة من MER-05، ثم التعديل والمعاينة والإيقاف.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
+        <iframe id="page-preview-frame" class="page-preview-frame" title="معاينة صفحة التسليم" hidden></iframe>
       </div>
     </section>
-
-    <section class="review-section" aria-labelledby="supply-title">
-      <div class="review-section__head">
-        <div>
-          <span class="review-section__eyebrow">SUPPLIER JOURNEY</span>
-          <h2 id="supply-title">التوريد من الموردين</h2>
-        </div>
-        <p>الموردون أولًا، ثم صفحة مورد محدد وشرائح السعر حسب الكمية، ثم سلة التوريد وطلبات التوريد. الكمية يحددها التاجر عند الطلب، بينما يحدد المورد شرائح السعر.</p>
-      </div>
-      <div class="review-cards">
-        <a class="review-card" href="merchant-runtime/pages/MER-11-supplier-market/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-11</span><h3>الموردون</h3><p>عرض كل الموردين والانتقال إلى كتالوج المورد المختار.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-11-supplier-market/index.html?view=market&amp;state=default&amp;from=handoff">
-          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MER-11</span><h3>سوق التوريد</h3><p>مرجع عرض قطع الموردين بالحالات التي تحتاجها المراجعة.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-13-merchant-supplier/index.html?supplier=elite&amp;state=default&amp;from=handoff">
-          <span class="review-card__number">03</span><span class="review-card__copy"><span class="review-card__id">MER-13</span><h3>صفحة المورد وقطعه</h3><p>فئات المورد بسلايدرات قطع واضحة، مع OEM والحد الأدنى وشرائح السعر والكمية.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-14-merchant-supplier-part/index.html?part=sup-1&amp;state=default&amp;from=handoff">
-          <span class="review-card__number">04</span><span class="review-card__copy"><span class="review-card__id">MER-14</span><h3>تفاصيل قطعة المورد</h3><p>صفحة مستقلة للتوافق وOEM والتاغات وشرائح السعر قبل تحديد الكمية وإضافتها إلى سلة التوريد.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/CUS-05-cart/index.html?account=merchant&amp;role=merchant&amp;state=default&amp;from=handoff">
-          <span class="review-card__number">05</span><span class="review-card__copy"><span class="review-card__id">CUS-05</span><h3>سلة التوريد للتاجر</h3><p>تعديل الكمية مباشرة، مراجعة شرائح السعر، وتأكيد طلب التوريد.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-12-supplier-orders/index.html?state=default&amp;from=handoff">
-          <span class="review-card__number">06</span><span class="review-card__copy"><span class="review-card__id">MER-12</span><h3>طلبات التوريد</h3><p>سجل الطلبات المرسلة للموردين وحالات القبول والتسليم.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="review-section" aria-labelledby="related-title">
-      <div class="review-section__head">
-        <div>
-          <span class="review-section__eyebrow">RELATED SURFACES</span>
-          <h2 id="related-title">مراجع مرتبطة</h2>
-        </div>
-        <p>شاشات مرتبطة بمسار التاجر أو محفوظة للرجوع إليها، مع توضيح ما هو فعّال وما هو أرشيفي.</p>
-      </div>
-      <div class="review-cards">
-        <a class="review-card" href="merchant-runtime/pages/MER-03-merchant-public-store/index.html?store=nash&amp;from=handoff">
-          <span class="review-card__number">01</span><span class="review-card__copy"><span class="review-card__id">MER-03</span><h3>المتجر العام للزبون</h3><p>كيف تظهر واجهة متجر التاجر عند تصفحها من وجهة نظر الزبون.</p></span><span class="review-card__open">فتح الصفحة</span>
-        </a>
-        <a class="review-card" href="merchant-runtime/pages/MER-09-merchant-subscription/index.html?state=free&amp;from=handoff">
-          <span class="review-card__number">02</span><span class="review-card__copy"><span class="review-card__id">MER-09 · ARCHIVE</span><h3>أرشيف الاشتراك والباقات</h3><p>مرجع للتصاميم القديمة فقط؛ النموذج التجاري الحالي يعتمد العمولة على القطع المباعة.</p></span><span class="review-card__open">فتح المرجع</span>
-        </a>
-      </div>
-    </section>
-
-    <footer class="review-footer">
-      <span>مسار التاجر مستقل عن وثائق المشروع الداخلية، وجميع الحالات المعروضة محاكاة محلية للمراجعة.</span>
-      <a href="index.html">العودة إلى مركز مراجعة الزبون</a>
-    </footer>
   </main>
-  <script>
-    document.querySelectorAll('a[href]').forEach((link) => {
-      if (!link.getAttribute('href').startsWith('#')) {
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-      }
-    });
-  </script>
+
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <h2 id="sheet-title"></h2>
+        <button class="icon-btn" id="sheet-close" aria-label="إغلاق"></button>
+      </div>
+      <div id="sheet-body"></div>
+    </div>
+  </dialog>
+
+  <script src="assets/catalog.js?v=20261218-services"></script>
+  <script src="assets/service-directory.js?v=20261218-services"></script>
+  <script src="assets/provider-listings.js?v=20261218-services"></script>
+  <script src="assets/identity.js"></script>
+  <script src="assets/whatsapp.js"></script>
+
+  <script src="assets/car-preference.js?v=20261215-garage"></script>
+  <script src="assets/car-make.js?v=20261215-makes"></script>
+  <script src="assets/arabic-count.js?v=20261215-count"></script>
+  <script src="assets/sale-commission.js?v=20261218-banner"></script>
+  <script src="assets/home-sections.js?v=20261218-services"></script>
+  <script src="assets/services-page.js?v=20261218-services"></script>
+  <script src="assets/part-search.js?v=20261215-combined"></script>
+  <script src="assets/catalog-filters.js?v=20261216-retail"></script>
+  <script src="assets/products-page.js?v=20261217-retail-cart"></script>
+  <script src="assets/listing-pricing.js?v=20261216-retail"></script>
+  <script src="assets/merchant-listings.js?v=20261218-specialties"></script>
+  <script src="assets/retail-offers.js?v=20261218-specialties"></script>
+  <script src="assets/retail-catalog.js?v=20261216-retail"></script>
+  <script src="assets/retail-delivery.js?v=20261217-retail-cart"></script>
+  <script src="assets/listing-identity.js?v=20261216-identity"></script>
+  <script src="assets/listing-bulk.js?v=20261217-bulk"></script>
+  <script src="assets/listing-bulk-ui.js?v=20261217-bulk"></script>
+  <script src="assets/merchant-parts-page.js?v=20261218-banner"></script>
+  <script src="assets/listing-media.js?v=20261216-save"></script>
+  <script src="assets/listing-details.js?v=20261216-fit"></script>
+  <script src="assets/listing-fitment.js?v=20261216-fit"></script>
+  <script src="assets/merchant-part-editor-page.js?v=20261218-notifications"></script>
+  <script src="assets/merchant-name-request-page.js?v=20261216-identity"></script>
+  <script src="assets/merchant-orders-page.js?v=20261218-notifications"></script>
+  <script src="assets/merchant-subscription-page.js?v=20261218-banner"></script>
+  <script src="assets/catalog-illustration.js?v=20261215-supply-media"></script>
+  <script src="assets/shopping-flow.js?v=20261218-specialties"></script>
+  <script src="assets/retail-orders.js?v=20261217-account"></script>
+  <script src="assets/order-hours.js?v=20261218-notifications"></script>
+  <link rel="stylesheet" href="assets/notification-bell.css?v=20261218-notifications">
+  <script src="assets/notification-store.js?v=20261218-notifications"></script>
+  <script src="assets/notification-bell.js?v=20261218-notifications"></script>
+  <script src="assets/retail-response.js?v=20261218-notifications"></script>
+  <script src="assets/retail-returns.js?v=20261217-returns"></script>
+  <script src="assets/retail-feedback.js?v=20261217-returns"></script>
+  <script src="assets/supplier-listings.js?v=20261218-specialties"></script>
+  <script src="assets/supply-market.js?v=20261218-specialties"></script>
+  <script src="assets/supplier-banners.js?v=20261218-banner"></script>
+  <script src="assets/supply-orders.js?v=20261218-specialties"></script>
+  <script src="assets/cart-page.js?v=20261218-specialties"></script>
+  <script src="assets/listing-inquiry.js?v=20261216-assistant"></script>
+  <script src="assets/auth-journey.js?v=20261218-specialties"></script>
+  <script src="assets/auth-preview.js?v=20261218-review"></script>
+  <script src="assets/account-preview.js?v=20261218-review"></script>
+  <script src="assets/app.js?v=20261218-review"></script>
+  <script src="assets/page-catalog.js?v=20261218-review"></script>
+  <script src="assets/workflow-reviewer.js?v=20261218-review"></script>
+  <script src="assets/type-scale.js"></script>
 </body>
 </html>

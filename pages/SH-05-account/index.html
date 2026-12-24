@@ -6,36 +6,31 @@
   <meta name="theme-color" content="#111c20">
   <title>Spary — حسابي</title>
   <link rel="stylesheet" href="../../assets/design-tokens.css">
-  <script src="../preview-embed.js"></script>
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
   <link rel="stylesheet" href="../preview.css?v=20261115-embed">
 </head>
 <body>
   <main class="page-preview" aria-label="تسليم شاشة حسابي">
-    <aside class="page-preview__notes" aria-labelledby="surface-title">
-      <span class="page-preview__kicker">SH-05 / ACCOUNT SURFACE</span>
-      <h1 id="surface-title">حسابي</h1>
-      <p>مركز الحساب المشترك لكل الأدوار. المعاينة داخل الهاتف توضّح المساحة الأساسية، بينما الحالات الأعمق موثقة في ملف handoff.</p>
-      <div class="page-preview__rule"></div>
-      <ul class="handoff-list">
-        <li><strong>الدخول</strong><span>ضيف أو مستخدم مسجّل؛ لا نطلب تسجيلًا لتصفّح Home والخدمات.</span></li>
-        <li><strong>الوصول السريع</strong><span>يظهر للزبون المسجّل فقط: طلباتي، سيارتي، عناوين التوصيل، وفتح نشاط جديد.</span></li>
-        <li><strong>الخصوصية</strong><span>اللغة، الجلسات، تصدير البيانات، وحذف الحساب عند تحقق الشروط.</span></li>
-        <li><strong>المعاينة</strong><span>لرؤية الحالة المسجّلة: أضف <code>state=logged</code> إلى رابط المعاينة.</span></li>
-      </ul>
-      <nav class="page-preview__links" aria-label="مراجع الصفحة">
-        <a href="../../index.html">مركز المراجعة</a>
-        <a href="../../README.md">دليل النسخة</a>
-        <a href="../../guest.html">Home المعتمد</a>
-      </nav>
-    </aside>
     <div class="page-preview__device-wrap">
       <div class="page-preview__device">
-        <a href="../../guest.html?screen=account&amp;state=logged&amp;frame=1&amp;v=20261128review-final" target="_blank" rel="noopener noreferrer">فتح شاشة حسابي</a>
+        <iframe title="معاينة شاشة حسابي"></iframe>
       </div>
     </div>
   </main>
   <script>
-    window.location.replace('../../guest.html?screen=account&state=logged&frame=1&v=20261128review-final');
+    const q=new URLSearchParams(location.search);
+    const target=new URL('../../index.html',location.href);
+    const frame=document.querySelector('iframe');
+    target.search=new URLSearchParams({screen:'account',frame:'1'});
+    for(const field of ['persona','mode','role','embedded','from','state','kind','terms','privacy','rejected','exportState','orderState','lang','scenario'])
+      for(const value of q.getAll(field))target.searchParams.append(field,value);
+    window.addEventListener('message',e=>{
+      if(e.source!==frame.contentWindow||e.data?.type!=='spary:logout'||(location.protocol!=='file:'&&e.origin!==location.origin))return;
+      if(!SparyRoleContext.signedOut())SparyRoleContext.logout(q.get('persona'));
+      if(window!==parent)parent.postMessage({type:'spary:logout'},location.protocol==='file:'?'*':location.origin);
+    });
+    frame.src=target.href;
   </script>
 </body>
 </html>

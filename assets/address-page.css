@@ -448,3 +448,12 @@
   .address-skeleton__line::after,.address-skeleton__block::after { animation: none; }
   .address-primary:active:not(:disabled),.address-secondary:active,.address-location__action:active,.address-add:active,.address-card__choose:active,.address-icon-button:active { transform: none; }
 }
+#addresses-app button,#addresses-app .address-control {min-width:44px;min-height:44px}
+#addresses-app .address-card {grid-template-columns:40px minmax(0,1fr) auto}
+#addresses-app .address-card__actions {display:flex;gap:4px;align-self:start;flex-wrap:wrap}
+#addresses-app .address-card__copy :is(h2,p,small) {overflow:visible;overflow-wrap:anywhere;text-overflow:clip;white-space:normal;max-width:none;line-height:1.8}
+#addresses-app .address-location .address-secondary {margin-top:8px}
+#addresses-app .ad-cached {display:grid;gap:8px}
+#addresses-app :is(input,textarea,select,button):focus-visible {outline:3px solid #2774a3;outline-offset:1px}
+#addresses-app .address-hero-action {min-width:44px;min-height:44px}
+@media(max-width:385px){#addresses-app .address-card__actions{flex-direction:column}}
