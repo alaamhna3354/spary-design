@@ -1,0 +1,67 @@
+.service-page-hero .surface-top-action {min-width:48px;min-height:48px}
+.service-page-copy h1 {font-size:clamp(24px,7vw,32px);line-height:1.55}
+.service-page-copy {padding-block:20px 14px}
+.svc-dir-head {align-items:center;gap:6px}
+.svc-dir-head h2 {font-size:clamp(16px,5vw,20px);line-height:1.6;margin:0}
+.svc-dir-head .svc-count {display:inline-grid;vertical-align:middle;min-width:32px;padding:5px 7px;border-radius:12px}
+.svc-dir-head .svc-count b {font-size:15px}
+.svc-order,.svc-applied {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:10px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.65;
+}
+.svc-dir-head button,.svc-applied button,.svc-types-open {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  flex:none;
+  min-height:48px;
+  padding:0 10px;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:15px;
+  font-size:12px;
+  font-weight:600;
+}
+.svc-dir-head button[aria-pressed=true] {background:var(--brand);color:var(--signal)}
+.svc-applied {background:var(--soft);border-radius:16px;padding-inline-start:12px;color:var(--text)}
+.svc-applied button {background:none;border:none;text-decoration:underline}
+.svc-filter-row {display:flex;align-items:center;gap:6px;margin:9px 0}
+.svc-chips2 {min-width:0;margin:0;padding:4px 0;flex:1}
+.svc-chips2 button,.svc-acts button,.svc-seg button,.svc-none button {min-height:48px}
+.svc-types-open {background:var(--soft);border-radius:999px}
+.svc-types-open svg {flex:none}
+.svc-types-grid {margin-top:10px}
+.svc-types-grid button {grid-template-columns:30px minmax(0,1fr);padding:10px 8px;gap:4px}
+.svc-types-grid button span {width:30px;height:30px}
+.svc-types-grid b {line-height:1.65}
+.svc-card .svc-open {grid-template-columns:auto minmax(0,1fr)}
+.svc-card .svc-copy,.svc-details,#sheet:has(.svc-details) #sheet-title {overflow-wrap:anywhere}
+.svc-card .svc-desc {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.svc-card .svc-place {flex-wrap:wrap}
+.svc-placeholder {display:grid;place-items:center;min-height:80px;text-align:center;border-radius:15px;background:var(--soft);color:var(--muted);font-size:12px}
+.svc-message {padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--soft);font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+.svc-message bdi {font-size:13px;font-family:Arial,sans-serif}
+.svc-details {display:grid;gap:12px}
+.svc-details .sheet-buttons,.svc-details .svc-sheet-photo {margin:0}
+#sheet:has([data-action=svc-point]) .sheet-buttons,.svc-details .sheet-buttons {display:grid;gap:8px}
+.svc-details button,#sheet [data-action=svc-point] {min-height:48px;white-space:normal}
+.svc-loading {display:grid;gap:12px;padding:20px 0;font-size:14px}
+.svc-loading i {height:155px;border-radius:22px;background:var(--soft)}
+.svc-loading i:first-child {height:48px}
+.svc-dir button:focus-visible,#sheet:has(.svc-details,.svc-types-grid) button:focus-visible {outline:3px solid #337463;outline-offset:-3px}
+#sheet:has(.svc-details,.svc-types-grid) #sheet-close {flex:none;min-width:48px;min-height:48px}
+@media(max-width:360px) {
+  .svc-acts {gap:5px}
+  .svc-acts button {padding-inline:3px;font-size:12px;gap:4px}
+  .svc-types-grid {grid-template-columns:1fr}
+  .svc-types-grid button {grid-template-columns:30px minmax(0,1fr) auto}
+  .svc-types-grid button span {grid-row:auto}
+}

@@ -1,0 +1,13 @@
+.page-catalog__open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  background: var(--brand);
+  color: var(--hero-text);
+  text-decoration: none;
+}
+.page-catalog__open:hover, .page-catalog__open:focus-visible {
+  background: color-mix(in srgb, var(--brand) 88%, var(--signal));
+}
+.page-catalog__status { margin: 6px 0 0; color: var(--good); font-size: 12px; }

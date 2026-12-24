@@ -1,0 +1,30 @@
+
+/* SH-02 only. Keep the two-step layout and the original palette. */
+.auth-flow button{min-width:44px;min-height:44px}
+.auth-flow button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.auth-flow--success button:focus-visible{outline-color:var(--signal)}
+.auth-flow [hidden]{display:none}
+.auth-flow .auth-top{flex-wrap:wrap}
+.auth-flow .auth-phone-tag{padding:1px 12px}
+.auth-flow .auth-phone-tag__edit{font-size:12px}
+.auth-flow .auth-legal-box{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:4px 12px;margin:0;padding:2px 6px}
+.auth-flow .auth-legal-box button{font-size:12px}
+.auth-flow .auth-helper,.auth-flow .auth-error{font-size:12px;line-height:1.75}
+.auth-flow .auth-helper svg,.auth-flow .auth-error svg{flex-shrink:0}
+.auth-flow .auth-otp-meta{margin:0;padding:0;gap:0 6px;flex-wrap:wrap}
+.auth-flow .auth-otp-meta .auth-link{margin-inline-start:auto;border:1px solid var(--line);background:var(--surface);font-size:12px}
+.auth-flow .auth-otp-meta button:disabled{opacity:.68}
+.auth-flow .auth-timer{font-size:12px;font-variant-numeric:tabular-nums}
+.auth-flow .auth-timer b{font:700 14px Arial,sans-serif}
+.auth-flow .auth-otp-input input{min-width:0;padding-inline:24px 10px}
+.auth-flow .auth-phone-input-group input{padding:0 10px}
+.auth-flow .auth-helper-pill{line-height:1.8}
+.auth-flow .auth-helper-pill b{font-size:14px}
+.auth-flow .auth-submit{min-height:52px;height:auto;white-space:normal;line-height:1.65}
+.auth-flow .auth-success-card{min-width:0}
+.auth-legal-review{position:fixed;inset:auto;margin:0;max-width:100vw;max-height:100dvh;border:0;padding:0;background:var(--paper);overflow:hidden}
+.auth-legal-review::backdrop{background:rgba(17,28,32,.32)}
+.auth-legal-review iframe{display:block;width:100%;height:100%;border:0}
+
+.auth-flow .auth-country-code{font:700 12px "Noto Kufi Arabic",sans-serif;border-left:0;border-right:1px solid var(--line);padding-inline:10px}
+.auth-flow #auth-phone-help bdi{white-space:nowrap;font-family:Arial,sans-serif;font-weight:700}
