@@ -3,16 +3,17 @@
   if (!app) return;
 
   const params = new URLSearchParams(location.search);
-  const requestedState = params.get('state');
-  const validStates = ['default', 'empty', 'loading', 'error', 'offline', 'ending', 'expired', 'unauthorized'];
+  const requestedState = params.get('state') || 'default';
+  const validStates = ['default', 'empty', 'loading', 'error', 'offline', 'unauthorized'];
   let state = validStates.includes(requestedState) ? requestedState : 'default';
-  const roleSet = params.get('roles') === 'multi' ? 'multi' : 'provider';
+  let subscription, profile;
   const requestedPersona = params.get('persona');
   const persona = requestedPersona
     ? (window.SparyRoleContext?.normalizePersona(requestedPersona) || requestedPersona)
-    : 'customer-provider';
+    : params.get('roles')==='multi'?'customer-merchant-provider':'customer-provider';
+  const roleSet = SparyRoleContext.roleSetFor(persona,'provider');
   const isCustomerView = ['customer', 'shopper'].includes(params.get('as') || params.get('audience')) || params.get('mode') === 'customer';
-  let toast = '';
+  let revoked=false;
   let announcement = '';
   let toastTimer;
 
@@ -39,36 +40,62 @@
 
   const lockup = typeof LOCKUP === 'string' ? LOCKUP : '<img src="../../assets/brand/spary-lockup.svg" alt="Spary — The connection">';
 
-  const roles = () => roleSet === 'multi'
-    ? [['customer', 'زبون', 'cart'], ['merchant', 'متجري', 'service'], ['provider', 'مزود الخدمة', 'service']]
-    : [['customer', 'أتسوّق لنفسي', 'cart'], ['provider', 'مزود الخدمة', 'service']];
+  const roles = () => SparyRoleContext.modesFor(persona).map(item=>[item.id,item.label,item.id==='customer'?'cart':'service']);
 
   const hero = () => {
-    const plan = state === 'expired' ? 'expired' : state === 'ending' ? 'ending' : 'active';
-    const planText = plan === 'expired' ? 'منتهٍ' : plan === 'ending' ? 'ينتهي قريبًا' : 'مفعّل';
-    const planNote = plan === 'expired' ? 'الإعلانات محفوظة، لكن الظهور متوقف' : plan === 'ending' ? 'باقي 3 أيام على انتهاء الاشتراك' : 'باقي 21 يومًا على التجديد';
+    const {state:plan,label:planText,note:planNote}=subscription;
     return `<section class="provider-hero provider-hero--space">
       <img class="provider-hero__cover" src="../../assets/pages/services.webp" alt="" loading="lazy">
-      <div class="provider-topline"><div class="provider-lockup" aria-label="Spary">${lockup}</div><button class="provider-icon-button" type="button" data-action="notifications" aria-label="الإشعارات، 2 جديدة">${icon('bell')}</button></div>
+      <div class="provider-topline"><div class="provider-lockup" aria-label="Spary">${lockup}</div>${SparyBell.button('provider',icon('bell'),'provider-icon-button')}</div>
       <div class="provider-capacity capacity provider-capacity--${roleSet}" role="group" aria-label="بأي صفة عم تستخدم Spary" data-count="${roles().length}" data-mode="provider"><span class="capacity-ink" aria-hidden="true"></span>${roles().map(([id, label, symbol]) => `<button type="button" data-role="${id}" aria-pressed="${id === 'provider'}">${icon(symbol)}${label}</button>`).join('')}</div>
-      <div class="provider-hero__identity"><span class="provider-hero__identity-mark">${icon('service')}</span><div class="provider-title"><h1>ورشة الأمان لخدمات السيارات</h1><p>مزود خدمة · عمّان · تواصل مباشر مع الزبون</p></div></div>
-      <div class="provider-plan provider-plan--${plan}"><div class="provider-plan__copy"><span>اشتراك الظهور في دليل الخدمات</span><b>${planNote}</b></div><span class="provider-plan__status">${planText}</span><div class="provider-plan__bar" aria-label="نسبة مدة الاشتراك"><i></i></div><button class="provider-plan__action" type="button" data-action="subscription">إدارة الاشتراك</button></div>
+      <div class="provider-hero__identity"><span class="provider-hero__identity-mark">${icon('service')}</span><div class="provider-title"><h1>${escape(profile?.title || 'ورشة الأمان لخدمات السيارات')}</h1><p>مزوّد خدمة · ${escape(profile?.gov || 'عمّان')} · تواصل مباشر مع الزبون</p></div></div>
+      <div class="provider-plan provider-plan--${plan}"><div class="provider-plan__copy"><span>اشتراك الظهور في دليل الخدمات</span><b>${planNote}</b></div><span class="provider-plan__status">${planText}</span><button class="provider-plan__action" type="button" data-action="subscription">إدارة الاشتراك</button></div>
     </section>`;
   };
 
-  const listing = ({ title, type, area, status, image, hidden = false, locked = false }) => `<article class="provider-listing${locked ? ' provider-listing--locked' : ''}">
-    <div class="provider-listing__main"><span class="provider-listing__image"><img src="${image}" alt="" loading="lazy"></span>
-    <div class="provider-listing__body"><div class="provider-listing__top"><div class="provider-listing__title"><b>${title}</b><span>${type}</span></div><span class="provider-status provider-status--${locked ? 'locked' : hidden ? 'hidden' : 'active'}">${status}</span></div><p class="provider-listing__copy">خدمة كهرباء سيارات وبطاريات للسيارات داخل المنطقة، مع تواصل مباشر.</p><div class="provider-listing__meta"><span>${icon('pin')} ${area}</span><span>${icon('image')} صورة واحدة</span></div></div></div>
-    <div class="provider-listing__actions"><button type="button" data-action="edit" data-listing="${title}" ${locked ? 'disabled' : ''}>${icon('edit')} تعديل</button><button type="button" data-action="toggle" ${locked ? 'disabled' : ''}>${hidden ? 'إعادة النشر' : 'إخفاء الإعلان'}</button></div>
-  </article>`;
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const listing = row => {
+    const locked = state==='expired', draft = row.status==='draft', hidden = row.status==='hidden';
+    const status = draft ? 'مسودة' : hidden ? 'مخفي يدويًا' : locked ? 'محفوظ' : 'ظاهر';
+    const type = row.type || 'إعلان دون نوع';
+    const action = draft || row.hasDraft ? 'إكمال المسودة' : 'تعديل';
+    const photo = row.image ? `<img src="${escape(row.image)}" alt="" loading="lazy">` : '';
+    return `<article class="provider-listing${locked?' provider-listing--locked':''}" data-listing="${row.id}" data-status="${locked?'locked':row.status}">
+      <div class="provider-listing__main">
+        <span class="provider-listing__image">${photo}<span class="provider-photo-empty"${photo?' hidden':''}>الصورة غير متاحة</span></span>
+        <div class="provider-listing__body">
+          <div class="provider-listing__top">
+            <div class="provider-listing__title"><b>${escape(type)}</b></div>
+            <span class="provider-status provider-status--${locked?'locked':draft || hidden?'hidden':'active'}">${status}</span>
+          </div>
+          ${row.info?`<p class="provider-listing__copy">${escape(row.info)}</p>`:''}
+          <div class="provider-listing__meta">${row.area?`<span>${icon('pin')} ${escape(row.area)}</span>`:''}
+            ${row.hasDraft?'<span>مسودة تعديل</span>':''}</div>
+        </div>
+      </div>
+      ${locked?'':`<div class="provider-listing__actions">
+        <button type="button" data-action="edit" data-id="${row.id}" aria-label="${action} ${escape(type)}">${icon('edit')}${action}</button>
+        ${draft?'':`<button type="button" data-action="toggle" data-id="${row.id}" aria-label="${hidden?'إظهار':'إخفاء'} إعلان ${escape(type)}">${hidden?'إظهار الإعلان':'إخفاء الإعلان'}</button>`}
+      </div>`}
+    </article>`;
+  };
+  const counts = rows => {
+    if (state==='expired') return 'الإعلانات محفوظة والظهور متوقّف.';
+    const count = status=>rows.filter(row=>row.status===status).length;
+    return `<span data-count="published">ظاهرة ${count('published')}</span> · <span data-count="hidden">مخفية ${count('hidden')}</span>`+
+      (count('draft') ? ` · <span data-count="draft">مسودات ${count('draft')}</span>` : '');
+  };
 
-  const dashboard = () => `<main class="provider-main">
+  const dashboard = rows => `<main class="provider-main">
     ${state === 'ending' ? `<aside class="provider-notice">${icon('clock')}<span><b>اشتراكك يقترب من الانتهاء.</b> راجع التجديد حتى تبقى إعلاناتك ظاهرة للزبائن.</span></aside>` : ''}
+    ${state==='grace'?`<aside class="provider-notice">${icon('clock')}<span><b>انتهى الاشتراك وبدأت مهلة الظهور.</b> مدة المهلة بالأيام: ${subscription.graceDays}. بعد المهلة تُخفى إعلاناتك حتى التجديد.</span></aside>`:''}
     ${state === 'expired' ? `<aside class="provider-notice">${icon('alert')}<span><b>انتهت مهلة الاشتراك.</b> الإعلانات محفوظة، لكنها مخفية عن دليل الخدمات حتى التجديد.</span></aside>` : ''}
-    <div class="provider-section-head"><div><h2>إعلاناتك</h2><p>المحتوى الذي يظهر داخل دليل الخدمات للزبون.</p></div><div class="provider-section-head__actions"><span class="provider-count"><b>2</b> إعلان</span><button class="provider-add" type="button" data-action="add">${icon('plus')}إعلان جديد</button></div></div>
+    <div class="provider-section-head"><div><h2>إعلاناتك</h2><p aria-live="polite">${counts(rows)}</p></div>
+      <div class="provider-section-head__actions"><span class="provider-count" aria-label="${SparyCount.text(rows.length,'ad')}">الإعلانات · <b>${rows.length}</b></span>
+      ${state==='expired'?'':`<button class="provider-add" type="button" data-action="add">${icon('plus')}إعلان جديد</button>`}</div>
+    </div>
     <div class="provider-list">
-      ${listing({ title: 'كهربائي سيارات', type: 'كهرباء وتشخيص أعطال', area: 'عمّان · شارع الجامعة', status: state === 'expired' ? 'محفوظ' : 'ظاهر', image: '../../assets/roadside-garage-bg.webp', locked: state === 'expired' })}
-      ${listing({ title: 'بطاريات وتشغيل على الطريق', type: 'بطاريات · خدمة متنقلة', area: 'عمّان · الجبيهة', status: state === 'expired' ? 'محفوظ' : 'مخفي', image: '../../assets/services.webp', hidden: true, locked: state === 'expired' })}
+      ${rows.map(listing).join('')}
     </div>
     <aside class="provider-boundary"><span class="provider-boundary__icon">${icon('shield')}</span><span class="provider-boundary__copy"><b>إعلانات فقط، بدون حجز أو دفع</b><span>الزبون يكتشف خدمتك ثم يتواصل معك عبر واتساب أو الاتصال، والاتفاق يتم مباشرة بينكما.</span></span></aside>
   </main>`;
@@ -79,6 +106,8 @@
   const customerGuard = () => runtime({ tone: 'info', icon: 'lock', title: 'مساحة المزود ليست للزبون', copy: 'أنت الآن في تجربة الزبون، لذلك لا نعرض أدوات إنشاء الإعلانات أو حالة الاشتراك هنا.', meta: 'افتح دليل الخدمات لمعاينة ما يراه الزبون.', primary: 'فتح دليل الخدمات', action: 'directory', secondary: 'العودة لحسابي', secondaryAction: 'account' });
 
   const render = () => {
+    if (!providerListings.eligible() || revoked) state='unauthorized';
+    else if (!navigator.onLine) state='offline';
     if (isCustomerView) {
       app.innerHTML = `<div class="provider-shell provider-shell--protected"><div class="provider-app__body">${customerGuard()}</div></div>`;
       return;
@@ -89,14 +118,32 @@
     }
     const states = {
       error: { tone: 'error', icon: 'alert', title: 'تعذّر تحميل إعلاناتك', copy: 'حدث خلل مؤقت أثناء جلب البيانات. لم نغيّر ظهور أي إعلان محليًا.', meta: 'جرّب إعادة المحاولة ليعود المصدر المعتمد ويحدّث الحالة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'معاينة الخدمات', secondaryAction: 'directory' },
-      offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'نعرض آخر سياق متاح، لكن لا نؤكد إخفاء إعلان أو نشره دون اتصال.', meta: 'أعد المحاولة عند عودة الشبكة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'فتح حسابي', secondaryAction: 'account' },
-      unauthorized: { tone: 'error', icon: 'lock', title: 'مساحة المزود غير متاحة', copy: 'هذه الأدوات مرتبطة بصفة مزود خدمة مفعّلة على الحساب.', meta: 'الخادم هو مصدر قرار الصلاحية؛ الواجهة لا تمنح الصفة محليًا.', primary: 'العودة لحسابي', action: 'account', secondary: 'معاينة الخدمات', secondaryAction: 'directory' }
+      offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'تعذّر التحقق من الاشتراك وظهور الإعلانات.', meta: 'أعد المحاولة عند عودة الشبكة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'فتح حسابي', secondaryAction: 'account' },
+      unauthorized: { tone: 'error', icon: 'lock', title: 'مساحة المزود غير متاحة', copy: 'هذه الأدوات مرتبطة بصفة مزود خدمة مفعّلة على الحساب.', meta: 'يمكنك العودة إلى حسابك أو تصفّح دليل الخدمات.', primary: 'العودة لحسابي', action: 'account', secondary: 'معاينة الخدمات', secondaryAction: 'directory' }
     };
-    const body = states[state] ? runtime(states[state]) : state === 'empty' ? empty() : dashboard();
-    app.innerHTML = `<div class="provider-shell">${hero()}${body}<p class="provider-sr-only" aria-live="polite">${announcement}</p>${toast ? `<div class="provider-toast" role="status">${icon('check')}<span>${toast}</span></div>` : ''}</div>`;
+    const unavailable = states[state];
+    let body;
+    if (unavailable) body=runtime(unavailable);
+    else {
+      try {
+        subscription=providerListings.plan();
+        const application=providerListings.profile();
+        profile=application?.status==='submitted'?application.data:null;
+        const rows=providerListings.all();
+        state=subscription.state==='active'?'default':subscription.state;
+        body=state==='default' && (requestedState==='empty' && !rows.some(r=>r.id.startsWith('listing-')) || !rows.length)?empty():dashboard(rows);
+      }
+      catch { state='error'; body=runtime(states.error); }
+    }
+    const restricted=!!states[state];
+    const top=app.scrollTop;
+    app.innerHTML = `<div class="provider-shell${restricted?' provider-shell--protected':''}">
+      ${restricted?'':hero()}${body}
+      <p class="provider-sr-only" aria-live="polite">${escape(announcement)}</p></div>`;
+    app.scrollTop=top;
   };
 
-  const route = path => window.location.assign(new URL(path, location.href).toString());
+  const route = path => window.location.assign(SparyRoleContext.link(path,persona));
   const rootFor = mode => {
     const url = new URL('../../index.html', location.href);
     url.searchParams.set('persona', persona);
@@ -111,7 +158,22 @@
     url.searchParams.set('mode', 'merchant');
     return url.toString();
   };
-  const say = message => { toast = message; announcement = message; clearTimeout(toastTimer); render(); toastTimer = window.setTimeout(() => { toast = ''; render(); }, 3600); };
+  const say = (message,error=false) => {
+    clearTimeout(toastTimer);
+    app.querySelector('.provider-toast')?.remove();
+    const node=document.createElement('div');
+    node.className='provider-toast';
+    node.setAttribute('role',error?'alert':'status');
+    node.innerHTML=icon(error?'alert':'check')+'<span>'+escape(message)+'</span>';
+    app.querySelector('.provider-shell').append(node);
+    toastTimer=window.setTimeout(()=>node.remove(),3600);
+  };
+  app.addEventListener('error',event=>{
+    const image=event.target;
+    if(!image.matches?.('.provider-listing__image img'))return;
+    image.nextElementSibling.hidden=false;
+    image.remove();
+  },true);
 
   app.addEventListener('click', event => {
     const roleButton = event.target.closest('[data-role]');
@@ -119,20 +181,77 @@
       const role = roleButton.dataset.role;
       if (role === 'provider') { say('أنت في مساحة مزود الخدمة الآن.'); return; }
       if (role === 'customer') { route(rootFor('customer')); return; }
+      if (role === 'supplier' && SparyRoleContext.has(persona,'supplier')) { route('../SUP-02-supplier-space/index.html?mode=supplier'); return; }
       if (role === 'merchant') { route(merchantFor()); return; }
     }
     const button = event.target.closest('[data-action]');
     if (!button || button.disabled) return;
     const action = button.dataset.action;
-    if (action === 'retry') { state = 'loading'; render(); window.setTimeout(() => { state = 'default'; announcement = 'تم تحميل مساحة مزود الخدمة'; render(); }, 650); return; }
-    if (action === 'add') { route('../PRO-03-provider-listing/index.html?mode=new'); return; }
-    if (action === 'edit') { route(`../PRO-03-provider-listing/index.html?mode=edit&listing=${encodeURIComponent(button.dataset.listing || '')}`); return; }
-    if (action === 'toggle') { say('تغيّر ظهور الإعلان على هذه المعاينة.'); return; }
+    if (['add','edit','toggle','subscription','notifications'].includes(action) &&
+        (!providerListings.eligible() || revoked || !navigator.onLine || !['default','empty','ending','grace','expired'].includes(state))) {
+      render(); return;
+    }
+    if (['add','edit','toggle'].includes(action)) {
+      try { if (providerListings.plan().state==='expired') return render(); }
+      catch { return render(); }
+    }
+    if (action === 'retry') {
+      if(!navigator.onLine) return render();
+      const url = new URL(location.href);
+      url.searchParams.delete('state');
+      history.replaceState(null,'',url);
+      state='loading'; render();
+      window.setTimeout(()=>{state='default'; render();},450);
+      return;
+    }
+    if (action === 'add' || action === 'edit') {
+      const url = new URL('../PRO-03-provider-listing/index.html',location.href);
+      url.searchParams.set('mode',action==='edit'?'edit':'new');
+      if (action==='edit') url.searchParams.set('id',button.dataset.id);
+      url.searchParams.set('persona',persona);
+      url.searchParams.set('roles',roleSet);
+      url.searchParams.set('from','provider-space');
+      if (params.get('embedded')==='1') url.searchParams.set('embedded','1');
+      route(url.href);
+      return;
+    }
+    if (action === 'toggle') {
+      try {
+        const row=providerListings.toggle(button.dataset.id);
+        render();
+        app.querySelector(`[data-action="toggle"][data-id="${row.id}"]`)?.focus({preventScroll:true});
+        say(row.status==='hidden'?'أخفيت الإعلان في المعاينة.':'أصبح الإعلان ظاهرًا في المعاينة.');
+      } catch(error) { say(error.message,true); }
+      return;
+    }
     if (action === 'directory') { route('../CUS-12-services/index.html'); return; }
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=provider'); return; }
-    if (action === 'subscription') { route('../PRO-01-provider-application/index.html?state=active&from=provider'); return; }
+    if (action === 'subscription') { route('../PRO-01-provider-application/index.html?from=provider'); return; }
     if (action === 'home') { app.querySelector('.provider-app')?.scrollTo?.({ top: 0, behavior: 'smooth' }); say('أنت في الصفحة الرئيسية للمزود.'); return; }
   });
 
-  render();
+  const restore = () => {
+    render();
+    const id = params.get('listing');
+    if (!id) return;
+    const card=Array.from(app.querySelectorAll('[data-listing]')).find(node=>node.dataset.listing===id);
+    if (card) {
+      card.scrollIntoView({block:'center',behavior:'instant'});
+      card.querySelector('button')?.focus({preventScroll:true});
+      const receipt = providerListings.receipt(id);
+      if (receipt) say(receipt);
+    }
+  };
+  document.addEventListener('spary:rolechange',event=>{
+    if (event.detail?.role!==persona || !event.detail?.capabilities?.includes('provider')) {
+      revoked=true;
+      render();
+    }
+  });
+  window.addEventListener('pageshow',event=>{if(event.persisted)restore();});
+  window.addEventListener('offline',render);
+  window.addEventListener('provider-visibility-changed',render);
+  window.addEventListener('storage',event=>{if(!event.key || event.key.startsWith('spary-provider-'))render();});
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) render();});
+  restore();
 })();

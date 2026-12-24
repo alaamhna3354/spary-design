@@ -29,7 +29,7 @@ function merchantSubscriptionIsPremium(state = merchantSubscriptionEffectiveStat
 function merchantSubscriptionHeader(){
   return '<header class="merchant-subscription-header merchant-surface-header">' +
     '<button class="merchant-subscription-header__back merchant-surface-header__back" type="button" data-action="merchant-subscription-back" aria-label="رجوع">' + ic('back',21) + '</button>' +
-    '<div class="merchant-surface-header__brand" aria-label="Spary">' + (typeof LOCKUP === 'string' ? LOCKUP : 'Spary') + '</div>' +
+    '<strong class="merchant-surface-header__brand">أرشيف الاشتراك</strong>' +
     '<div class="merchant-surface-header__actions">' + (typeof notificationButton === 'function' ? notificationButton(true) : '') + '</div>' +
   '</header>';
 }

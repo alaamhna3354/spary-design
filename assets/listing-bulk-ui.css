@@ -1,0 +1,111 @@
+.lb-entry,
+.lb-modal button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:44px;
+  min-width:44px;
+  padding:7px 13px;
+  border:1px solid #cdd3ca;
+  border-radius:13px;
+  background:white;
+  color:var(--sp-color-brand-charcoal);
+  font:600 12px/1.7 "Noto Kufi Arabic",Tahoma,sans-serif;
+  text-align:center;
+  cursor:pointer;
+}
+.lb-entry { background:var(--sp-color-soft-surface);border-color:transparent;flex:none }
+.lb-modal,.lb-modal * { box-sizing:border-box }
+.lb-modal {
+  --line:#dbe0d7;
+  --ink:var(--sp-color-brand-charcoal);
+  --lime:var(--sp-color-signal-lime);
+  --dim:#505d5b;
+  width:min(100%,440px);
+  max-width:none;
+  height:min(100dvh,920px);
+  max-height:none;
+  padding:0;
+  margin:auto;
+  background:#f6f7f2;
+  color:var(--ink);
+  border:0;
+  font:400 12px/1.85 "Noto Kufi Arabic",Tahoma,sans-serif;
+  text-align:right;
+  overflow-wrap:anywhere;
+  overflow:hidden;
+}
+.lb-modal::backdrop { background:rgb(17 28 32 / .55) }
+@media (min-width:480px) {
+  .lb-modal { height:min(95dvh,920px);border-radius:22px }
+}
+.lb-shell { display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;grid-template-columns:minmax(0,1fr) }
+.lb-modal :where(h2,h3,p,aside,article,header,section,footer) { margin:0 }
+.lb-modal h2 { font:800 20px/1.5 "Noto Kufi Arabic",Tahoma,sans-serif;letter-spacing:normal;outline:none }
+.lb-modal h3 { font-size:14px;font-weight:700;margin:4px 0 9px }
+.lb-modal small { display:block;color:var(--dim);font-size:11px }
+.lb-modal [hidden] { display:none }
+.lb-modal svg,.lb-entry svg { flex:none }
+.lb-modal button:disabled { background:#eceee8;color:#616762;border-color:transparent;cursor:default }
+.lb-modal button[aria-pressed=true],.lb-modal button.lb-all { background:var(--ink);color:white;border-color:var(--ink) }
+.lb-modal button[aria-pressed=true] svg,.lb-modal .lb-all svg { color:var(--lime) }
+.lb-modal button.lb-main:not(:disabled) { background:var(--lime);color:var(--ink);border-color:transparent;font-weight:800 }
+.lb-modal button:not(:disabled):active,.lb-entry:active { transform:scale(.98) }
+.lb-modal :is(input,button,select):focus-visible,.lb-entry:focus-visible { outline:3px solid #246388;outline-offset:2px }
+.lb-modal .lb-header,.lb-modal footer { position:static;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px 16px;background:white;border:0 }
+.lb-modal .lb-header { border-bottom:1px solid var(--line) }
+.lb-modal .lb-header button { padding:0;border-radius:50%;background:#f3f5ef;border-color:transparent }
+.lb-modal footer { border-top:1px solid var(--line);padding-bottom:max(12px,env(safe-area-inset-bottom)) }
+.lb-modal footer .lb-main { flex:1 }
+.lb-body { padding:14px 16px;overscroll-behavior:contain;overflow-y:auto;scroll-padding:8px;scrollbar-width:thin }
+.lb-scope { font-size:12px;color:var(--dim);margin-bottom:10px;font-weight:600 }
+.lb-help { font-size:12px;color:var(--dim);margin:8px 0 }
+.lb-select-head,.lb-counts,.lb-options,.lb-groups,.lb-nav { display:flex;align-items:stretch;gap:8px }
+.lb-select-head .lb-all,.lb-groups button,.lb-options button { flex:1 }
+.lb-counts { justify-content:space-between;padding:12px 0 6px }
+.lb-counts b { font-size:14px;margin-inline-start:4px }
+.lb-groups { margin:12px 0 }
+.lb-groups button { flex-direction:column;gap:0;padding:6px;font-size:11px }
+.lb-groups button b { font-size:14px }
+.lb-modal .lb-undo { width:100%;margin:8px 0 }
+.lb-rows,.lb-scopes { display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:9px }
+.lb-choice,.lb-item,.lb-settings { display:block;position:static;border:1px solid var(--line);background:#fff;padding:12px;border-radius:15px }
+.lb-choice,.lb-ack,.lb-starts label { display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;cursor:pointer;min-height:44px;align-items:center }
+.lb-choice { align-items:start }
+.lb-choice:has(:checked),.lb-starts label:has(:checked) { border-color:#718348;background:#f3ffcf }
+.lb-choice:has(:disabled) { cursor:default;background:#eff1ec }
+.lb-modal input[type=checkbox] { width:22px;height:22px;accent-color:var(--ink);padding:0;margin:0;cursor:pointer }
+.lb-name,.lb-meta,.lb-drop>div { display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap }
+.lb-name b { font-size:13px }
+.lb-name bdi { font-size:11px;letter-spacing:.25px;color:var(--dim) }
+.lb-meta { margin-top:5px;font-size:11px }
+.lb-meta b { font-size:13px }
+.lb-lock,.lb-reason { font-size:11px;font-weight:600;color:#754509;display:block }
+.lb-reason { margin-top:6px }
+.lb-change { display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;border-top:1px solid var(--line);margin-top:7px;padding-top:7px }
+.lb-change>span { color:var(--dim) }
+.lb-change b:first-of-type { font-weight:400 }
+.lb-nav { justify-content:space-between;align-items:end;margin:16px 0 5px }
+.lb-nav label { display:grid;gap:4px;flex:1;text-align:center }
+.lb-modal select,.lb-modal input:not([type=checkbox]) { width:100%;min-width:0;min-height:46px;font:inherit;font-weight:600;color:var(--ink);background:white;border:1px solid #b9c2b7;border-radius:11px;padding:6px }
+.lb-modal input[name=percent] { font-size:16px;padding-inline:13px }
+.lb-field { display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0;font-weight:600 }
+.lb-actions,.lb-starts { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px }
+.lb-actions button { flex-wrap:wrap;gap:5px;padding:9px 4px }
+.lb-settings { margin-top:14px }
+.lb-starts label { background:white;border:1px solid var(--line);border-radius:10px;padding:6px 9px }
+.lb-warning,.lb-result { display:block;position:static;padding:12px;margin:10px 0;border-radius:14px;background:#fff0d6;color:#623c0e;border:1px solid #e3c791 }
+.lb-warning [data-capacity] { display:block }
+.lb-drop { padding-top:8px;border-top:1px solid #e3c791 }
+.lb-ack { font-weight:700;margin-top:8px }
+.lb-result { background:var(--ink);color:white;border-color:transparent }
+.lb-result h3 { color:var(--lime) }
+@media(max-width:360px) {
+  .lb-body,.lb-modal .lb-header,.lb-modal footer { padding-inline:12px }
+  .lb-modal button { padding-inline:8px;gap:4px }
+  .lb-modal .lb-actions button { padding-inline:4px;font-size:11px }
+  .lb-modal .lb-groups button { padding-inline:3px }
+  .lb-entry { padding-inline:10px }
+  .supplier-catalog-toolbar__head:has(.lb-entry) h2 { font-size:17px }
+}

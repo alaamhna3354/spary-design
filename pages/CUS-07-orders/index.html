@@ -11,56 +11,39 @@
   <link rel="stylesheet" href="../../assets/page-shells.css?v=20261124-orders">
   <link rel="stylesheet" href="../../assets/unified-surface-shell.css?v=20261124-orders">
   <link rel="stylesheet" href="../../assets/orders-page.css?v=20261128d">
-  <script src="../preview-embed.js"></script>
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
+  <script src="../../assets/auth-journey.js?v=20261217-auth"></script>
   <link rel="stylesheet" href="../preview.css?v=20261115-embed">
-  <link rel="stylesheet" href="../../assets/customer-orders-page.css?v=20261128d">
+  <link rel="stylesheet" href="../../assets/customer-orders-page.css?v=20261217-returns">
   <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
+  <link rel="stylesheet" href="../../assets/customer-response-view.css?v=20261217-returns">
 </head>
 <body>
   <main class="page-preview" aria-label="تسليم شاشة طلباتي وانتظار تأكيد التجار">
-    <aside class="page-preview__notes" aria-labelledby="surface-title">
-      <span class="page-preview__kicker">CUS-07 / ORDER CYCLE</span>
-      <h1 id="surface-title">طلباتي<br>كل ردّ إله أثر.</h1>
-      <p>امتداد مباشر من إتمام الطلب: نعرض الطلب الواحد كحالة حية، ونفصل ردّ كل تاجر عن الحالة العامة بدون وعود غير معتمدة.</p>
-      <div class="page-preview__rule"></div>
-      <ul class="handoff-list">
-        <li><strong>الطلب الواحد</strong><span>3 قطع من تاجرين، مع حالة كل قطعة ومجموع الطلب والدفع عند الاستلام.</span></li>
-        <li><strong>مهلة التاجر</strong><span>15 دقيقة ضمن أوقات العمل التي تحددها الإدارة؛ لا نحتسب الإغلاق أو العطل.</span></li>
-        <li><strong>الخطوة التالية</strong><span>لا يُرسل الطلب للتوصيل قبل تأكيد جميع الأجزاء واعتماد أي إجمالي محدّث.</span></li>
-        <li><strong>النطاق</strong><span>نفصل حالة التسليم عن التحصيل، وتظهر تفاصيل الطلب المالية داخل هذه الشاشة، بينما ينتقل الإرجاع والشكوى إلى CUS-10 وCUS-11.</span></li>
-        <li><strong>التنفيذ</strong><span>RTL، Safe Area، تمرير عمودي بلا scrollbar مرئي، حالات الدخول والفراغ والتحميل والخطأ والانقطاع.</span></li>
-      </ul>
-      <nav class="page-preview__links" aria-label="مراجع الصفحة">
-        <a href="../../index.html">مركز المراجعة</a>
-        <a href="../../README.md">دليل النسخة</a>
-        <a href="../CUS-06-checkout/index.html?state=success">إتمام الطلب</a>
-      </nav>
-      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-07">
-        <span class="legal-state-nav__label">حالات المعاينة</span>
-        <a href="?state=default">معلّق</a>
-        <a href="?state=outside-hours">خارج الدوام</a>
-        <a href="?state=confirmed">مؤكّد</a>
-        <a href="?state=shipping">قيد التوصيل</a>
-        <a href="?state=delivered">تمّ التسليم</a>
-        <a href="?state=collected">تم تأكيد التحصيل</a>
-        <a href="?state=part-cancelled">إلغاء جزئي</a>
-        <a href="?state=cancelled">ملغى</a>
-        <a href="?state=guest">ضيف</a>
-        <a href="?state=empty">فارغ</a>
-        <a href="?state=loading">تحميل</a>
-        <a href="?state=error">خطأ</a>
-        <a href="?state=offline">دون اتصال</a>
-      </nav>
-    </aside>
     <div class="page-preview__device-wrap">
       <div class="page-preview__device orders-preview-device">
         <div id="orders-app" class="orders-app"></div>
       </div>
     </div>
   </main>
-  <script src="../../assets/catalog.js"></script>
-  <script src="../../assets/identity.js"></script>
-  <script src="../../assets/shopping-flow.js?v=20261116"></script>
-  <script src="../../assets/customer-orders-page.js?v=20261116-cart-flow"></script>
+  <script src="../../assets/catalog.js?v=20261217-returns"></script>
+  <script src="../../assets/listing-pricing.js?v=20261217-returns"></script>
+  <script src="../../assets/merchant-listings.js?v=20261217-returns"></script>
+  <script src="../../assets/retail-offers.js?v=20261217-returns"></script>
+  <script src="../../assets/retail-catalog.js?v=20261217-returns"></script>
+  <script src="../../assets/retail-delivery.js?v=20261217-returns"></script>
+  <script src="../../assets/identity.js?v=20261217-returns"></script>
+  <script src="../../assets/shopping-flow.js?v=20261217-auth"></script>
+  <script src="../../assets/retail-orders.js?v=20261217-returns"></script>
+  <script src="../../assets/order-hours.js?v=20261218-notifications"></script>
+  <link rel="stylesheet" href="../../assets/notification-bell.css?v=20261218-notifications">
+  <script src="../../assets/notification-store.js?v=20261218-notifications"></script>
+  <script src="../../assets/notification-bell.js?v=20261218-notifications"></script>
+  <script src="../../assets/retail-response.js?v=20261218-notifications"></script>
+  <script src="../../assets/retail-returns.js?v=20261217-returns"></script>
+  <script src="../../assets/retail-feedback.js?v=20261217-returns"></script>
+  <script src="../../assets/customer-response-view.js?v=20261218-notifications"></script>
+  <script src="../../assets/customer-orders-page.js?v=20261218-notifications"></script>
 </body>
 </html>

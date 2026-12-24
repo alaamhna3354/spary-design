@@ -8,43 +8,15 @@
   <link rel="stylesheet" href="../../assets/design-tokens.css">
   <link rel="stylesheet" href="../../assets/style.css?v=20261107">
   <link rel="stylesheet" href="../../assets/typography.css?v=20261112">
-  <script src="../preview-embed.js"></script>
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
   <link rel="stylesheet" href="../preview.css?v=20261115-embed">
-  <link rel="stylesheet" href="../../assets/checkout-page.css?v=20261116-cart-flow">
+  <link rel="stylesheet" href="../../assets/checkout-page.css?v=20261217-checkout">
+  <link rel="stylesheet" href="../../assets/listing-inquiry.css?v=20261216-inquiry">
   <link rel="stylesheet" href="../../assets/customer-journey.css?v=20261124-journey">
 </head>
 <body>
   <main class="page-preview" aria-label="تسليم شاشة إتمام الطلب">
-    <aside class="page-preview__notes" aria-labelledby="surface-title">
-      <span class="page-preview__kicker">CUS-06 / CHECKOUT</span>
-      <h1 id="surface-title">إتمام الطلب<br>بدون مفاجآت.</h1>
-      <p>امتداد مباشر من سلة CUS-05: نثبت العنوان، نراجع القطع والتجار، ثم نوضح الدفع عند الاستلام قبل تأكيد الطلب.</p>
-      <div class="page-preview__rule"></div>
-      <ul class="handoff-list">
-        <li><strong>العنوان</strong><span>اختيار عنوان واحد محفوظ، مع إبقاء الموقع الاختياري خارج شرط إتمام الطلب.</span></li>
-        <li><strong>المراجعة</strong><span>طلب واحد مجمّع حسب التاجر، مع القطع والكميات ومجموع كل متجر.</span></li>
-        <li><strong>التوصيل</strong><span>أجرة واحدة منفصلة حسب المنطقة ونقاط الاستلام؛ لا نثبت رقمًا غير معتمد.</span></li>
-        <li><strong>الدفع</strong><span>الدفع عند الاستلام فقط؛ المنصة لا تستلم قيمة القطع داخل التطبيق.</span></li>
-        <li><strong>الحماية</strong><span>العنوان التفصيلي يصل لشركة التوصيل، ولا يظهر للتجار.</span></li>
-        <li><strong>التنفيذ</strong><span>RTL، Safe Area، تمرير داخلي، حالات guest/loading/error/offline/success، ولا ناف سفلي مكرر داخل المعاينة.</span></li>
-      </ul>
-      <nav class="page-preview__links" aria-label="مراجع الصفحة">
-        <a href="../../index.html">مركز المراجعة</a>
-        <a href="../../README.md">دليل النسخة</a>
-        <a href="../CUS-05-cart/index.html?account=customer&amp;role=customer&amp;state=default">السلة السابقة</a>
-      </nav>
-      <nav class="legal-state-nav" aria-label="حالات معاينة CUS-06">
-        <span>حالات المعاينة</span>
-        <a href="?state=default">جاهز للتأكيد</a>
-        <a href="?state=address">بدون عنوان</a>
-        <a href="?state=guest">ضيف / دخول</a>
-        <a href="?state=loading">تحميل</a>
-        <a href="?state=error">خطأ / إعادة المحاولة</a>
-        <a href="?state=offline">دون اتصال</a>
-        <a href="?state=empty">سلة فارغة</a>
-        <a href="?state=success">نجاح المعاينة</a>
-      </nav>
-    </aside>
     <div class="page-preview__device-wrap">
       <div class="page-preview__device checkout-preview-device">
         <div id="checkout-app" class="checkout-app"></div>
@@ -52,8 +24,22 @@
     </div>
   </main>
   <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/listing-pricing.js?v=20261216-retail"></script>
+  <script src="../../assets/merchant-listings.js?v=20261216-retail"></script>
+  <script src="../../assets/retail-offers.js?v=20261216-retail"></script>
+  <script src="../../assets/retail-catalog.js?v=20261216-retail"></script>
+  <script src="../../assets/retail-delivery.js?v=20261217-retail-cart"></script>
   <script src="../../assets/identity.js"></script>
-  <script src="../../assets/shopping-flow.js?v=20261116"></script>
-  <script src="../../assets/checkout-page.js?v=20261116-cart-flow"></script>
+  <script src="../../assets/shopping-flow.js?v=20261217-auth"></script>
+  <script src="../../assets/arabic-count.js?v=20261215-count"></script>
+  <script src="../../assets/listing-inquiry.js?v=20261216-inquiry"></script>
+  <script src="../../assets/car-preference.js?v=20261217-checkout"></script>
+  <script src="../../assets/retail-addresses.js?v=20261217-checkout"></script>
+  <script src="../../assets/retail-orders.js?v=20261217-checkout"></script>
+  <script src="../../assets/order-hours.js?v=20261218-notifications"></script>
+  <link rel="stylesheet" href="../../assets/notification-bell.css?v=20261218-notifications">
+  <script src="../../assets/notification-store.js?v=20261218-notifications"></script>
+  <script src="../../assets/notification-bell.js?v=20261218-notifications"></script>
+  <script src="../../assets/checkout-page.js?v=20261218-notifications"></script>
 </body>
 </html>

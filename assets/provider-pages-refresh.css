@@ -570,6 +570,64 @@
   }
 }
 
+/* Craft pass for PRO-01: the application now shares the merchant journey's
+   strong opening, clear step rhythm, and signal-lime success language. */
+.provider-app .provider-intro {
+  position: relative;
+  overflow: hidden;
+  margin: -8px 0 20px;
+  padding: 18px 16px 17px;
+  border: 0;
+  border-radius: var(--sp-radius-panel);
+  background: linear-gradient(135deg, var(--sp-color-brand-charcoal), #1b2c31);
+  color: var(--sp-color-hero-text);
+  box-shadow: 0 16px 28px -22px #102820a8;
+}
+.provider-app .provider-intro::after {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  left: -58px;
+  bottom: -82px;
+  border: 1px solid #ffffff16;
+  border-radius: 50%;
+  box-shadow: 0 0 0 20px #ffffff08, 0 0 0 40px #ffffff05;
+  content: "";
+  pointer-events: none;
+}
+.provider-app .provider-intro > * { position: relative; z-index: 1; }
+.provider-app .provider-intro h2 { max-width: 330px; color: var(--sp-color-hero-text); font-size: 22px; line-height: 1.45; }
+.provider-app .provider-intro p { max-width: 340px; margin-top: 7px; color: var(--sp-color-hero-muted); font-size: 10px; line-height: 1.85; }
+.provider-app .provider-intro__tag { margin-top: 13px; border: 0; background: var(--sp-color-signal-lime); color: var(--sp-color-signal-ink); }
+.provider-app .provider-intro__tag .provider-icon { color: var(--sp-color-signal-ink); }
+.provider-app .provider-progress { gap: 7px; margin-bottom: 18px; }
+.provider-app .provider-progress__bar { height: 6px; }
+.provider-app .provider-progress__label { margin-top: 6px; font-size: 10px; }
+.provider-app .provider-panel { padding: 17px; border-radius: 20px; }
+.provider-app .provider-panel__meta { font-size: 10px; }
+.provider-app .provider-field label { color: var(--sp-color-text); font-size: 11px; }
+.provider-app .provider-field input,
+.provider-app .provider-field select,
+.provider-app .provider-field textarea { min-height: 50px; font-size: 13px; }
+.provider-app .provider-field textarea { min-height: 104px; }
+.provider-app .provider-media { min-height: 92px; border-style: solid; }
+.provider-app .provider-media__button { min-height: 42px; font-size: 10px; }
+.provider-app .provider-location { min-height: 70px; }
+.provider-app .provider-location__icon { background: var(--sp-color-soft-surface); color: var(--sp-color-brand-charcoal); }
+.provider-app .provider-note { color: var(--sp-color-brand-charcoal); }
+.provider-app .provider-note .provider-icon { color: var(--sp-color-brand-charcoal); }
+.provider-app .provider-note--warm { color: var(--sp-color-warm); }
+.provider-app .provider-note--warm .provider-icon { color: var(--sp-color-warm); }
+.provider-app .provider-summary__row { min-height: 32px; font-size: 11px; }
+.provider-app .provider-summary__row b { max-width: 65%; font-size: 12px; }
+.provider-app .provider-primary,
+.provider-app .provider-secondary { min-height: 50px; font-size: 12px; }
+.provider-app .provider-state-panel { padding: 30px 19px 24px; }
+.provider-app .provider-state-icon { width: 72px; height: 72px; margin-bottom: 18px; }
+.provider-app .provider-state-panel h2 { font-size: 22px; }
+.provider-app .provider-state-panel p { font-size: 12px; }
+.provider-app .provider-state-panel--good .provider-state-icon { background: var(--sp-color-signal-lime); color: var(--sp-color-signal-ink); }
+
 /* Application steps use the established merchant/supplier progress pattern:
    one calm rail, one active segment, and labels underneath. */
 .provider-progress {

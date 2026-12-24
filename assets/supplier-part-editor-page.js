@@ -7,17 +7,9 @@
   const params = new URLSearchParams(location.search);
   const mode = params.get('mode') === 'edit' ? 'edit' : 'add';
   const requestedId = Number(params.get('id'));
-  const catalogStorageKey = 'spary-supplier-catalog-products';
-  const catalogToastKey = 'spary-supplier-catalog-toast';
-
-  const latinizeDigits = value => String(value ?? '')
-    .replace(/[\u0660-\u0669]/g, digit => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[\u06f0-\u06f9]/g, digit => String(digit.charCodeAt(0) - 0x06f0));
-  const escText = value => latinizeDigits(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const digits = value => latinizeDigits(value);
-  const money = value => Number(value || 0).toFixed(2).replace(/\.00$/, '');
-
   const iconPaths = {
+    filter: '<path d="M3 4h18l-7 9v6l-4 2v-8Z"/>',
+    box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9"/>',
     arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
@@ -35,300 +27,426 @@
   };
   const ico = (name, size = 20, className = '') => `<svg class="supplier-catalog-icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || ''}</svg>`;
 
-  const sourceProducts = [
-    { id: 1, status: 'published', category: 'فرامل', min: 10, tiers: [[10, 18.2], [50, 16.8], [100, 15.5]], discount: 'خصم 8%', expiry: 'ينتهي 30 تشرين الثاني', stock: 'متوفر', updated: 'اليوم، 09:42' },
-    { id: 4, status: 'published', category: 'فرامل', min: 6, tiers: [[6, 26], [24, 24.5], [60, 22.8]], discount: '', expiry: '', stock: 'متوفر', updated: 'أمس، 16:20' },
-    { id: 6, status: 'published', category: 'هايبرد', min: 2, tiers: [[2, 338], [6, 325], [12, 309]], discount: 'خصم 5%', expiry: 'ينتهي 15 كانون الأول', stock: 'كمية محدودة', updated: 'قبل يومين' },
-    { id: 11, status: 'hidden', category: 'تبريد', min: 4, tiers: [[4, 42], [20, 39], [50, 36.5]], discount: '', expiry: '', stock: 'مخفي عن التجار', updated: 'قبل 3 أيام' },
-    { id: 14, status: 'published', category: 'فلاتر', min: 25, tiers: [[25, 2.7], [100, 2.35], [250, 2.1]], discount: '', expiry: '', stock: 'متوفر', updated: 'قبل 5 أيام' },
-    { id: 19, status: 'published', category: 'زيوت', min: 12, tiers: [[12, 15.4], [48, 14.1], [120, 12.9]], discount: 'خصم 10%', expiry: 'ينتهي 25 تشرين الثاني', stock: 'متوفر', updated: 'قبل أسبوع' },
-    { id: 22, status: 'published', category: 'إكسسوارات', min: 0, tiers: [], basePrice: 12.5, discount: '', expiry: '', stock: 'متوفر', updated: 'قبل 4 أيام', customName: 'غطاء مقعد عام', customBrand: 'Bamboo Seat', customOem: 'BS-01', customCars: 'قطعة عامة لكل السيارات' }
-  ];
-  const readStoredProducts = () => {
-    try {
-      const parsed = JSON.parse(sessionStorage.getItem(catalogStorageKey) || 'null');
-      return Array.isArray(parsed) ? parsed : null;
-    } catch { return null; }
-  };
-  const products = (readStoredProducts() || sourceProducts).map(item => ({ ...item, tiers: Array.isArray(item.tiers) ? item.tiers.map(tier => [...tier]) : [] }));
-  const findProduct = id => products.find(product => product.id === Number(id));
-  const sourcePart = product => {
-    if (typeof L === 'undefined') return null;
-    return L.find(part => product && part.id === product.id) || L.find(part => product?.nameId && part.n === product.nameId) || null;
-  };
-  const nameOem = nameId => {
-    if (typeof L === 'undefined') return '';
-    const oems = L.filter(part => part.n === nameId && part.oem).map(part => String(part.oem).trim()).filter(Boolean);
-    return [...new Set(oems)][0] || '';
-  };
-  const nameIsUniversal = nameId => {
-    if (typeof L === 'undefined') return false;
-    const matches = L.filter(part => part.n === nameId);
-    return Boolean(matches.length && matches.every(part => !part.mk));
-  };
-  const nameFitment = nameId => {
-    if (typeof L === 'undefined') return null;
-    const match = L.find(part => part.n === nameId && part.mk && part.md);
-    return match ? { make: match.mk, model: match.md, years: match.cars?.match(/\d{4}[–-]\d{4}/)?.[0] || '' } : null;
-  };
-  const nameMatches = (item, value) => {
-    const oem = nameOem(item.id);
-    return !value || norm([item.name, ...(item.alt || []), oem].join(' ')).includes(norm(value));
-  };
-  const partInfo = product => {
-    const part = sourcePart(product) || { brand: '', cars: '', origin: '', n: product?.nameId || '' };
-    return { ...part, brand: product?.customBrand || part.brand || '', oem: product?.customOem || part.oem || nameOem(product?.nameId), cars: product?.customCars || part.cars || '' };
-  };
-  const productPhoto = product => {
-    const part = partInfo(product);
-    if (part.pic) return `../../assets/${part.pic}`;
-    const name = NAMES.find(item => item.id === (product?.nameId || part.n));
-    return img(name?.img || 'tag', part.bg || 'tile', Number(product?.id) || 1);
-  };
-  const selectedProduct = mode === 'edit' ? findProduct(requestedId) : null;
-  const initialNameId = selectedProduct?.nameId || sourcePart(selectedProduct)?.n || '';
-  const initialPart = sourcePart(selectedProduct || { nameId: initialNameId });
-  const initialFitment = nameFitment(initialNameId);
-  const ORIGINS = ['الأردن','كوريا','اليابان','تايوان','الصين','ألمانيا','الإمارات','تركيا','الولايات المتحدة'];
-  const YEARS = ['كل السنوات','2010–2013','2011–2015','2014–2016','2017–2020','2021–2024'];
-  const WARRANTIES = ['يومان','3 أيام','أسبوع','أسبوعين'];
-  const MANUFACTURERS = ['Mobis','Mando','Bosch','Denso','Valeo','Mahle','NGK','Gates','HQ'];
-  const draft = {
-    id: selectedProduct?.id || 'new',
-    nameId: initialNameId,
-    condition: selectedProduct?.condition || 'new',
-    originality: selectedProduct?.originality || 'commercial',
-    mk: initialPart?.mk || initialFitment?.make || '',
-    md: initialPart?.md || initialFitment?.model || '',
-    years: initialPart?.cars?.match(/\d{4}[–-]\d{4}/)?.[0] || initialFitment?.years || '',
-    manufacturer: selectedProduct?.manufacturer || selectedProduct?.company || initialPart?.manufacturer || initialPart?.company || '',
-    origin: initialPart?.origin || '',
-    universal: Boolean(initialNameId && (nameIsUniversal(initialNameId) || (!initialPart?.mk && !initialFitment))),
-    min: selectedProduct && Number(selectedProduct.min) > 0 ? String(selectedProduct.min) : '',
-    basePrice: selectedProduct ? String(selectedProduct.basePrice ?? selectedProduct.tiers?.[0]?.[1] ?? '') : '',
-    warranty: selectedProduct?.warranty || selectedProduct?.war || '',
-    description: selectedProduct?.description || '',
-    photos: selectedProduct ? [productPhoto(selectedProduct)] : [],
-    video: selectedProduct?.video || ''
-  };
-  let nameOpen = false;
-  let nameQuery = '';
-  let feedback = '';
-  let error = '';
-  let activeTab = 'details';
+  const header = () => `<header class="merchant-editor-header merchant-surface-header supplier-editor-merchant-header"><button class="merchant-editor-header__back merchant-surface-header__back" type="button" data-action="back" aria-label="العودة إلى الكتالوج">${ico('arrowRight', 21)}</button><div class="merchant-surface-header__brand" aria-label="Spary">${typeof LOCKUP === 'string' ? LOCKUP : '<span class="supplier-surface-header__brand--word">Spary</span>'}</div><div class="merchant-surface-header__actions">${SparyBell.button('supplier',ico('bell', 19),'surface-top-action surface-top-action--notification')}</div></header>`;
 
-  const selectedName = () => NAMES.find(item => item.id === draft.nameId);
-  const makeName = id => MAKES.find(item => item.id === id)?.name || '';
-  const modelName = (makeId, modelId) => MAKES.find(item => item.id === makeId)?.models?.find(item => item.id === modelId)?.name || '';
-  const selectedFitment = () => {
-    const universal = nameIsUniversal(draft.nameId) || draft.universal;
-    return { universal, label: universal ? 'قطعة عامة لكل السيارات' : [makeName(draft.mk), modelName(draft.mk, draft.md), draft.years].filter(Boolean).join(' · ') || 'اختَر الماركة والموديل والسنوات' };
-  };
-
-  const header = () => `<header class="merchant-editor-header merchant-surface-header supplier-editor-merchant-header"><button class="merchant-editor-header__back merchant-surface-header__back" type="button" data-action="back" aria-label="العودة إلى الكتالوج">${ico('arrowRight', 21)}</button><div class="merchant-surface-header__brand" aria-label="Spary">${typeof LOCKUP === 'string' ? LOCKUP : '<span class="supplier-surface-header__brand--word">Spary</span>'}</div><div class="merchant-surface-header__actions"><button type="button" class="surface-top-action surface-top-action--notification" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${ico('bell', 19)}<span class="cart-badge notification-badge">3</span></button></div></header>`;
-
-  const namePicker = () => {
-    const selected = selectedName();
-    const selectedOem = selected ? nameOem(selected.id) : '';
-    const selectedMeta = selected ? [nameIsUniversal(selected.id) ? 'قطعة عامة' : 'توافق سيارة', selectedOem ? `OEM ${selectedOem}` : ''].filter(Boolean).join(' · ') : 'ابحث بالاسم أو رقم OEM';
-    const matches = NAMES.filter(item => nameMatches(item, nameQuery));
-    const options = matches.length ? matches.map(item => {
-      const oem = nameOem(item.id);
-      const meta = [nameIsUniversal(item.id) ? 'قطعة عامة' : 'توافق سيارة', oem ? `OEM ${oem}` : ''].filter(Boolean).join(' · ');
-      return `<button type="button" class="merchant-editor-name-option${item.id === draft.nameId ? ' is-selected' : ''}" role="option" aria-selected="${item.id === draft.nameId}" data-action="name-select" data-value="${escText(item.id)}"><span class="merchant-editor-name-option__thumb"><img src="${img(item.img || 'tag', 'tile', 32)}" alt=""></span><span class="merchant-editor-name-option__copy"><b>${escText(item.name)}</b><small>${escText(meta)}</small></span>${item.id === draft.nameId ? `<span class="merchant-editor-name-option__check">${ico('check', 16)}</span>` : ''}</button>`;
-    }).join('') : '<div class="merchant-editor-name-empty">جرّب اسمًا أقرب أو رقم OEM.</div>';
-    return `<div class="merchant-editor-name-picker${nameOpen ? ' is-open' : ''}"><input type="hidden" name="nameId" value="${escText(draft.nameId)}"><button type="button" class="merchant-editor-combobox" data-action="name-toggle" aria-haspopup="listbox" aria-expanded="${nameOpen}" aria-label="اختيار اسم القطعة أو رقم OEM"><span class="merchant-editor-combobox__icon">${selected ? `<img src="${img(selected.img || 'tag', 'tile', 31)}" alt="">` : ico('tag', 18)}</span><span class="merchant-editor-combobox__copy"><b>${escText(selected?.name || 'اختَر اسم القطعة')}</b><small>${escText(selectedMeta)}</small></span><span class="merchant-editor-combobox__chevron">${ico('chevron', 16)}</span></button>${nameOpen ? `<div class="merchant-editor-name-menu" role="dialog" aria-label="اختيار اسم القطعة"><label class="merchant-editor-name-search">${ico('search', 17)}<span class="sr-only">ابحث عن اسم القطعة أو رقم OEM</span><input id="supplier-editor-name-search" type="search" value="${escText(nameQuery)}" placeholder="اكتب اسم القطعة أو رقم OEM" autocomplete="off" aria-label="ابحث عن اسم القطعة أو رقم OEM"><button type="button" class="merchant-editor-name-search__clear" data-action="name-clear" aria-label="مسح البحث"${nameQuery ? '' : ' disabled'}>${ico('plus', 15, 'is-close')}</button></label><div class="merchant-editor-name-menu__meta"><span>${digits(matches.length)} أسماء متاحة</span><small>رقم OEM والتوافق يظهران تلقائيًا</small></div><div class="merchant-editor-name-options" role="listbox" aria-label="أسماء القطع">${options}</div></div>` : ''}</div>`;
-  };
-
-  const field = (label, input, hint = '', required = false) => `<label class="merchant-editor-field${required ? ' is-required' : ''}"><span class="merchant-editor-field__label">${label}${required ? '<i>مطلوب</i>' : ''}</span>${input}${hint ? `<small class="merchant-editor-field__hint">${hint}</small>` : ''}</label>`;
-  const segment = (label, key, values) => `<div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">${label}${key === 'condition' ? '<i>مطلوب</i>' : ''}</span><div class="merchant-editor-segment" role="radiogroup" aria-label="${label}">${values.map(([value, text]) => `<button type="button" role="radio" aria-checked="${draft[key] === value}" class="${draft[key] === value ? 'is-selected' : ''}" data-choice="${key}" data-value="${value}">${text}</button>`).join('')}</div></div>`;
-  const photoBlock = () => {
-    const primary = draft.photos[0];
-    return `<section class="merchant-editor-media" aria-labelledby="supplier-media-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-media-title">أضف صورة واضحة للقطعة.</h2></div><span class="merchant-editor-section-count">${draft.photos.length ? `${digits(draft.photos.length)} / 5` : 'اختياري الآن'}</span></div><div class="merchant-editor-photo-grid"><button class="merchant-editor-photo merchant-editor-photo--primary${primary ? ' has-photo' : ''}" type="button" data-action="add-photo" aria-label="إضافة صورة للقطعة">${primary ? `<img src="${primary}" alt=""><i>${ico('edit', 13)}</i>` : `<span>${ico('upload', 24)}</span><b>أضف صورة</b><small>صورة حقيقية للقطعة أفضل</small>`}</button>${[1, 2, 3, 4].map(index => `<button class="merchant-editor-photo merchant-editor-photo--slot" type="button" data-action="add-photo" aria-label="إضافة صورة إضافية">${draft.photos[index] ? `<img src="${draft.photos[index]}" alt="">` : ico('plus', 19)}</button>`).join('')}</div><p class="merchant-editor-media-note">حتى 5 صور. لا تستخدم صورة كتالوج للقطعة المستعملة؛ صوّر القطعة نفسها.</p></section>`;
-  };
-
-  const basicBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-basic-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-basic-title">عرّف القطعة باسم واضح.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field merchant-editor-name-field"><span class="merchant-editor-field__label">اسم القطعة أو رقم OEM<i>مطلوب</i></span>${namePicker()}<small class="merchant-editor-field__hint">ابحث بالاسم أو رقم OEM؛ الرقم المرتبط يظهر تلقائيًا ولا يحتاج إدخالًا منفصلًا.</small></div>${segment('حالة القطعة', 'condition', [['new', 'جديدة'], ['used', 'مستعملة']])}${segment('الأصالة', 'originality', [['original', 'أصلي'], ['commercial', 'تجاري'], ['aftermarket', draft.condition === 'used' ? 'بلدي' : 'نخب أول']])}</section>`;
-  const fitmentBlock = () => {
-    const fitment = selectedFitment();
-    const name = selectedName();
-    const makeOptions = MAKES.map(make => `<option value="${escText(make.id)}"${draft.mk === make.id ? ' selected' : ''}>${escText(make.name)}</option>`).join('');
-    const modelOptions = (MAKES.find(make => make.id === draft.mk)?.models || []).map(model => `<option value="${escText(model.id)}"${draft.md === model.id ? ' selected' : ''}>${escText(model.name)}</option>`).join('');
-    const select = (name, value, options, placeholder, disabled = false) => `<select name="${name}" data-field="${name}"${disabled ? ' disabled' : ''}><option value="">${placeholder}</option>${options}</select>`;
-    const originOptions = ORIGINS.map(origin => `<option value="${escText(origin)}"${draft.origin === origin ? ' selected' : ''}>${escText(origin)}</option>`).join('');
-    const yearOptions = YEARS.map(year => `<option value="${escText(year)}"${draft.years === year ? ' selected' : ''}>${escText(year)}</option>`).join('');
-    const manufacturerOptions = [...new Set([draft.manufacturer, ...MANUFACTURERS].filter(Boolean))].map(item => `<option value="${escText(item)}"${draft.manufacturer === item ? ' selected' : ''}>${escText(item)}</option>`).join('');
-    const manufacturerInput = select('manufacturer', draft.manufacturer, manufacturerOptions, 'اختياري — اختَر الشركة المصنعة');
-    const fitmentFields = fitment.universal ? `<p class="merchant-editor-helper-box">هذه القطعة مصنّفة عامة تلقائيًا من الكتالوج، لذلك لا نطلب ماركة أو موديل أو سنوات. وضّح المقاس أو طريقة التركيب في الوصف.</p><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('بلد المنشأ', select('origin', draft.origin, originOptions, 'اختَر الدولة'), 'اختيار من القائمة.', true)}${field('الشركة المصنعة', manufacturerInput, 'اختياري — اخترها إذا كانت مكتوبة على القطعة أو العلبة.')}</div>` : `<div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('الماركة', select('mk', draft.mk, makeOptions, 'اختَر الماركة'), 'اختيار من القائمة.', true)}${field('الموديل', select('md', draft.md, modelOptions, draft.mk ? 'اختَر الموديل' : 'اختَر الماركة أولًا', !draft.mk), 'اختيار من القائمة.', true)}</div><div class="merchant-editor-field-grid merchant-editor-field-grid--fitment">${field('سنوات الصنع', select('years', draft.years, yearOptions, 'اختَر السنوات'), 'يمكن توسيعها لاحقًا من التعديل.', true)}${field('بلد المنشأ', select('origin', draft.origin, originOptions, 'اختَر الدولة'), 'اختيار من القائمة.', true)}</div><div class="merchant-editor-field-grid merchant-editor-field-grid--manufacturer">${field('الشركة المصنعة', manufacturerInput, 'اختياري — اخترها إذا كانت مكتوبة على القطعة أو العلبة.')}</div>`;
-    return `<section class="merchant-editor-card" aria-labelledby="supplier-fitment-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-fitment-title">وين بتركب القطعة؟</h2></div><span class="merchant-editor-section-count">${fitment.universal ? 'عامّة' : 'توافق محدد'}</span></div><div class="merchant-editor-fitment-preview"><span class="merchant-editor-fitment-icon">${ico('car', 19)}</span><div><b>${escText(name?.name || 'اختَر الاسم أولًا')}</b><small>${escText(fitment.label)}</small></div><span class="merchant-editor-fitment-type merchant-editor-fitment-type--${fitment.universal ? 'universal' : 'specific'}">${fitment.universal ? 'قطعة عامة' : 'توافق سيارة'}</span></div>${fitmentFields}</section>`;
-  };
-  const priceInput = (name, value, placeholder, suffix) => `<div class="merchant-editor-input-with-suffix"><input name="${name}" type="number" min="0" step="0.01" inputmode="decimal" value="${escText(value)}" placeholder="${placeholder}" dir="ltr"><span>${suffix}</span></div>`;
-  const quantityInput = (name, value, placeholder, suffix) => `<div class="merchant-editor-input-with-suffix"><input name="${name}" type="number" min="0" step="1" inputmode="numeric" value="${escText(value)}" placeholder="${placeholder}" dir="ltr"><span>${suffix}</span></div>`;
-  const videoBlock = () => {
-    const hasVideo = Boolean(draft.video);
-    return `<section class="merchant-editor-card merchant-editor-video-card" aria-labelledby="supplier-video-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-video-title">أضف فيديو عند الحاجة.</h2></div><span class="merchant-editor-section-count">اختياري</span></div><button type="button" class="merchant-editor-video-picker${hasVideo ? ' has-video' : ''}" data-action="add-video" aria-label="${hasVideo ? 'تعديل فيديو القطعة' : 'إضافة فيديو للقطعة'}"><span class="merchant-editor-video-picker__icon">${ico(hasVideo ? 'check' : 'upload', 20)}</span><span><b>${hasVideo ? 'فيديو جاهز للمعاينة' : 'أضف فيديو قصير'}</b><small>${hasVideo ? 'في التطبيق يمكنك استبداله من جهازك.' : 'لقطة توضّح حالة القطعة أو طريقة تركيبها.'}</small></span><span class="merchant-editor-video-picker__chevron">${ico('chevron', 15)}</span></button><p class="merchant-editor-media-note">الفيديو اختياري، ولا يحلّ محل صور القطعة الأساسية.</p></section>`;
-  };
-  const mediaBlock = () => photoBlock() + videoBlock();
-  const pricingBlock = () => `<section class="merchant-editor-card" aria-labelledby="supplier-pricing-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-pricing-title">خلّي السعر وشروط الطلب واضحة.</h2></div><span class="merchant-editor-section-count">أساسي</span></div><div class="merchant-editor-field-grid merchant-editor-field-grid--price">${field('السعر الأساسي', priceInput('basePrice', draft.basePrice, '0.00', 'د.أ'), 'السعر المرجعي قبل أي شرائح أو بونص.', true)}${field('الحد الأدنى للطلب', quantityInput('min', draft.min, 'بدون حد أدنى', 'قطع'), 'اتركه فارغًا إذا لا يوجد حد أدنى.')}</div>${field('الكفالة', `<select name="warranty"><option value="">اختَر عند توفرها</option>${WARRANTIES.map(item => `<option value="${escText(item)}"${draft.warranty === item ? ' selected' : ''}>${escText(item)}</option>`).join('')}</select>`, 'اختياري — اخترها فقط إذا كانت متاحة عند التسليم.') }<div class="merchant-editor-helper-box">تُدار شرائح سعر الجملة والعروض من صفحة «العروض» بعد نشر القطعة، حتى تبقى بيانات القطعة منفصلة عن عروضها.</div><div class="merchant-editor-trust-note">${ico('shield', 17)}<span><b>قطعة واضحة أولًا.</b><small>أضف السعر الأساسي هنا، ثم اختر القطعة من صفحة العروض لإضافة شرائح السعر أو البونص.</small></span></div></section>`;
-  const detailsBlock = () => `<section class="merchant-editor-card merchant-editor-description-card" aria-labelledby="supplier-details-title"><div class="merchant-editor-section-head"><div><h2 id="supplier-details-title">أضف التفاصيل التي يحتاجها التاجر.</h2></div><span class="merchant-editor-section-count">آخر خطوة</span></div>${field('وصف القطعة', `<textarea id="supplier-editor-description" name="description" maxlength="240" placeholder="مثال: قطعة جديدة، علبة مغلقة، ومناسبة للتوافق المحدد.">${escText(draft.description)}</textarea><span class="merchant-editor-character-count" id="supplier-editor-description-count">${String(draft.description || '').length} / 240</span>`, 'اكتب ما يحتاجه التاجر قبل إضافة القطعة للسلة.', true) }</section>`;
-  const tabs = () => {
-    const items = [['details','تفاصيل القطعة'],['media','الصور والفيديو'],['pricing','السعر والكفالة']];
-    return `<div class="merchant-editor-tabs" role="tablist" aria-label="أقسام بيانات القطعة">${items.map(([value, label]) => `<button type="button" role="tab" class="merchant-editor-tab${activeTab === value ? ' is-active' : ''}" aria-selected="${activeTab === value}" aria-controls="supplier-editor-panel-${value}" data-action="tab" data-value="${value}">${label}</button>`).join('')}</div>`;
-  };
-  const tabPanel = () => {
-    if (activeTab === 'media') return `<section id="supplier-editor-panel-media" class="merchant-editor-tab-panel" role="tabpanel" aria-label="الصور والفيديو">${mediaBlock()}</section>`;
-    if (activeTab === 'pricing') return `<section id="supplier-editor-panel-pricing" class="merchant-editor-tab-panel" role="tabpanel" aria-label="السعر والكفالة">${pricingBlock()}</section>`;
-    return `<section id="supplier-editor-panel-details" class="merchant-editor-tab-panel" role="tabpanel" aria-label="تفاصيل القطعة">${basicBlock()}${fitmentBlock()}${detailsBlock()}</section>`;
-  };
-  const feedbackMarkup = () => feedback ? `<div class="merchant-editor-feedback merchant-editor-feedback--good" role="status">${ico('check', 18)}<span>${escText(feedback)}</span></div>` : '';
-  const errorMarkup = () => error ? `<div class="supplier-editor-error" role="alert">${ico('alert', 17)}<span>${escText(error)}</span></div>` : '';
-
-  const render = () => {
-    app.innerHTML = `<div class="supplier-part-editor-shell merchant-editor-active">${header()}<main class="merchant-part-editor-page supplier-merchant-editor-page"><section class="merchant-editor-hero"><div><h2>${mode === 'edit' ? 'حدّث القطعة،' : 'أضف القطعة،'} <em>وخليها جاهزة.</em></h2><p>${mode === 'edit' ? 'راجع بيانات القطعة وعدّل ما تغيّر عندك.' : 'كمّل بياناتها مرة واحدة، ونحافظ على نفس الاسم والتوافق عند التاجر.'}</p></div><span class="merchant-editor-hero-mark">${ico(mode === 'edit' ? 'edit' : 'plus', 22)}</span></section>${feedbackMarkup()}${errorMarkup()}<form id="supplier-product-form" class="merchant-editor-form" novalidate>${tabs()}${tabPanel()}<footer class="merchant-editor-actions"><div><span>${mode === 'edit' ? 'آخر تعديل محفوظ محليًا' : 'مسودة محلية'}</span><small>يمكنك الرجوع إلى الكتالوج دون فقدان البيانات.</small></div><div class="merchant-editor-actions__buttons"><button type="button" class="merchant-editor-secondary" data-action="back">العودة إلى الكتالوج</button><button type="submit" class="merchant-editor-primary">${mode === 'edit' ? 'حفظ التعديلات' : 'حفظ القطعة'}${ico('chevron', 15)}</button></div></footer></form></main></div>`;
-  };
-
-  const readForm = () => {
-    const form = app.querySelector('#supplier-product-form');
-    if (!form) return;
-    draft.basePrice = form.elements.basePrice?.value || '';
-    draft.min = form.elements.min?.value || '';
-    draft.mk = form.elements.mk ? form.elements.mk.value : draft.mk;
-    draft.md = form.elements.md ? form.elements.md.value : draft.md;
-    draft.years = form.elements.years ? form.elements.years.value : draft.years;
-    draft.origin = form.elements.origin ? form.elements.origin.value : draft.origin;
-    draft.manufacturer = form.elements.manufacturer?.value || draft.manufacturer;
-    draft.warranty = form.elements.warranty?.value || '';
-    draft.description = form.elements.description?.value || '';
-  };
-  const validate = () => {
-    readForm();
-    if (!selectedName()) return 'اختَر اسم القطعة من القائمة حتى نربط رقم OEM والتوافق تلقائيًا.';
-    if (!draft.origin || (!selectedFitment().universal && (!draft.mk || !draft.md || !draft.years))) return 'أكمل الماركة والموديل وسنوات الصنع وبلد المنشأ.';
-    if (Number(draft.basePrice) <= 0) return 'أدخل سعرًا أساسيًا أكبر من صفر.';
-    if (!draft.description || draft.description.trim().length < 12) return 'أضف وصفًا مختصرًا لا يقل عن 12 حرفًا.';
-    return '';
-  };
-  const save = () => {
-    const name = selectedName();
-    const reference = typeof L !== 'undefined' ? L.find(part => part.n === draft.nameId) : null;
-    const current = selectedProduct || {};
-    const fitment = selectedFitment();
-    const savedProduct = {
-      id: current.id || Math.max(0, ...products.map(product => Number(product.id) || 0)) + 1,
-      status: current.status || 'published',
-      category: current.category || 'جديد',
-      stock: current.stock || 'متوفر',
-      nameId: draft.nameId,
-      condition: draft.condition,
-      originality: draft.originality,
-      min: Number(draft.min) || 0,
-      tiers: Array.isArray(current.tiers) ? current.tiers : [],
-      basePrice: Number(draft.basePrice) || 0,
-      expiry: current.expiry || '',
-      discount: current.discount || '',
-      customName: name.name,
-      customBrand: reference?.brand || current.customBrand || '',
-      manufacturer: String(draft.manufacturer || '').trim(),
-      customOem: nameOem(draft.nameId),
-      customCars: fitment.universal ? 'قطعة عامة لكل السيارات' : [makeName(draft.mk), modelName(draft.mk, draft.md), draft.years].filter(Boolean).join(' · '),
-      photos: draft.photos,
-      video: Boolean(draft.video),
-      warranty: String(draft.warranty || '').trim(),
-      description: String(draft.description || '').trim(),
-      updated: 'الآن'
-    };
-    const next = mode === 'edit' ? products.map(product => product.id === savedProduct.id ? savedProduct : product) : [savedProduct, ...products];
-    try {
-      sessionStorage.setItem(catalogStorageKey, JSON.stringify(next));
-      sessionStorage.setItem(catalogToastKey, mode === 'edit' ? 'تم حفظ تعديلات القطعة في الكتالوج.' : 'تمت إضافة القطعة إلى كتالوج المورد.');
-    } catch {}
-    window.location.assign(new URL('./index.html?state=default&from=editor', location.href).toString());
-  };
-  const goBack = () => {
-    if (params.get('from') === 'catalog' && window.history.length > 1) window.history.back();
-    else window.location.assign(new URL('./index.html?state=default', location.href).toString());
-  };
-
-  app.addEventListener('input', event => {
-    const target = event.target;
-    if (target.id === 'supplier-editor-name-search') {
-      nameQuery = target.value;
-      const menu = app.querySelector('.merchant-editor-name-options');
-      const matches = NAMES.filter(item => nameMatches(item, nameQuery));
-      if (menu) menu.innerHTML = matches.length ? matches.map(item => {
-        const oem = nameOem(item.id), meta = [nameIsUniversal(item.id) ? 'قطعة عامة' : 'توافق سيارة', oem ? `OEM ${oem}` : ''].filter(Boolean).join(' · ');
-        return `<button type="button" class="merchant-editor-name-option${item.id === draft.nameId ? ' is-selected' : ''}" role="option" aria-selected="${item.id === draft.nameId}" data-action="name-select" data-value="${escText(item.id)}"><span class="merchant-editor-name-option__thumb"><img src="${img(item.img || 'tag', 'tile', 32)}" alt=""></span><span class="merchant-editor-name-option__copy"><b>${escText(item.name)}</b><small>${escText(meta)}</small></span>${item.id === draft.nameId ? `<span class="merchant-editor-name-option__check">${ico('check', 16)}</span>` : ''}</button>`;
-      }).join('') : '<div class="merchant-editor-name-empty">جرّب اسمًا أقرب أو رقم OEM.</div>';
-      const meta = app.querySelector('.merchant-editor-name-menu__meta span');
-      if (meta) meta.textContent = `${digits(matches.length)} أسماء متاحة`;
-      return;
-    }
-    if (target.id === 'supplier-editor-description') {
-      const counter = app.querySelector('#supplier-editor-description-count');
-      if (counter) counter.textContent = `${target.value.length} / 240`;
-    }
+  const sections = {details:'التفاصيل',fitment:'التوافق',media:'الوسائط',pricing:'السعر'};
+  const state = params.get('state');
+  const escape = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const years = value => escape(value).replace(/\d{4}(?:[–-]\d{4})?(?:،\s*\d{4}(?:[–-]\d{4})?)*/g,'<bdi dir="ltr">$&</bdi>');
+  const latinDigits = text => String(text).replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15);
+  const code = value => value ? `<bdi dir="ltr">${escape(value)}</bdi>` : '';
+  const offline = () => state === 'offline' || !navigator.onLine;
+  const empty = () => ({
+    name:'', reference:'', title:'', manual:false, variant:'', oem:'', supplierCode:'', sellerCode:'',
+    brand:'', origin:'', manufacturer:'', description:'', condition:'new', originality:'commercial',
+    mk:'', md:'', years:'', universal:false, photos:[], video:'', warranty:'', min:'', basePrice:'', special:false
   });
-  app.addEventListener('change', event => {
-    const target = event.target;
-    const form = target.closest('#supplier-product-form');
-    if (!form || !target.dataset.field) return;
-    readForm();
-    draft[target.dataset.field] = target.value;
-    if (target.dataset.field === 'mk') draft.md = '';
-    render();
-  });
-  app.addEventListener('click', event => {
-    const target = event.target.closest('[data-action],[data-choice]');
-    if (!target) return;
-    const action = target.dataset.action;
-    if (target.dataset.choice) { readForm(); draft[target.dataset.choice] = target.dataset.value; render(); return; }
-    if (action === 'tab') { readForm(); activeTab = target.dataset.value || 'details'; error = ''; render(); return; }
-    if (action === 'back') { goBack(); return; }
-    if (action === 'notifications') { return; }
-    if (action === 'add-photo') {
-      if (!draft.photos.length) draft.photos.push(productPhoto({ id: draft.id === 'new' ? 1 : draft.id, nameId: draft.nameId }));
-      else if (draft.photos.length < 5) draft.photos.push(img(selectedName()?.img || 'tag', 'concrete', draft.photos.length + 8));
-      feedback = 'أضفنا صورة للمعاينة. في التطبيق يختار المورد الصور من جهازه.';
-      render();
-      return;
-    }
-    if (action === 'add-video') {
-      draft.video = draft.video ? '' : 'preview';
-      feedback = draft.video ? 'أضفنا فيديو للمعاينة. في التطبيق يختاره المورد من جهازه.' : 'أزلنا الفيديو من المسودة.';
-      render();
-      return;
-    }
-    if (action === 'name-toggle') { nameOpen = !nameOpen; if (!nameOpen) nameQuery = ''; render(); if (nameOpen) requestAnimationFrame(() => app.querySelector('#supplier-editor-name-search')?.focus()); return; }
-    if (action === 'name-clear') { nameQuery = ''; render(); requestAnimationFrame(() => app.querySelector('#supplier-editor-name-search')?.focus()); return; }
-    if (action === 'name-select') {
-      readForm();
-      draft.nameId = target.dataset.value || '';
-      draft.universal = nameIsUniversal(draft.nameId);
-      const fitment = nameFitment(draft.nameId);
-      const reference = typeof L !== 'undefined' ? L.find(part => part.n === draft.nameId && (part.mk || part.md)) : null;
-      draft.mk = fitment?.make || reference?.mk || '';
-      draft.md = fitment?.model || reference?.md || '';
-      draft.years = fitment?.years || reference?.cars?.match(/\d{4}[–-]\d{4}/)?.[0] || '';
-      draft.origin = reference?.origin || '';
-      nameOpen = false;
-      nameQuery = '';
-      render();
-      return;
-    }
-  });
-  app.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && nameOpen) { nameOpen = false; nameQuery = ''; render(); }
-  });
-  app.addEventListener('submit', event => {
-    if (event.target.id !== 'supplier-product-form') return;
-    event.preventDefault();
-    error = validate();
-    if (error) { render(); return; }
-    save();
-  });
+  const fromOffers = mode==='add' && params.get('from')==='supplier-offers';
+  const returnTab = fromOffers && params.getAll('tab').length===1 && ['tiers','pricing','bonus'].includes(params.get('tab'))
+    ? params.get('tab') : 'catalog';
+  let record, draft, query='', category='', tab='details', destination=returnTab;
+  let manualOnly=false, choosing=false, pending=null, initial, failure='', leaving='', busy=false;
+  let detached=false, exiting=false, offset=0, error='';
+  let reviewDrops=null;
+  const existing = () => !detached && !!(record?.sourceId || record?.id && record.status!=='draft');
+  const hidden = () => existing() && draft.originalStatus==='hidden';
+  const title = () => draft.title || listingIdentity.byId(draft.name)?.name;
+  const snapshot = () => JSON.stringify([draft, !draft.name ? [query,category,manualOnly] : null]);
+  const changed = () => initial !== snapshot();
 
-  if (mode === 'edit' && !selectedProduct) {
-    app.innerHTML = `<div class="supplier-part-editor-shell merchant-editor-active">${header()}<main class="merchant-editor-runtime merchant-editor-runtime--error"><span class="merchant-editor-runtime__icon">${ico('alert', 30)}</span><span class="merchant-editor-eyebrow">SUP-03 · كتالوج المورد</span><h2>ما لقينا القطعة المطلوبة</h2><p>ارجع إلى الكتالوج وافتح التعديل من البطاقة الصحيحة.</p><button class="merchant-editor-primary" type="button" data-action="back">العودة إلى الكتالوج${ico('arrowRight', 16)}</button></main></div>`;
-  } else {
+  function start() {
+    if (['permission','unauthorized'].includes(state)) failure='إدارة القطع متاحة للمورّد المقبول فقط.';
+    else if (state==='error') failure='تعذّر فتح بيانات القطعة. أعد المحاولة.';
+    else if (mode==='edit') {
+      try {
+        record = requestedId && supplierListings.read(requestedId);
+        if (!record) failure='لم نجد القطعة المطلوبة. ارجع إلى الكتالوج واخترها مجددًا.';
+      } catch (reason) { failure=reason.message; }
+    }
+    draft = {...empty(), ...record?.draft};
+    if (record?.status==='draft' && ['tiers','pricing','bonus'].includes(draft.afterPublish)) destination=draft.afterPublish;
+    delete draft.afterPublish;
+    query=record?.query || '';
+    category=record?.category || '';
+    manualOnly=!!record?.manualOnly;
+    if (Object.hasOwn(sections,record?.tab)) tab=record.tab;
+    listingFitment.summary(draft);
+    if (draft.name) listingDetails.init(draft);
+    initial=snapshot();
     render();
   }
+
+  const labelOf = v => [
+    code(v.oem || v.sellerCode), v.brand && `<bdi>${escape(v.brand)}</bdi>`, escape(v.variant)
+  ].filter(Boolean).join(' · ');
+  const meta = v => v.manual ? 'الاسم فقط · بلا رقم أو سيارة' :
+    [labelOf(v),years(listingIdentity.vehicle(v))].filter(Boolean).join(' · ');
+  const button = (action,text,primary=false) => `<button type="button" class="merchant-editor-${primary?'primary':'secondary'}" data-action="${action}">${text}</button>`;
+  function results() {
+    const {refs,named,near}=listingIdentity.search(query,category,manualOnly);
+    const group = (label,items) => !items.length ? '' : `<section class="listing-group"><h3>${label}</h3>
+      ${items.map(v=>`<button type="button" class="listing-option${v.key===draft.reference?' is-current':''}" data-action="select"
+          data-key="${escape(v.key)}" data-oem="${escape(v.oem)}" data-value="${escape(v.name.id)}">
+        <span class="listing-option-icon">${ico(v.manual?'tag':'box',18)}</span>
+        <span><b>${escape(v.name.name)}</b><small>${meta(v)}</small></span>${ico(v.key===draft.reference?'check':'chevron',16)}</button>`).join('')}</section>`;
+    const byNumber=partSearch.isCode(query);
+    const catalog=group('من كتالوج Spary',refs);
+    const manual=group(manualOnly?'الأسماء المعتمدة':'إدخال يدوي بالاسم فقط',manualOnly || query.trim() ? named : []);
+    const hint=byNumber && refs.length>1 ? 'لهذا الرقم أكثر من نسخة. راجع الفروق واختَر النسخة المطابقة.' :
+      catalog || manual ? '' : category ? 'لا توجد مطابقة في هذه الفئة. جرّب كل الفئات.' :
+      byNumber ? 'لم نجد الرقم. ابحث بالاسم المعتمد وتابع يدويًا، فالرقم اختياري.' :
+      'لم نجد اسمًا معتمدًا. جرّب تسمية أخرى أو احفظ البحث كمسودة.';
+    return (hint?`<p class="listing-hint" role="status">${hint}</p>`:'') +
+      (manualOnly ? manual+catalog : catalog+manual) + group('أسماء قريبة',near);
+  }
+  function search() {
+    return `<section class="merchant-editor-card listing-search">
+      <div class="listing-search-head"><h2>اختَر القطعة</h2>${draft.name ? button('cancel-choice','رجوع') : ''}</div>
+      <div class="listing-switch">${[['catalog','من الكتالوج'],['manual','إدخال يدوي']].map(([mode,label])=>
+        `<button type="button" data-action="${mode}" aria-pressed="${manualOnly===(mode==='manual')}">${label}</button>`).join('')}</div>
+      ${partSearch.field('supplier-editor-name-search',query,ico('search',18),'merchant-editor-name-search')}
+      <label class="listing-category">${ico('filter',16)}
+        <select id="supplier-editor-category" aria-label="تصفية حسب الفئة"><option value="">كل الفئات</option>
+          ${Object.entries(listingIdentity.categories).map(([id,label])=>`<option value="${id}"${id===category?' selected':''}>${label}</option>`).join('')}
+        </select></label>
+      ${draft.name ? '' : `<div class="merchant-search-save">${button('save-draft','حفظ كمسودة')}<small>يمكنك استئناف البحث حتى إغلاق تبويب المعاينة.</small></div>`}
+      <div id="supplier-editor-results">${results()}</div>
+    </section>`;
+  }
+  function select(key, confirmed=false) {
+    const next=listingIdentity.find(key);
+    if (!next || offline()) return;
+    if (draft.name && key!==draft.reference && !confirmed) {
+      pending=next;
+      render('.listing-review');
+      return;
+    }
+    if (key!==draft.reference) {
+      detached ||= existing();
+      listingMedia.clear(draft);
+      draft={...empty(),name:next.name.id,reference:key,manual:next.manual,variant:next.variant,
+        oem:next.oem,brand:next.brand,mk:next.mk,md:next.md,years:next.years};
+      listingDetails.init(draft);
+      listingFitment.summary(draft);
+      tab=draft.manual?'details':'pricing';
+      offset=0;
+    }
+    closeSearch();
+    render(tab==='pricing'?'[name=basePrice]':'.listing-summary');
+  }
+  function closeSearch(){
+    choosing=manualOnly=false;
+    pending=null;
+    category=query=error='';
+  }
+  function compare(){
+    const old=`<div><small>القطعة الحالية</small><b>${escape(title())}</b><p>${labelOf(draft)} · ${escape(listingFitment.summary(draft))}</p></div>`;
+    return `<section class="merchant-editor-card listing-review" tabindex="-1">
+      <h2>تغيير القطعة؟</h2>${old}
+      <div><small>الاختيار الجديد</small><b>${escape(pending.name.name)}</b><p>${meta(pending)}</p></div>
+      <p>${existing()?'ستبدأ صنفًا جديدًا ويبقى الأصلي بعروضه في الكتالوج.':'ستبدأ بيانات جديدة لهذا الصنف.'}
+      لن ينتقل السعر${draft.basePrice?' ('+code(draft.basePrice)+' د.أ)':''} أو الحد الأدنى أو الوسائط أو التوافق أو العروض أو التفاصيل المدخلة.</p>
+      ${button('confirm-choice','تأكيد تغيير القطعة',true)}${button('cancel-choice','إلغاء التغيير')}
+    </section>`;
+  }
+  function identity() {
+    return `<section class="merchant-editor-card listing-summary" tabindex="-1" aria-label="القطعة المختارة">
+      <div><small>${draft.manual?'إدخال يدوي · اسم معتمد':'كتالوج Spary'} · ${escape(listingDetails.primaryLabel(draft))}</small>
+      <h2>${escape(title())}</h2><p>${labelOf(draft)}</p></div>
+      <button type="button" class="merchant-editor-combobox" data-action="change">تغيير</button>
+      <small class="listing-source">${escape(listingFitment.summary(draft))} · ${listingMedia.hasCover(draft)?'صورة رئيسية مضافة':draft.manual?'صورة رئيسية مطلوبة':'صورك اختيارية'}</small>
+    </section>`;
+  }
+
+  const field = (label,control,hint='') => `<label class="merchant-editor-field">
+    <span class="merchant-editor-field__label">${label}</span>${control}${hint?`<small class="merchant-editor-field__hint">${hint}</small>`:''}</label>`;
+  const input = (name,attrs='') => `<input data-field name="${name}" dir="ltr" value="${escape(draft[name])}" ${attrs}>`;
+  const combo = (name,options) => `<select data-field name="${name}"><option value="">اختياري</option>
+    ${[...new Set([draft[name],...options].filter(Boolean))].map(value=>`<option${value===draft[name]?' selected':''}>${escape(value)}</option>`).join('')}</select>`;
+  function segment(name,label,options){
+    return `<div class="merchant-editor-segment-field"><span class="merchant-editor-field__label">${label}</span>
+      <div class="merchant-editor-segment" role="radiogroup" aria-label="${label}">
+        ${Object.entries(options).map(([id,text])=>`<button type="button" role="radio" aria-checked="${draft[name]===id}"
+          class="${draft[name]===id?'is-selected':''}" data-action="choice" data-choice="${name}" data-value="${id}">${text}</button>`).join('')}
+      </div></div>`;
+  }
+  const grades = () => ({original:'أصلي',commercial:'تجاري',aftermarket:draft.condition==='used'?'بلدي':'نخب أول'});
+  function details(){
+    const components=listingDetails.render(draft,render,select);
+    return `<section class="merchant-editor-card"><h2>تفاصيل القطعة</h2>
+        ${draft.manual ? field('رقم القطعة',input('sellerCode','maxlength="60" placeholder="اختياري"'),'رقم تضيفه أنت ولا يغيّر مرجع الكتالوج.') : ''}
+        ${components.brand}
+        ${segment('condition','حالة القطعة',{new:'جديدة',used:'مستعملة'})}
+        ${segment('originality','الأصالة',grades())}
+        ${field('رمز المورّد',input('supplierCode','maxlength="60" placeholder="اختياري"'),'رمزك لهذا الصنف، وهو مستقل عن رقم المصنّع.')}
+      </section>
+      ${components.fields}
+      <section class="merchant-editor-card">
+        <h2>معلومات إضافية</h2>
+        ${field('الشركة المصنّعة',combo('manufacturer',['Mobis','Mando','Bosch','Denso','Valeo','Mahle','NGK','Gates','HQ']))}
+        ${field('بلد الصنع',combo('origin',['الأردن','كوريا','اليابان','تايوان','الصين','ألمانيا','الإمارات','تركيا','الولايات المتحدة']))}
+        ${field('وصف القطعة',`<textarea data-field id="supplier-editor-description" name="description" maxlength="240" placeholder="اختياري">${escape(draft.description)}</textarea>`,'اكتب حالة القطعة وتفاصيلها دون روابط أو معلومات تواصل.')}
+        <label class="se-check"><input type="checkbox" name="special" data-field${draft.special?' checked':''}>تحتاج شحنًا خاصًا دون زيادة</label>
+      </section>`;
+  }
+  function pricing(){
+    const lock=draft.priceLocked?' readonly aria-readonly="true"':'';
+    const note=draft.priceLocked ? 'للتعديل، أوقف العرض أولًا أو انتظر انتهاءه. يمكنك تعديل بقية بيانات القطعة.' :
+      'يمكنك إضافة شرائح السعر أو البونص مباشرة بعد النشر.';
+    return `<section class="merchant-editor-card"><h2>سعر الجملة</h2>
+      ${field('السعر الأساسي للقطعة (د.أ) <i>مطلوب</i>',input('basePrice','inputmode="decimal" maxlength="18" placeholder="0.000"'+lock),draft.priceLocked?'سعر مقفَل لوجود عرض ساري.':'سعر القطعة قبل تطبيق العرض.')}
+      ${field('الحد الأدنى للطلب (قطع)',input('min','inputmode="numeric" maxlength="12" placeholder="بدون حد أدنى"'+lock),draft.priceLocked?'الحد الأدنى مقفَل لوجود عرض ساري.':'اتركه فارغًا إذا لم تحدّد حدًا أدنى.')}
+      ${field('الكفالة',combo('warranty',['بلا كفالة','يومان','3 أيام','أسبوع','أسبوعان','15 يومًا','شهر','3 أشهر','6 أشهر','سنة']))}
+      <div class="merchant-editor-helper-box">${note}</div>
+    </section>`;
+  }
+  function media(){
+    const asset=draft.originalAsset;
+    const source=!draft.manual && (asset?.imageSrc || asset?.illustration) ?
+      `<div class="se-reference">${catalogMedia({src:asset.imageSrc,illustration:asset.illustration},title())}<span>صورة مرجعية من الكتالوج · لا تمثل حالة قطعتك.</span></div>`:'';
+    return source + listingMedia.render(draft,draft.manual,render);
+  }
+  const panels={details,pricing,media,fitment:()=>listingFitment.render(draft,render,()=>switchTab('media'))};
+  function tabs(){
+    return `<div class="merchant-editor-tabs" role="tablist" aria-label="بيانات القطعة">
+      ${Object.entries(sections).map(([id,text])=>`<button type="button" role="tab" class="merchant-editor-tab${id===tab?' is-active':''}"
+        data-action="tab" data-value="${id}" aria-selected="${id===tab}" aria-controls="supplier-editor-panel">${text}</button>`).join('')}</div>`;
+  }
+  function switchTab(next) {
+    error='';
+    tab=next;
+    render('.merchant-editor-tab.is-active');
+  }
+  function summary(){
+    const row=(key,value)=>`<div><dt>${key}</dt><dd>${value}</dd></div>`;
+    const fit=draft.universal?'قطعة عامة':draft.fitments?.map(car=>years(listingIdentity.vehicle(car))).join(' • ') || 'لم يُحدّد';
+    const images=draft.photos.length ? 'صورك قيد المراجعة ('+draft.photos.length+')' : draft.manual ? 'تحتاج صورة رئيسية' : 'بلا صور منك';
+    return `<div class="merchant-preview-head"><h3>راجع بيانات القطعة</h3><span>${hidden()?'تبقى مخفية':'للتجّار'}</span></div>
+      <div class="merchant-preview-item"><div><b>${escape(title())}</b><p>${labelOf(draft)}</p></div>
+      <strong>${draft.basePrice?code(draft.basePrice)+' د.أ':'أضف السعر'}</strong></div>
+      <dl>${row('الحد الأدنى', Number(draft.min)>0?code(draft.min)+' قطع':'بدون حد أدنى')}
+        ${row('الحالة',(draft.condition==='used'?'مستعملة':'جديدة')+' · '+escape(grades()[draft.originality]))}
+        ${row('التوافق',fit+(draft.condition==='used'&&!draft.universal?' · غير مؤكّد':''))}
+        ${row('الوسائط',images+(draft.video?' · فيديو للمعاينة فقط':''))}
+        ${row('الكفالة',escape(draft.warranty || 'غير محدّدة'))}
+        ${draft.special?row('الشحن','خاص دون زيادة'):''}
+        ${draft.supplierCode?row('رمزك',code(draft.supplierCode)):''}
+        ${draft.pricingActive||draft.bonusActive?row('العروض','تُحفظ العروض الحالية دون تعديل'):''}</dl>`;
+  }
+  function footer(){
+    const label=existing()?'حفظ التعديلات':'تأكيد النشر';
+    const after=hidden()?'':field('بعد الحفظ',`<select name="destination">
+      ${Object.entries({catalog:'العودة إلى الكتالوج',tiers:'فتح شرائح السعر للقطعة',pricing:'فتح الخصم للقطعة',bonus:'فتح البونص للقطعة'}).map(([value,text])=>
+        `<option value="${value}"${value===destination?' selected':''}>${text}</option>`).join('')}</select>`);
+    return `<section class="merchant-editor-card merchant-preview" id="supplier-editor-summary">${summary()}</section>
+      <footer class="merchant-editor-actions merchant-save">${after}
+        <p>الحفظ في تبويب المعاينة حتى إغلاقه. المسودة خاصة بك${existing()?' وتترك النسخة السابقة دون تعديل':''}.</p>
+        <div class="merchant-editor-actions__buttons">${button('save-draft','حفظ كمسودة')}${button('publish',label,true)}</div>
+      </footer>`;
+  }
+
+  function leavePrompt(){
+    const [old]=JSON.parse(initial);
+    const changedFields=Object.entries({
+      'البحث أو هوية القطعة':['name','reference','oem','sellerCode','supplierCode'],
+      'التوافق':['fitments','fitmentEdit','universal'],
+      'الصور والفيديو':['photos','video'],
+      'السعر وشروط الطلب':['basePrice','warranty','min'],
+      'بيانات القطعة':['condition','originality','description','manufacturer','origin','brand','special','primaryCategory','extraCategories','specs']
+    }).filter(([,keys])=>keys.some(k=>JSON.stringify(old[k])!==JSON.stringify(draft[k]))).map(([label])=>label);
+    return `<section class="merchant-editor-card listing-review" tabindex="-1">
+      <h2>تغييرات غير محفوظة</h2><p>عدّلت ${changedFields.join('، ') || 'البحث عن القطعة'}. المغادرة دون حفظ تُسقط التغييرات.</p>
+      ${offline()?'<p>تابع التعديل بعد عودة الاتصال.</p>':button('save-draft','حفظ مسودة والعودة للكتالوج',true)}
+      ${button('stay','متابعة التعديل')}${button('discard','مغادرة دون حفظ')}
+    </section>`;
+  }
+  function content(){
+    if (reviewDrops) return `<section class="merchant-editor-card listing-review" tabindex="-1">
+      <h2>ينخفض الإجمالي مع زيادة الكمية</h2>
+      ${reviewDrops.map(d=>`<p>عند شراء ${code(d.min-1)} قطعة يصبح الإجمالي ${code(d.before)} د.أ، وعند شراء ${code(d.min)} يصبح ${code(d.after)} د.أ.</p>`).join('')}
+      ${button('approve-drops','أوافق على الانخفاض وأحفظ',true)}${button('revise-drops','مراجعة السعر')}
+    </section>`;
+    if (leaving) return leavePrompt();
+    if (failure) return `<section class="merchant-editor-card listing-review"><h2>تعذّر فتح المحرر</h2><p>${escape(failure)}</p>
+      ${state==='permission'||state==='unauthorized'?'':button('retry','إعادة المحاولة',true)}${button('back','العودة إلى الكتالوج')}</section>`;
+    if (state==='loading') return '<div class="merchant-editor-card" role="status">جارٍ تحميل بيانات القطعة…</div>';
+    if (pending) return compare();
+    if (choosing || !draft.name) return search();
+    return identity()+tabs()+`<section class="merchant-editor-tab-panel" id="supplier-editor-panel" role="tabpanel" aria-label="${sections[tab]}">
+      ${panels[tab]()}</section>`+footer();
+  }
+  function render(focus){
+    if (error && tab==='media' && listingMedia.hasCover(draft) && error.startsWith('أضف صورة')) error='';
+    if (error && tab==='fitment' && listingFitment.valid(draft) && /^(اعتمد السيارة|أضف سيارة)/.test(error)) error='';
+    const shell=app.querySelector('.supplier-part-editor-shell');
+    const scroll=shell?.scrollTop || 0;
+    offset=app.querySelector('.merchant-editor-tabs')?.scrollLeft ?? offset;
+    const heading=record?.status==='draft'&&!detached?'أكمل المسودة،':existing()?'حدّث القطعة،':'أضف القطعة،';
+    const note=detached?'صنف جديد. بقيت القطعة السابقة في الكتالوج.':
+      record?.sourceId?'تتابع مسودة تعديل محفوظة. لن تتغيّر النسخة الأصلية حتى التأكيد.':
+      existing()?'راجع بيانات القطعة. السعر والحد الأدنى يحددان أول شريحة.':
+      'ابحث بالاسم أو الرقم، ثم أضف سعر الجملة وشروط الطلب.';
+    const unavailable=offline();
+    const alert=error?`<div class="supplier-editor-error" role="alert" tabindex="-1">${ico('alert',18)}${escape(error)}</div>`:'';
+    app.innerHTML=`<div class="supplier-part-editor-shell merchant-editor-active">${header()}
+      <main class="merchant-part-editor-page supplier-merchant-editor-page">
+        ${failure||leaving?'':`<section class="merchant-editor-hero"><div><h2>${heading} <em>وخليها جاهزة.</em></h2><p>${note}</p></div>
+          <span class="merchant-editor-hero-mark">${ico(existing()?'edit':'plus',22)}</span></section>`}
+        ${unavailable?'<div class="merchant-editor-feedback merchant-editor-feedback--offline" role="status">أنت دون اتصال. البيانات للقراءة فقط حتى عودة الشبكة.</div>':''}
+        ${record?.videoExpired && !detached && !draft.video?'<p class="merchant-editor-feedback">انتهت معاينة الفيديو. اختَره مجددًا إن رغبت.</p>':''}
+        ${alert}<form id="supplier-product-form" class="merchant-editor-form" novalidate>${content()}</form>
+      </main></div>`;
+    if (unavailable && !leaving && !failure) {
+      app.querySelectorAll('form button:not([data-action=tab]),form input,form textarea,form select').forEach(el=>el.disabled=true);
+    }
+    const strip=app.querySelector('.merchant-editor-tabs');
+    if (strip) strip.scrollLeft=offset;
+    app.querySelector('.supplier-part-editor-shell').scrollTop=scroll;
+    if (typeof focus==='string') {
+      const target=app.querySelector(focus);
+      if (target) {
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:focus==='.merchant-editor-tab.is-active'?'start':'center',inline:'nearest'});
+      }
+    }
+  }
+  function reject(message,section=tab) {
+    error=message;
+    tab=section;
+    leaving='';
+    render('.supplier-editor-error');
+  }
+  function validate(){
+    if (!draft.name || !listingIdentity.byId(draft.name)) return ['اختر اسمًا معتمدًا من القائمة.','details'];
+    const contact=/(?:https?:\/\/|www\.|@|(?:\+?\d[\s().-]*){7,}|واتس|تلغرام|تليجرام|تواصل معي|للتواصل|\b[\w-]+\.(?:com|net|org|me)\b)/i;
+    if ([draft.description,draft.brand].some(value=>contact.test(partSearch.normalize(value)))) {
+      return ['احذف معلومات التواصل من وصف القطعة أو الماركة قبل النشر.','details'];
+    }
+    if ([draft.sellerCode,draft.supplierCode].some(value=>/[^\p{L}\d\s./_-]/u.test(latinDigits(value)) ||
+      /www\.|واتس|تواصل|https?:|[.](?:com|net|org|me)\b/i.test(value))) {
+      return ['اكتب رقم القطعة ورمز المورّد دون روابط أو معلومات تواصل.','details'];
+    }
+    if (!listingFitment.valid(draft)) return [draft.fitmentEdit?'اعتمد السيارة أو ألغِ تعديلها قبل النشر.':'أضف سيارة وسنواتها أو اختر قطعة عامة.','fitment'];
+    if (draft.manual && !listingMedia.hasCover(draft)) return ['أضف صورة رئيسية للقطعة المدخلة يدويًا.','media'];
+    if (!/^(?:\d+\.?\d{0,3}|\.\d{1,3})$/.test(draft.basePrice) || !(Number(draft.basePrice)>0)) return ['أدخل سعرًا موجبًا بثلاث منازل عشرية كحد أقصى.','pricing'];
+    if (draft.min && !/^\d+$/.test(draft.min)) return ['أدخل الحد الأدنى بعدد صحيح من القطع أو اتركه فارغًا.','pricing'];
+    return null;
+  }
+  function leave(where) {
+    if (!failure && !leaving && changed()) {
+      leaving=where;
+      error='';
+      render('.listing-review');
+      return;
+    }
+    exiting=true;
+    if (fromOffers && returnTab!=='catalog') location.replace(SparyRoleContext.link('../SUP-06-supplier-offers/index.html?tab='+returnTab+(params.get('scenario')==='active'?'&scenario=active':'')));
+    else if (params.get('from')==='catalog' && history.length>1) history.back();
+    else location.replace(SparyRoleContext.link('./index.html?from=editor'+(state==='offline'?'&state=offline':'')));
+  }
+  async function save(publish,confirmedDrop=false) {
+    if (busy || exiting || failure) return;
+    if (offline()) return reject('عُد إلى الاتصال قبل الحفظ.');
+    const problem=publish && validate();
+    if (problem) return reject(...problem);
+    busy=true;
+    app.inert=true;
+    app.setAttribute('aria-busy','true');
+    const id=detached?0:record?.id || 0;
+    const status=publish?(hidden()?'hidden':'published'):'draft';
+    try {
+      const saved=await supplierListings.saveEditor({id,draft,status,tab,query,category,manualOnly,confirmedDrop,destination});
+      if (!saved?.id || saved.status!==status) throw Error('تعذّر تأكيد الحفظ. راجع سجل القطعة في الكتالوج.');
+      exiting=true;
+      if (status==='published' && destination!=='catalog') {
+        location.replace(supplierListings.offerUrl(saved.id,destination));
+      } else supplierListings.finish(saved.id);
+    } catch (reason) {
+      busy=exiting=false;
+      app.inert=false;
+      app.removeAttribute('aria-busy');
+      if (reason.drops) {
+        reviewDrops=reason.drops;
+        return render('.listing-review');
+      }
+      reject(reason.message || 'تعذّر الحفظ. أعد المحاولة.');
+    }
+  }
+
+  function update(event) {
+    const el=event.target;
+    if (busy || offline() || el.readOnly) return;
+    if (error) {
+      error='';
+      app.querySelector('.supplier-editor-error')?.remove();
+    }
+    if (el.matches('[data-part-search],#supplier-editor-category')) {
+      if (el.id==='supplier-editor-category') category=el.value;
+      else query=el.value;
+      app.querySelector('#supplier-editor-results').innerHTML=results();
+    } else if (el.name==='destination') destination=el.value;
+    else if (el.matches('[data-field]')) {
+      let value=el.type==='checkbox'?el.checked:el.value;
+      if (['min','basePrice'].includes(el.name)) {
+        value=latinDigits(value).replace(/[٫,]/g,'.').trim();
+        if (el.value!==value) el.value=value;
+      }
+      draft[el.name]=value;
+      app.querySelector('#supplier-editor-summary').innerHTML=summary();
+    }
+  }
+  app.addEventListener('input',update);
+  app.addEventListener('submit',event=>event.preventDefault());
+  app.addEventListener('keydown',event=>{
+    if (event.key!=='Enter' || !event.target.matches('[data-part-search]') || event.isComposing) return;
+    event.preventDefault();
+    const {refs,direct}=listingIdentity.search(query,category,manualOnly);
+    if (direct && refs.length<=1 && (manualOnly || !direct.manual || !refs.length)) select(direct.key);
+    else app.querySelector('#supplier-editor-results')?.scrollIntoView({block:'nearest'});
+  });
+  app.addEventListener('click',event=>{
+    const el=event.target.closest('[data-action]');
+    if (!el || busy || exiting) return;
+    const {action,value,key,choice}=el.dataset;
+    switch(action){
+      case 'back': if (reviewDrops) { reviewDrops=null; return switchTab('pricing'); }
+        return leave(action);
+      case 'discard': return leave(leaving);
+      case 'stay':
+        leaving='';
+        return render('.merchant-editor-tab.is-active, [data-part-search]');
+      case 'retry': {
+        const url=new URL(location.href);
+        url.searchParams.delete('state');
+        return location.replace(url);
+      }
+      case 'change': choosing=true; error=''; return render('[data-part-search]');
+      case 'catalog':
+      case 'manual': manualOnly=action==='manual'; return render('[data-part-search]');
+      case 'select': return select(key);
+      case 'confirm-choice': return select(pending.key,true);
+      case 'cancel-choice': closeSearch(); return render('[data-action=change]');
+      case 'tab': return switchTab(value);
+      case 'choice':
+        draft[choice]=value;
+        error='';
+        return render(`[data-choice="${choice}"][data-value="${value}"]`);
+      case 'approve-drops': if (reviewDrops) { reviewDrops=null; return save(true,true); } return;
+      case 'revise-drops': reviewDrops=null; return switchTab('pricing');
+      case 'save-draft': return save(false);
+      case 'publish': return save(true);
+    }
+  });
+  for (const signal of ['online','offline']) window.addEventListener(signal,()=>{
+    if (!busy) render('.merchant-editor-feedback');
+  });
+  window.addEventListener('pageshow',event=>{
+    if (event.persisted && exiting) location.reload();
+  });
+  window.addEventListener('beforeunload',event=>{
+    if (exiting || !initial || !changed()) return;
+    event.preventDefault();
+    event.returnValue=true;
+  });
+  start();
 })();

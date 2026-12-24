@@ -1,0 +1,7 @@
+.st-hero .ba-space-entry{display:flex;position:relative;align-items:center;justify-content:space-between;gap:8px;min-height:44px;min-width:44px;padding:8px 12px;width:100%;border-radius:12px;border:1px solid #ffffff3b;background:#ffffff0b;color:#fff;cursor:pointer;margin-top:8px;font-size:13px}
+.st-hero .ba-space-entry span{color:var(--sp-color-signal-lime)}
+.st-hero .ba-space-entry:focus-visible{outline:2px solid var(--sp-color-signal-lime);outline-offset:2px}
+.st-hero .st-id h1{overflow-wrap:anywhere;white-space:normal}
+
+.st-hero .st-id h1,.suppliers .supplier-name,.sup-card .sup-name,.sup-card .sup-from{white-space:normal;overflow-wrap:anywhere;line-height:1.75;height:auto}
+.sup-card .sup-go {min-height:44px}

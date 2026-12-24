@@ -61,13 +61,33 @@
     { state: 'notifications-denied', icon: 'bell', title: 'الإشعارات', copy: 'لتحديثات الطلب والتنبيهات التي تفعّلها.', status: 'قابل للتغيير' },
     { state: 'media-denied', icon: 'image', title: 'الصور والكاميرا', copy: 'لرفع صور القطع أو مستندات القبول.', status: 'عند الحاجة' }
   ];
+  const targets={
+    merchant:['التاجر','MER-01-merchant-application','الوثيقة المرفقة غير واضحة. استبدلها ثم أعد تقديم طلب المتجر.'],
+    supplier:['المورّد','SUP-01-supplier-application','صورة المقر غير واضحة. استبدلها ثم أعد تقديم طلب التوريد.'],
+    provider:['مزوّد الخدمة','PRO-01-provider-application','راجع تفاصيل إعلان الخدمة، ثم عدّل طلبك.']
+  };
+  const rejected=Object.hasOwn(targets,params.get('rejected'))?params.get('rejected'):'supplier';
+  const [roleName,application,reason]=targets[rejected];
+  const space=Object.hasOwn(targets,params.get('space'))?targets[params.get('space')][0]:'هذا الدور';
+  const areas={'عمّان':['الجبيهة','ماركا','الشميساني'],'إربد':['الحي الشرقي','الحي الجنوبي'],'الزرقاء':['الزرقاء الجديدة','الرصيفة']};
+  let governorate='',area='';
+  const areaPicker=()=>`${topbar()}<div class="system-content">
+    <section class="system-state-panel" aria-labelledby="region-title">
+      <span class="system-state-icon">${icons.pin}</span>
+      <h2 id="region-title">اختر منطقتك</h2><p>يبقى موقع الجهاز متوقفًا.</p>
+      <label class="region-field">المحافظة<select name="governorate"><option value="">اختر المحافظة</option>
+      ${Object.keys(areas).map(name=>`<option ${governorate===name?'selected':''}>${name}</option>`).join('')}</select></label>
+      <label class="region-field">المنطقة<select name="area" ${governorate?'':'disabled'}><option value="">اختر المنطقة</option>
+      ${(areas[governorate]||[]).map(name=>`<option ${area===name?'selected':''}>${name}</option>`).join('')}</select></label>
+      <div class="system-state-panel__actions">${primary('تأكيد المنطقة','confirm-area',!area)}${secondary('رجوع','back')}</div>
+    </section></div>`;
   const permissionState = {
-    'location-denied': { tone: 'warm', icon: 'pin', title: 'الموقع غير مسموح', copy: 'لا تحتاج مشاركة موقعك حتى تكمل. اختر المحافظة والمنطقة يدويًا، ونستخدمهما بدل GPS.', meta: 'رفض الإذن لا يمنع حفظ العنوان أو متابعة التصفح.', primary: 'اختيار المنطقة يدويًا', action: 'resolve', secondary: 'إبقاء الموقع متوقفًا' },
-    'notifications-denied': { tone: 'info', icon: 'bell', title: 'الإشعارات متوقفة', copy: 'يمكنك تفعيلها لاحقًا من إعدادات الجهاز. ستبقى الوظائف الأساسية متاحة دون إشعارات فورية.', meta: 'لا نعرض إذنًا مقبولًا قبل أن يوافق المستخدم فعليًا.', primary: 'المتابعة بدون إشعارات', action: 'resolve', secondary: 'العودة إلى الأذونات' },
-    'media-denied': { tone: 'warm', icon: 'image', title: 'الوصول للصور غير مسموح', copy: 'يمكنك تعديل بياناتك أو متابعة الحقول النصية الآن، ثم السماح بالصور عند الحاجة الفعلية.', meta: 'لا نطلب الكاميرا أو الصور قبل إجراء يحتاجهما.', primary: 'المتابعة بدون صور', action: 'resolve', secondary: 'العودة إلى الأذونات' },
-    unauthorized: { tone: 'error', icon: 'lock', title: 'هذه البيانات ليست ضمن صلاحيتك', copy: 'لن نعرض أي محتوى محمي. سجّل الدخول أو استخدم الصفة المصرّح لها للوصول.', meta: 'التحقق الحقيقي يتم على الخادم في كل طلب، وليس بإخفاء الواجهة فقط.', primary: 'تسجيل الدخول', action: 'login', secondary: 'العودة إلى الأذونات' },
-    'role-unavailable': { tone: 'warm', icon: 'user', title: 'هذه المساحة تحتاج صفة مقبولة', copy: 'ابدأ كزبون، أو راجع حالة طلب صفة التاجر/المورّد من حسابك قبل محاولة فتح هذه المساحة.', meta: 'لا تتغير الصفة من الواجهة وحدها قبل قبول الإدارة.', primary: 'فتح حسابي', action: 'account', secondary: 'العودة إلى الأذونات' },
-    'account-rejected': { tone: 'error', icon: 'alert', title: 'لم تُقبل الصفة بعد', copy: 'راجع سبب الرفض الذي أرسلته الإدارة، ثم أعد التقديم عندما تكتمل المستندات المطلوبة.', meta: 'تبقى بيانات الحساب محفوظة ضمن حدود الاحتفاظ المعتمدة، ولا تظهر الصفة كمفعّلة.', primary: 'العودة إلى حسابي', action: 'account', secondary: 'العودة إلى الأذونات' }
+    'location-denied': { tone:'warm', icon:'pin', title:'الموقع غير مسموح', copy:'يمكنك اختيار المحافظة والمنطقة دون مشاركة موقع جهازك.', primary:'اختيار المنطقة يدويًا', action:'resolve', secondary:'إبقاء الموقع متوقفًا' },
+    'notifications-denied': { tone:'info', icon:'bell', title:'الإشعارات متوقفة', copy:'يمكنك متابعة طلباتك داخل التطبيق وتفعيل التنبيهات لاحقًا من إعدادات الجهاز.', primary:'المتابعة بدون إشعارات', action:'resolve', secondary:'العودة إلى الأذونات' },
+    'media-denied': { tone:'warm', icon:'image', title:'الوصول للصور غير مسموح', copy:'أكمل الحقول المتاحة الآن. لإرفاق صورة مطلوبة، اسمح بالوصول من إعدادات الجهاز.', primary:'المتابعة بدون صور', action:'resolve', secondary:'العودة إلى الأذونات' },
+    unauthorized: { tone:'error', icon:'lock', title:'سجّل الدخول للمتابعة', copy:'هذه المساحة خاصة بصاحب الحساب. يمكنك أيضًا متابعة التصفح كضيف.', primary:'تسجيل الدخول', action:'login', secondary:'متابعة التصفح' },
+    'role-unavailable': { tone:'warm', icon:'user', title:'المساحة غير متاحة', copy:`تحقق من اختيار الحساب والصفة المخوّلين للوصول إلى مساحة ${space}.`, primary:'فتح حسابي', action:'account', secondary:'متابعة التصفح' },
+    'account-rejected': { tone:'error', icon:'alert', title:`لم يُقبل طلب ${roleName}`, copy:reason, primary:`مراجعة طلب ${roleName}`, action:'reapply', secondary:'العودة إلى حسابي' }
   };
   const permissionPanel = key => {
     const item = permissionState[key];
@@ -77,40 +97,38 @@
         <span class="system-state-icon">${icons[item.icon]}</span>
         <h2 id="system-state-title">${item.title}</h2>
         <p>${item.copy}</p>
-        <p class="system-state-panel__meta">${item.meta}</p>
-        <div class="system-state-panel__actions">${primary(item.primary, item.action, false, item.action === 'login' ? 'user' : '')}${secondary(item.secondary, 'back-default')}</div>
+        <div class="system-state-panel__actions">${primary(item.primary, item.action, false, item.action === 'login' ? 'user' : '')}${secondary(item.secondary, key==='account-rejected'?'account':['role-unavailable','unauthorized'].includes(key)?'back-home':'back-default')}</div>
       </section>
     </div>`;
   };
   const permissionsDefault = () => `${topbar()}<div class="system-content">
     ${inlineNotice(noticeText)}
-    <section class="system-intro" aria-labelledby="permission-title"><h2 id="permission-title">أذونات واضحة، وبياناتك بحدود دورك.</h2><p>التصفح الأساسي لا يحتاج إذنًا. نطلب الوصول فقط عندما تضيفه لقيمة واضحة، ونترك لك البديل إذا رفضته.</p></section>
+    <section class="system-intro" aria-labelledby="permission-title"><h2 id="permission-title">أذونات واضحة، وبياناتك بحدود دورك.</h2><p>التصفح الأساسي لا يحتاج إذنًا. يمكنك متابعة التصفح حتى لو رفضت الوصول.</p></section>
     <section class="system-permission-list" aria-label="أذونات Spary">${permissionRows.map(item => `<button class="system-permission-row" type="button" data-action="permission" data-state="${item.state}"><span class="system-permission-row__icon">${icons[item.icon]}</span><span class="system-permission-row__copy"><b>${item.title}</b><span>${item.copy}</span></span><span class="system-permission-row__status">${item.status}</span><span class="system-permission-row__chevron">${icons.chev}</span></button>`).join('')}</section>
     <aside class="system-privacy-note">${icons.shield}<span><b>الخصوصية افتراضية.</b> الزبون لا يرى بيانات المورّد، والتاجر لا يرى رقم الزبون أو عنوانه التفصيلي خارج تدفق التوصيل المصرّح.</span></aside>
   </div>`;
 
   const runtimeStates = {
-    default: { tone: 'good', icon: 'check', title: 'كل شيء يعمل كما يجب', copy: 'المحتوى جاهز، ولا يوجد إجراء معلّق يحتاج انتباهك الآن.', meta: 'هذه هي الحالة الأساسية عندما تكتمل الاستجابة وتبقى البيانات قابلة للاستخدام.', primary: 'متابعة', action: 'back-home', secondary: '' },
-    empty: { tone: 'quiet', icon: 'inbox', title: 'لا يوجد شيء هنا بعد', copy: 'لم تصل بيانات لهذا السياق حتى الآن. جرّب تغيير الفلتر أو عد إلى المكان الذي بدأت منه.', meta: 'الفراغ ليس خطأ؛ يجب أن يشرح السبب ويقترح الخطوة التالية.', primary: 'العودة للرئيسية', action: 'back-home', secondary: '' },
-    error: { tone: 'error', icon: 'alert', title: 'صار خلل مؤقت', copy: 'لم نتمكن من إكمال العملية. حاول مرة ثانية، أو عد إلى الصفحة السابقة إذا استمر الخلل.', meta: 'لا نعرض نجاحًا قبل استجابة موثوقة، ولا نمسح مدخلاتك بسبب الخطأ.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للرئيسية' },
-    offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'تحقق من الإنترنت وحاول مرة ثانية. نحافظ على السياق المحلي بدل عرض صفحة فارغة.', meta: 'عند توفر نسخة موثوقة، تبقى ظاهرة مع تنبيه الانقطاع.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للرئيسية', cached: true },
-    retrying: { tone: 'info', icon: 'retry', title: 'نحاول مرة ثانية', copy: 'لا تضغط الزر مرة أخرى. ننتظر نتيجة المحاولة الحالية ثم نحدّث الحالة بوضوح.', meta: 'التكرار الآمن يمنع إنشاء عمليات مكررة أو رسائل نجاح زائفة.', primary: 'جارٍ المحاولة…', action: 'retry', disabled: true, secondary: '' },
-    maintenance: { tone: 'warm', icon: 'wrench', title: 'نرجع قريبًا', copy: 'الخدمة تحت صيانة مجدولة. بياناتك محفوظة، ويمكنك العودة لاحقًا دون تكرار الإجراء.', meta: 'يجب أن تكون الصيانة معلنة، مع إبقاء طريق رجوع واضح.', primary: 'العودة للرئيسية', action: 'back-home', secondary: '' },
-    success: { tone: 'good', icon: 'check', title: 'تم الحفظ بنجاح', copy: 'اكتملت العملية، وهذه هي الخطوة التالية المقترحة بدل تركك أمام رسالة مؤقتة فقط.', meta: 'النجاح يؤكد النتيجة ويقود إلى الإجراء المفيد التالي.', primary: 'متابعة', action: 'back-home', secondary: '' },
-    notice: { tone: 'info', icon: 'info', title: 'في تحديث جديد', copy: 'وصلت معلومة مهمة ويمكنك مراجعتها الآن، دون تعطيل بقية استخدامك للتطبيق.', meta: 'الإشعار المؤقت لا يحمل وحده خطأً أمنيًا أو نتيجة حرجة.', primary: 'فهمت', action: 'dismiss', secondary: '' },
-    integration: { tone: 'error', icon: 'alert', title: 'الخدمة الخارجية لا تستجيب', copy: 'تعطّل مزوّد خارجي مؤقتًا. نحتفظ بالسياق ولا نغيّر حالة طلبك قبل تأكيد المصدر.', meta: 'الحالة غير المعروفة تُسجّل وتُرفع للجهة المسؤولة بدل تخمين نتيجة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للرئيسية' }
+    default: {tone:'good',icon:'check',title:'أنت جاهز للمتابعة',copy:'يمكنك العودة إلى الرئيسية.',primary:'متابعة',action:'back-home'},
+    empty: {tone:'quiet',icon:'inbox',title:'لا توجد نتائج',copy:'جرّب تغيير الفلتر أو عد إلى الصفحة السابقة.',primary:'العودة للرئيسية',action:'back-home'},
+    error: {tone:'error',icon:'alert',title:'تعذّر تحميل الصفحة',copy:'حاول مرة ثانية، أو عد إلى الرئيسية إذا استمر الخلل.',primary:'إعادة المحاولة',action:'retry',secondary:'العودة للرئيسية'},
+    offline: {tone:'warm',icon:'wifi',title:'أنت غير متصل الآن',copy:'تحقّق من الاتصال ثم أعد المحاولة.',primary:'إعادة المحاولة',action:'retry',secondary:'العودة للرئيسية'},
+    retrying: {tone:'info',icon:'retry',title:'نحاول مرة ثانية',copy:'ننتظر النتيجة…',primary:'جارٍ المحاولة…',action:'retry',disabled:true},
+    maintenance: {tone:'warm',icon:'wrench',title:'نرجع قريبًا',copy:'الخدمة تحت الصيانة. حاول مجددًا لاحقًا.',primary:'العودة للرئيسية',action:'back-home'},
+    success: {tone:'good',icon:'check',title:'تم الحفظ بنجاح',copy:'يمكنك العودة إلى الرئيسية.',primary:'متابعة',action:'back-home'},
+    notice: {tone:'info',icon:'info',title:'هناك تحديث جديد',copy:'يمكنك الآن مراجعة آخر التحديثات في إشعاراتك.'},
+    integration: {tone:'error',icon:'alert',title:'تعذّر التأكد من حالة طلبك',copy:'لم يصل تأكيد بعد. نتحقّق من الحالة فقط دون إرسال طلب جديد.',primary:'تحقّق مجددًا',action:'retry',secondary:'العودة للرئيسية'}
   };
+  let retried=false;
   const runtimePanel = key => {
     const item = runtimeStates[key] || runtimeStates.default;
-    const cachedSlot = item.cached ? `<div class="system-cached-slot" aria-label="نسخة محفوظة أثناء الانقطاع"><span class="system-cached-slot__label">آخر نسخة موثوقة</span><span class="system-cached-slot__copy"><b>السياق المحلي محفوظ</b><span>تظهر البيانات المؤكدة هنا حتى يعود الاتصال.</span></span></div>` : '';
     return `${topbar()}<div class="system-content">
       ${inlineNotice(noticeText)}
       <section class="system-state-panel system-state-panel--${item.tone}" role="${item.tone === 'error' ? 'alert' : 'status'}" aria-labelledby="system-state-title" ${item.disabled ? 'aria-busy="true"' : ''}>
         <span class="system-state-icon">${icons[item.icon]}</span>
         <h2 id="system-state-title">${item.title}</h2>
         <p>${item.copy}</p>
-        <p class="system-state-panel__meta">${item.meta}</p>
-        ${cachedSlot}
+        ${retried && ['integration','offline','error'].includes(key)?'<p class="system-state-panel__meta" role="status">ما زال التعذّر قائمًا. حاول مجددًا لاحقًا.</p>':''}
         <div class="system-state-panel__actions">${primary(item.primary, item.action, item.disabled, item.action === 'retry' ? 'retry' : '')}${item.secondary ? secondary(item.secondary, item.secondary === 'العودة للرئيسية' ? 'back-home' : 'dismiss') : ''}</div>
       </section>
     </div>`;
@@ -130,7 +148,8 @@
     const focusState = active?.dataset?.state;
     const announcement = stateAnnouncement || (state === 'loading' ? 'جارٍ التحميل' : '');
     let surface;
-    if (system === 'permissions') surface = state === 'default' || !permissionState[state] ? permissionsDefault() : permissionPanel(state);
+    if (system==='permissions' && state==='manual') surface=areaPicker();
+    else if (system === 'permissions') surface = state === 'default' || !permissionState[state] ? permissionsDefault() : permissionPanel(state);
     else if (state === 'loading') surface = loadingView();
     else if (state === 'notice') surface = noticeView();
     else surface = runtimePanel(state);
@@ -152,26 +171,64 @@
     stateAnnouncement = '';
   };
 
-  const navigate = (route, fallback, result = null) => {
-    const target = window.parent !== window ? window.parent : window;
-    target.dispatchEvent(new CustomEvent('spary:navigate', { detail: { route, result } }));
-    if (target === window) window.location.assign(fallback);
-  };
-
-  app.addEventListener('click', event => {
-    const target = event.target.closest('[data-action]');
-    if (!target) return;
-    const action = target.dataset.action;
-    if (action === 'permission') { state = target.dataset.state || 'default'; stateAnnouncement = permissionState[state]?.title || 'حالة الإذن'; noticeText = ''; render(); }
-    if (action === 'back-default') { state = 'default'; stateAnnouncement = 'قائمة الأذونات'; noticeText = ''; render(); }
-    if (action === 'resolve') { state = 'default'; stateAnnouncement = 'سنكمل بالطريقة اليدوية دون طلب هذا الإذن الآن.'; noticeText = 'سنكمل بالطريقة اليدوية دون طلب هذا الإذن الآن.'; render(); }
-    if (action === 'login') navigate('/auth/phone', '../SH-02-auth/index.html', { returnTo: '/system/permissions' });
-    if (action === 'account') navigate('/account', '../SH-05-account/index.html?state=logged');
-    if (action === 'retry') { state = 'retrying'; stateAnnouncement = 'جارٍ إعادة المحاولة'; noticeText = ''; render(); window.setTimeout(() => { state = 'default'; stateAnnouncement = 'اكتملت إعادة المحاولة'; noticeText = 'رجعت الحالة الأساسية للمعاينة بعد نجاح إعادة المحاولة.'; render(); }, 650); }
-    if (action === 'dismiss') { state = 'default'; stateAnnouncement = 'تم إخفاء الإشعار المؤقت.'; noticeText = ''; render(); }
-    if (action === 'back-home') { if (params.get('from')) { window.history.back(); return; } navigate('/', '../../index.html'); }
-    if (action === 'back') { if (params.get('from')) { window.history.back(); return; } navigate('/', '../index.html'); }
+  const navigate = path=>location.assign(SparyRoleContext.link(path));
+  const account=()=>navigate('../SH-05-account/index.html');
+  function home(){
+    const persona=SparyRoleContext.resolve(params.get('persona'));
+    const mode=persona==='guest'?'guest':'customer';
+    navigate('../../index.html?screen=home&frame=1&persona='+persona+'&mode='+mode);
+  }
+  function show(next,message=''){
+    state=next;
+    noticeText=message;
+    stateAnnouncement=message||permissionState[state]?.title||runtimeStates[state]?.title||'';
+    render();
+  }
+  app.addEventListener('change',event=>{
+    if(event.target.name==='governorate'){
+      governorate=event.target.value;area='';render();
+      app.querySelector('[name="'+(governorate?'area':'governorate')+'"]').focus();
+    }else if(event.target.name==='area'){
+      area=event.target.value;
+      app.querySelector('[data-action="confirm-area"]').disabled=!area;
+    }
   });
-
-  render();
+  const retry=()=>{
+    if(state==='retrying')return;
+    const previous=state;
+    show('retrying');
+    window.setTimeout(()=>{
+      if(state!=='retrying')return;
+      retried=true;
+      if(previous!=='integration' && navigator.onLine && params.get('retry')==='success')show('default','عاد الاتصال. يمكنك المتابعة.');
+      else show(previous);
+      app.querySelector('[data-action=retry], [data-action=back-home]')?.focus();
+    },650);
+  };
+  app.addEventListener('click',e=>{
+    const button=e.target.closest('[data-action]');
+    if(!button || button.disabled)return;
+    switch(button.dataset.action){
+      case 'permission':return show(button.dataset.state);
+      case 'back-default':case 'dismiss':return show('default');
+      case 'resolve':
+        if(state==='location-denied'){show('manual');app.querySelector('[name=governorate]').focus();return;}
+        if(params.get('from') && params.get('from')!=='root-review' && history.length>1)return history.back();
+        return show('default',state==='media-denied'?'لم تُرفق صورة. يمكنك متابعة الحقول المتاحة.':'ستبقى الإشعارات متوقفة.');
+      case 'confirm-area':
+        if(!areas[governorate]?.includes(area))return;
+        return show('default','المنطقة المختارة يدويًا · '+governorate+'، '+area);
+      case 'reapply':return navigate('../'+application+'/index.html?state=rejected&rejected='+rejected);
+      case 'account':return account();
+      case 'login':return navigate('../SH-02-auth/index.html?returnTo=account');
+      case 'retry':return retry();
+      case 'back':
+        if(state==='manual')return show('location-denied');
+        if(params.get('from') && params.get('from')!=='root-review' && history.length>1)return history.back();
+        if(system==='permissions' && permissionState[state] && !params.get('space'))return show('default');
+        return home();
+      case 'back-home':return home();
+    }
+  });
+  if(state==='retrying'){state='error';retry();}else render();
 })();

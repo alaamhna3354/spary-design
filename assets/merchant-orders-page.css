@@ -1,7 +1,11 @@
 /* MER-07 — merchant response queue.
    Mobile-first, tuned to Spary Design Tokens and approved visual rhythm.
    Operate mode: urgency is visible, privacy is explicit, thumb-friendly touch targets. */
-
+.mo-return{display:grid;gap:6px;margin:12px;padding:12px;background:#f3f6eb;border:1px solid #dfe6cf;border-radius:14px;font-size:12px;line-height:1.75}
+.mo-return small{font-size:11px;color:#4b5e54}
+.mo-return>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:3px}
+.mo-return button,.mo-buyer-rating{min-height:44px;font-size:12px}
+.mo-buyer-rating{margin:0 12px 12px;width:calc(100% - 24px)}
 .merchant-orders-header{
   position:sticky;
   top:0;
@@ -366,29 +370,16 @@
 .merchant-order-status--rating{background:#fff8e6;color:#8a6521}
 
 /* Customer Privacy Strip */
+.st-first-run__copy.merchant-order-next{flex:1}
 .merchant-order-customer{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
   padding:12px 16px;
   border-bottom:1px solid var(--sp-color-line);
 }
-.merchant-order-customer>div{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.merchant-order-customer__avatar{
-  width:40px;
-  height:40px;
-  display:grid;
-  place-items:center;
-  border-radius:var(--sp-radius-md);
-  background:var(--sp-color-soft-surface);
-  color:var(--sp-color-signal-ink);
-  font-size:15px;
-  font-weight:700;
+.merchant-customer-label{
+  display:block;
+  min-width:0;
+  text-align:start;
+  overflow-wrap:anywhere;
 }
 .merchant-order-customer b{
   display:block;
@@ -494,10 +485,100 @@
   font-size:11px;
 }
 .merchant-order-deadline>strong{
+  flex:none;
+  white-space:nowrap;
   font:700 20px/1 var(--sp-font-family-numeric);
   letter-spacing:1px;
   direction:ltr;
 }
+
+/* Processed order result */
+.merchant-order-result{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  margin:0 16px 14px;
+  padding:12px 14px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-soft-surface);
+  color:var(--sp-color-text);
+}
+.merchant-order-result__icon{
+  display:grid;
+  width:30px;
+  height:30px;
+  flex:none;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(216,255,88,.24);
+  color:var(--sp-color-brand-charcoal);
+}
+.merchant-order-result__copy{
+  display:grid;
+  min-width:0;
+  gap:3px;
+}
+.merchant-order-result__copy b{
+  color:var(--sp-color-text);
+  font-size:12px;
+  font-weight:800;
+  line-height:1.45;
+}
+.merchant-order-result__copy small{
+  color:var(--sp-color-muted);
+  font-size:11px;
+  line-height:1.65;
+}
+.merchant-order-result--sorry,
+.merchant-order-result--refused{
+  border-color:#f0d1cb;
+  background:#fff8f6;
+}
+.merchant-order-result--sorry .merchant-order-result__icon,
+.merchant-order-result--refused .merchant-order-result__icon{
+  background:#fff0ed;
+  color:var(--sp-color-error);
+}
+.merchant-order-result--late{
+  border-color:#edd9bc;
+  background:#fffaf1;
+}
+.merchant-order-result--late .merchant-order-result__icon{
+  background:#fff1d9;
+  color:var(--sp-color-warm);
+}
+
+/* Two-minute undo window after the merchant confirms availability or apologizes. */
+.merchant-order-undo{
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:8px;
+  margin:0 16px 14px;
+  padding:10px 12px;
+  border:1px solid var(--sp-color-line);
+  border-radius:var(--sp-radius-md);
+  background:var(--sp-color-surface);
+}
+.merchant-order-undo__icon{
+  display:grid;
+  width:30px;
+  height:30px;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(216,255,88,.2);
+  color:var(--sp-color-brand-charcoal);
+}
+.merchant-order-undo__copy{display:grid;min-width:0;gap:2px}
+.merchant-order-undo__copy b{color:var(--sp-color-text);font-size:11px;line-height:1.45}
+.merchant-order-undo__copy small{color:var(--sp-color-muted);font-size:9px;line-height:1.55}
+.merchant-order-undo>strong{font:700 16px/1 var(--sp-font-family-numeric);color:var(--sp-color-brand-charcoal);direction:ltr;letter-spacing:.5px}
+.merchant-order-undo button{min-height:36px;padding-inline:10px;font-size:10px}
+.merchant-order-undo--active{border-color:color-mix(in srgb,var(--sp-color-signal-lime) 55%,var(--sp-color-line));background:color-mix(in srgb,var(--sp-color-signal-lime) 10%,var(--sp-color-surface))}
+.merchant-order-undo--expired{border-color:#edd9bc;background:#fffaf1}
+.merchant-order-undo--expired .merchant-order-undo__icon{background:#fff1d9;color:var(--sp-color-warm)}
+.merchant-order-undo--expired>strong{color:var(--sp-color-warm);font-size:10px;letter-spacing:0}
 
 /* Decision Action Buttons (Confirm / Apologize) */
 .merchant-order-actions{
@@ -539,6 +620,73 @@
   border:1px solid #f6cfc7;
 }
 .merchant-order-actions--single{grid-template-columns:1fr}
+
+/* Decision confirmation dialog */
+.merchant-orders-confirm-backdrop{
+  position:fixed;
+  z-index:20;
+  inset:0;
+  background:rgba(7,19,24,.5);
+  backdrop-filter:blur(2px);
+}
+.merchant-orders-confirm{
+  position:fixed;
+  z-index:21;
+  top:50%;
+  left:50%;
+  width:min(calc(100% - 32px),350px);
+  transform:translate(-50%,-50%);
+  padding:20px 17px 17px;
+  border:1px solid var(--sp-color-line);
+  border-radius:22px;
+  background:var(--sp-color-surface);
+  box-shadow:0 18px 45px rgba(16,40,32,.22);
+  text-align:right;
+}
+.merchant-orders-confirm__icon{
+  display:grid;
+  width:42px;
+  height:42px;
+  place-items:center;
+  border-radius:14px;
+  background:rgba(216,255,88,.22);
+  color:var(--sp-color-brand-charcoal);
+}
+.merchant-orders-confirm__icon--danger{
+  background:#fff0ed;
+  color:var(--sp-color-error);
+}
+.merchant-orders-confirm__eyebrow{
+  display:block;
+  margin-top:14px;
+  color:var(--sp-color-muted);
+  font-size:10px;
+  font-weight:700;
+}
+.merchant-orders-confirm h2{
+  margin:4px 0 7px;
+  color:var(--sp-color-text);
+  font-size:18px;
+  line-height:1.45;
+}
+.merchant-orders-confirm p{
+  margin:0;
+  color:var(--sp-color-muted);
+  font-size:12px;
+  line-height:1.7;
+}
+.merchant-orders-confirm__actions{
+  display:grid;
+  grid-template-columns:1fr 1.25fr;
+  gap:8px;
+  margin-top:18px;
+}
+.merchant-orders-confirm__actions button{
+  min-width:0;
+  min-height:46px;
+  padding-inline:8px;
+  font-size:11px;
+}
 
 /* Rating Sub-widget */
 .merchant-order-rating{
@@ -625,7 +773,46 @@
   .merchant-orders-route-switcher button small{font-size:9px}
   .merchant-order-actions{grid-template-columns:1fr;gap:8px}
   .merchant-orders-primary,.merchant-orders-secondary,.merchant-orders-danger{min-height:48px}
+  .merchant-order-undo{grid-template-columns:30px minmax(0,1fr) auto;}
+  .merchant-order-undo button{grid-column:2 / -1;width:100%;}
 }
 @media(prefers-reduced-motion:reduce){
   .merchant-orders-hero:after{display:none}
 }
+.merchant-orders-header button,.merchant-orders-header .icon-btn,.merchant-orders-page button,
+.merchant-orders-filters button,.mo-dialog button {min-width:44px;min-height:44px}
+.merchant-orders-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.merchant-orders-filters button{padding-inline:3px;justify-content:center;gap:4px}
+@media(max-width:375px){
+  .merchant-orders-filters button{flex-direction:column;white-space:normal;font-size:11px;line-height:1.55;border-radius:14px}
+}
+.mo-shop,.mo-sub,.mo-item {display:flex;align-items:center;gap:8px}
+.mo-shop{font-size:13px;font-weight:700}
+.mo-ref{display:block;color:#495c53;line-height:1.75;font-weight:500}
+.mo-row,.mo-dialog,.mo-dialog * {overflow-wrap:anywhere;box-sizing:border-box}
+.mo-row .merchant-order-card__head {flex-wrap:wrap;padding:12px;font-size:13px}
+.mo-row .merchant-order-part {padding:12px;gap:10px;border-bottom:1px solid var(--sp-color-line)}
+.mo-row .merchant-order-part__media{width:62px;height:62px}
+.mo-row .merchant-order-part b {font-size:14px;line-height:1.65}
+.mo-row .merchant-order-part small{line-height:1.7}
+.mo-sub {padding:10px 14px;justify-content:space-between;flex-wrap:wrap;font-size:13px}
+.mo-controls {grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.mo-controls button{font-size:12px;padding-inline:6px}
+.mo-controls button:first-child{grid-column:1/-1}
+.mo-outcome,.mo-impact {margin:0 12px 12px;padding:12px;border-radius:12px;background:#f1f5ef;font-size:12px;line-height:1.8}
+.mo-outcome small,.mo-item small{display:block;color:#4e625b;font-size:11px}
+.mo-dialog{inset:0;margin:auto;width:min(390px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:22px;background:white;color:#142624;font:inherit;overscroll-behavior:contain}
+.mo-dialog::backdrop{background:#08191bb8}
+.mo-dialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:18px;font-size:13px;line-height:1.75}
+.mo-dialog .mo-sub{padding:0;color:#4b6358}
+.mo-dialog h2{font-size:18px;margin:0;line-height:1.6}
+.mo-dialog p{margin:0;color:#42544f}
+.mo-dialog input,.mo-dialog textarea{display:block;margin-top:5px;padding:8px 10px;width:100%;font:inherit;min-height:44px;border:1px solid #95a49e;border-radius:10px;background:#fff;color:inherit}
+.mo-dialog input{width:80px;text-align:center;font-size:16px}
+.mo-dialog input:focus,.mo-dialog textarea:focus{outline:2px solid #386558}
+.mo-dialog .mo-item{justify-content:space-between;border-top:1px solid #dce4df;padding-top:10px}
+.mo-dialog .mo-impact{margin:0}
+.mo-dialog .mo-impact bdi,.mo-item small bdi{white-space:nowrap}
+.mo-dialog [role=alert]{color:#872617;background:#fff1ed;padding:10px;border-radius:12px}
+.mo-dialog button{width:100%;font:inherit;font-weight:700}
+.mo-dialog button:disabled,.mo-controls button:disabled{opacity:.6;cursor:default}

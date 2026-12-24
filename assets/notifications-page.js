@@ -3,33 +3,19 @@
   if (!app) return;
 
   const params = new URLSearchParams(location.search);
-  const initialState = params.get('state') || 'default';
-  const requestedRole = params.get('role') || 'customer';
-  const validRoles = ['customer', 'merchant', 'supplier', 'provider'];
-  const personaRoleSets = {
-    customer: ['customer'],
-    'customer-merchant': ['customer', 'merchant'],
-    'customer-merchant-supplier': ['customer', 'merchant', 'supplier'],
-    'customer-supplier': ['customer', 'supplier'],
-    'customer-provider': ['customer', 'provider']
-  };
-  const requestedPersona = params.get('persona');
-  const roleSetParam = params.get('roles');
-  const parsedRoles = roleSetParam && roleSetParam !== 'multi'
-    ? roleSetParam.split(',').filter(roleId => validRoles.includes(roleId))
-    : [];
-  const inferredRoles = personaRoleSets[requestedPersona]
-    || (roleSetParam === 'multi'
-      ? (requestedRole === 'supplier' ? ['customer', 'merchant', 'supplier'] : ['customer', 'merchant'])
-      : requestedRole === 'merchant'
-        ? ['customer', 'merchant']
-        : requestedRole === 'supplier'
-          ? ['customer', 'supplier']
-          : requestedRole === 'provider'
-            ? ['customer', 'provider']
-            : ['customer']);
-  const availableRoles = [...new Set([...(parsedRoles.length ? parsedRoles : inferredRoles), requestedRole].filter(roleId => validRoles.includes(roleId)))];
-  const initialRole = availableRoles.includes(requestedRole) ? requestedRole : availableRoles[0] || 'customer';
+  const store=window.sparyNotifications;
+  const requestedRole=params.get('role') || params.get('mode') || 'customer';
+  const fallback=params.get('roles')==='multi'?'customer-merchant-supplier':params.get('roles')?.replaceAll(',','-') ||
+    (requestedRole==='customer'?'customer':'customer-'+requestedRole);
+  const persona=SparyRoleContext.resolve(params.has('persona')?params.get('persona'):fallback);
+  const scope=SparyRoleContext.namespace();
+  const availableRoles=persona==='customer-merchant' ? ['merchant'] : SparyRoleContext.capabilitiesFor(persona);
+  const initialRole=availableRoles.includes(requestedRole)?requestedRole:availableRoles[0] || 'customer';
+  const initialState=persona==='guest' || params.get('state')==='guest' || params.get('persona')==='guest' || params.getAll('persona').length>1 ? 'guest':params.get('state') || 'default';
+  const fromBell=params.get('from')==='bell';
+  const offline=()=>initialState==='offline' || !navigator.onLine;
+  let revoked=false;
+  const active=()=>!revoked && initialState!=='guest' && SparyRoleContext.resolve(persona)===persona && scope===SparyRoleContext.namespace();
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[character]));
@@ -60,58 +46,47 @@
     <symbol id="notification-i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>`;
 
-  const data = {
-    customer: [
-      { id: 'order-received', type: 'orders', icon: 'order', title: 'استلمنا طلبك', copy: 'طلب رقم 1042 بانتظار تأكيد التاجر.', time: 'منذ 18 دقيقة', unread: true },
-      { id: 'merchant-confirmed', type: 'orders', icon: 'check', title: 'التاجر أكّد القطعة', copy: 'النشامى لقطع الكوري أكّد توفر فحمات بريك لطلبك.', time: 'منذ ساعة', unread: true },
-      { id: 'out-for-delivery', type: 'orders', icon: 'truck', title: 'طلبك خرج مع شركة التوصيل', copy: 'صار طلبك بالطريق إلى عمّان — الجبيهة.', time: 'أمس', unread: true },
-      { id: 'offer', type: 'offers', icon: 'tag', title: 'خصم جديد قريب منك', copy: 'عرض سارٍ على مساعدات هيونداي من متجر النشامى.', time: 'أمس', unread: false },
-      { id: 'support', type: 'account', icon: 'user', title: 'ردّ الإدارة على شكواك', copy: 'صار عندك رد جديد ضمن متابعة الشكوى.', time: 'قبل يومين', unread: false }
-    ],
-    merchant: [
-      { id: 'new-order', type: 'orders', icon: 'order', title: 'طلب جديد — بانتظار ردّك', copy: 'طلب رقم 1042 يحتاج تأكيد توفر القطعة خلال وقت العمل.', time: 'منذ 10 دقائق', unread: true },
-      { id: 'order-reminder', type: 'orders', icon: 'bell', title: 'تذكير: طلب ينتظر ردّك', copy: 'بقي وقت قصير قبل انتهاء مهلة الرد على الطلب.', time: 'منذ دقيقة', unread: true },
-      { id: 'offer-ended', type: 'offers', icon: 'tag', title: 'انتهى عرض قطعة', copy: 'يمكنك مراجعة عروض متجرك وإنشاء عرض جديد من مساحة التاجر.', time: 'أمس', unread: false },
-      { id: 'merchant-account', type: 'account', icon: 'user', title: 'تم تحديث بيانات متجرك', copy: 'يمكنك مراجعة حالة القطع والعروض المنشورة من مساحة التاجر.', time: 'قبل يومين', unread: false }
-    ],
-    supplier: [
-      { id: 'supply-request', type: 'orders', icon: 'order', title: 'طلب توريد جديد', copy: 'طلب رقم 1042 من متجر النشامى بانتظار مراجعتك.', time: 'منذ 12 دقيقة', unread: true },
-      { id: 'catalog-updated', type: 'account', icon: 'tag', title: 'تم تحديث كتالوجك', copy: 'تأكد من ظهور القطع وشرائح سعر الجملة كما تريد.', time: 'منذ ساعة', unread: true },
-      { id: 'courier-pickup', type: 'orders', icon: 'truck', title: 'موعد تسليم لشركة التوصيل', copy: 'هناك طلب جاهز لتسليمه عبر شركة التوصيل الموجودة في التطبيق.', time: 'أمس', unread: false },
-      { id: 'supplier-review', type: 'account', icon: 'user', title: 'تحديث على طلب صفة المورد', copy: 'يمكنك مراجعة حالة الطلب من حسابك.', time: 'قبل يومين', unread: false }
-    ],
-    provider: [
-      { id: 'listing-review', type: 'account', icon: 'check', title: 'تمت مراجعة إعلان خدمتك', copy: 'إعلانك ظاهر ضمن دليل الخدمات بعد اعتماد المراجعة.', time: 'منذ 20 دقيقة', unread: true },
-      { id: 'booking-request', type: 'orders', icon: 'order', title: 'تحديث على طلب خدمة', copy: 'راجع آخر تحديث ضمن مساحة مزود الخدمة.', time: 'منذ ساعة', unread: true },
-      { id: 'provider-offer', type: 'offers', icon: 'tag', title: 'تحديث في ظهور إعلانك', copy: 'راجع حالة ظهور إعلان الخدمة من مساحتك.', time: 'أمس', unread: false }
-    ]
-  };
   const roleInfo = {
     customer: { accountLabel: 'حساب الزبون', spaceLabel: 'حساب الزبون', copy: 'تحديثات طلباتك وما يهمك على Spary.' },
     merchant: { accountLabel: 'حساب التاجر', spaceLabel: 'مساحة التاجر', copy: 'إشعارات متجرك ونشاطك' },
     supplier: { accountLabel: 'حساب المورد', spaceLabel: 'مساحة المورد', copy: 'إشعارات طلبات التوريد وكتالوجك' },
     provider: { accountLabel: 'حساب مزود الخدمة', spaceLabel: 'مساحة مزود الخدمة', copy: 'إشعارات إعلانات خدماتك واشتراكك' }
   };
-  const createNotifications = currentRole => (initialState === 'empty' ? [] : (data[currentRole] || data.customer).map(item => ({ ...item, unread: initialState === 'all-read' ? false : item.unread })));
-  const roleBuckets = Object.fromEntries(availableRoles.map(roleId => [roleId, createNotifications(roleId)]));
-  const state = {
-    view: initialState === 'settings' || initialState === 'save-error' ? 'settings' : initialState,
-    activeRole: initialRole,
-    roleBuckets,
-    notifications: roleBuckets[initialRole] || [],
-    roleMenuOpen: false,
-    category: 'all',
-    announcement: '',
-    notice: initialState === 'success' ? 'تم تحديث تفضيلات الإشعارات في المعاينة.' : '',
-    saveError: initialState === 'save-error',
-    saving: false,
-    prefs: { push: true, browser: true, sms: true, orders: true, offers: true, account: true }
+  const state={
+    view:['settings','save-error'].includes(initialState)?'settings':initialState,
+    activeRole:initialRole,roleBuckets:{},notifications:[],roleMenuOpen:false,
+    category:history.state?.noticeTab||'all',announcement:'',notice:'',
+    saveError:initialState==='save-error',simulateError:initialState==='save-error',
+    saving:false,draft:false,prefs:{},unavailable:false
   };
-
+  function refresh(){
+    if(!active()){
+      state.view='guest';state.notifications=[];state.roleBuckets={};state.prefs={};return;
+    }
+    try{
+      const buckets={};
+      for(const role of availableRoles) {
+        buckets[role]=initialState==='empty'?[]:store.list(persona,role);
+        if(initialState==='all-read')buckets[role].forEach(row=>row.unread=false);
+      }
+      state.roleBuckets=buckets;
+      state.notifications=buckets[state.activeRole]||[];
+      state.unavailable=false;
+    }catch{state.unavailable=true;}
+    if(!['settings','loading','error'].includes(state.view)){
+      state.view=offline()?'offline':state.unavailable?'error':'default';
+    }
+  }
+  function loadPrefs(){
+    try{Object.assign(state,store.channels(persona,state.activeRole));}
+    catch{state.saveError=true;}
+  }
+  refresh();
+  if(state.view==='settings')loadPrefs();
   const currentRoleInfo = () => roleInfo[state.activeRole] || roleInfo.customer;
   const unreadCount = () => state.notifications.filter(item => item.unread).length;
   const roleUnreadCount = roleId => (state.roleBuckets[roleId] || []).filter(item => item.unread).length;
-  const unreadCopy = count => count ? `${count} إشعار غير مقروء` : 'ما في إشعارات غير مقروءة';
+  const unreadCopy = count => count ? SparyCount.text(count, 'unread') : 'ما في إشعارات غير مقروءة';
   const heroCopy = mode => {
     if (mode === 'settings') return { heading: 'تحكّم بالوصول،', emphasis: 'براحتك.', copy: 'اختَر القنوات وأنواع التحديثات التي تناسبك.' };
     if (state.view === 'guest') return { heading: 'إشعاراتك،', emphasis: 'بأمان.', copy: 'سجّل دخولك لتشوف التحديثات المرتبطة بحسابك.' };
@@ -123,17 +98,17 @@
   const roleOption = roleId => {
     const info = roleInfo[roleId] || roleInfo.customer;
     const unread = roleUnreadCount(roleId);
-    return `<button class="notification-role-option" type="button" role="option" data-action="role-select" data-value="${roleId}" aria-selected="${state.activeRole === roleId}"><span class="notification-role-option__icon">${icons.bell}</span><span class="notification-role-option__copy"><b>${esc(info.accountLabel)}</b><small>${esc(info.copy)}</small></span><span class="notification-role-option__count">${unread ? `${unread} غير مقروء` : 'لا جديد'}</span></button>`;
+    return `<button class="notification-role-option" type="button" role="option" data-action="role-select" data-value="${roleId}" aria-selected="${state.activeRole === roleId}"><span class="notification-role-option__icon">${icons.bell}</span><span class="notification-role-option__copy"><b>${esc(info.accountLabel)}</b><small>${esc(info.copy)}</small></span><span class="notification-role-option__count">${unread ? `الجديد · ${unread}` : 'لا جديد'}</span></button>`;
   };
   const roleContext = () => {
     const info = currentRoleInfo();
     const unread = unreadCount();
     if (availableRoles.length < 2) return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>${esc(info.accountLabel)}</small><b>${unreadCopy(unread)}</b></span><span class="notification-context-status">${unread ? 'جديد' : 'محدّث'}</span></div>`;
     const expanded = state.roleMenuOpen;
-    return `<div class="notification-role-switcher${expanded ? ' is-open' : ''}"><button class="notification-role-switcher__trigger" type="button" data-action="role-toggle" aria-expanded="${expanded}" aria-controls="notification-role-menu"><span class="notification-role-switcher__icon">${icons.bell}</span><span class="notification-role-switcher__copy"><small>${esc(info.accountLabel)}</small><b>${unreadCopy(unread)}</b></span><span class="notification-role-switcher__affordance"><small>${availableRoles.length} أدوار</small>${icons.chevron}</span></button><span class="notification-role-switcher__hint">الإشعارات مقسّمة حسب الدور</span>${expanded ? `<div class="notification-role-menu" id="notification-role-menu" role="listbox" aria-label="اختَر الدور لعرض إشعاراته">${availableRoles.map(roleOption).join('')}</div>` : ''}</div>`;
+    return `<div class="notification-role-switcher${expanded ? ' is-open' : ''}"><button class="notification-role-switcher__trigger" type="button" data-action="role-toggle" aria-expanded="${expanded}" aria-controls="notification-role-menu"><span class="notification-role-switcher__icon">${icons.bell}</span><span class="notification-role-switcher__copy"><small>${esc(info.accountLabel)}</small><b>${unreadCopy(unread)}</b></span><span class="notification-role-switcher__affordance"><small>${SparyCount.text(availableRoles.length, 'role')}</small>${icons.chevron}</span></button><span class="notification-role-switcher__hint">الإشعارات مقسّمة حسب الدور</span>${expanded ? `<div class="notification-role-menu" id="notification-role-menu" role="listbox" aria-label="اختَر الدور لعرض إشعاراته">${availableRoles.map(roleOption).join('')}</div>` : ''}</div>`;
   };
   const heroContext = mode => {
-    if (mode === 'settings') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.settings}</span><span class="surface-page-context__copy"><small>تفضيلات الإشعارات</small><b>القنوات والأنواع قابلة للتعديل</b></span><span class="notification-context-status">تفضيلاتك</span></div>`;
+    if (mode === 'settings') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.settings}</span><span class="surface-page-context__copy"><small>تفضيلات الإشعارات</small><b>${currentRoleInfo().accountLabel}</b></span><span class="notification-context-status">تفضيلاتك</span></div>`;
     if (state.view === 'guest') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.user}</span><span class="surface-page-context__copy"><small>وصول آمن</small><b>سجّل دخولك لتشوف إشعاراتك</b></span></div>`;
     if (state.view === 'loading') return `<div class="surface-page-context surface-page-context--static notification-page-context"><span class="surface-page-context__icon">${icons.bell}</span><span class="surface-page-context__copy"><small>الحالة</small><b>عم نحمّل آخر التحديثات</b></span></div>`;
     const unread = unreadCount();
@@ -158,41 +133,88 @@
   };
   const notice = (copy, tone = '') => `<div class="notification-notice ${tone ? `notification-notice--${tone}` : ''}" role="${tone === 'error' ? 'alert' : 'status'}">${tone === 'error' ? icons.alert : tone === 'success' ? icons.check : icons.bell}<span>${copy}</span></div>`;
   const filtered = () => state.category === 'all' ? state.notifications : state.notifications.filter(item => item.type === state.category);
-  const filterTabs = () => [['all', 'الكل'], ['orders', 'الطلبات'], ['offers', 'العروض'], ['account', 'الحساب']].map(([id, label]) => `<button class="notification-filter" type="button" data-action="filter" data-value="${id}" aria-pressed="${state.category === id}">${label}</button>`).join('');
-  const notificationRow = item => `<button class="notification-row ${item.unread ? 'is-unread' : ''}" type="button" data-action="read" data-id="${esc(item.id)}" aria-label="${item.unread ? 'غير مقروء. ' : ''}${esc(item.title)}: ${esc(item.copy)}">
-    <span class="notification-row__icon">${icons[item.icon] || icons.bell}</span>
-    <span class="notification-row__copy"><span class="notification-row__top"><b class="notification-row__title">${esc(item.title)}</b><time class="notification-row__time">${esc(item.time)}</time></span><p>${esc(item.copy)}</p></span>
-    <span class="notification-row__status">${item.unread ? '<span class="notification-row__unread">جديد</span>' : ''}</span>
+  const filterTabs = () => [['all', 'الكل'], ...(state.activeRole==='provider'?[]:[['orders', 'الطلبات']]), ['offers', 'العروض'], ['account', 'الحساب']].map(([id, label]) => `<button class="notification-filter" type="button" data-action="filter" data-value="${id}" aria-pressed="${state.category === id}">${label}</button>`).join('');
+  const notificationRow = item => `<button class="notification-row ${item.unread ? 'is-unread' : ''}" type="button" data-action="read" data-urgent="${!!item.urgent}" data-kind="${item.type}" ${item.sound?'data-sound="new-order"':''} data-id="${esc(item.id)}" aria-label="${item.unread ? 'غير مقروء. ' : ''}${esc(item.title)}، ${esc(item.time)}. ${esc(item.copy)}${item.sound?" تنبيه طلب جديد":""}${item.dest && state.view==='default'?"، عرض التفاصيل":""}">
+    <span class="notification-row__icon">${item.sound?icons.bell:icons[item.icon] || icons.bell}</span>
+    <span class="notification-row__copy">
+      <span class="notification-row__top">
+        <b class="notification-row__title">${esc(item.title)}</b>
+        <span class="notification-row__status"><time class="notification-row__time">${esc(item.time)}</time>${item.unread ? '<span class="notification-row__unread">جديد</span>' : ''}</span>
+      </span>
+      <p>${esc(item.copy)}</p>
+
+      ${item.dest && state.view==='default'?'<span class="notification-open">عرض التفاصيل</span>':''}
+    </span>
   </button>`;
-  const emptyInline = `<div class="notification-state notification-state--inline"><span class="notification-state__icon">${icons.bell}</span><h1>ما عندك إشعارات جديدة</h1><p>لما يصير تحديث يخص طلبك أو حسابك، بتلاقيه هون.</p></div>`;
+  const emptyInline = `<div class="notification-state notification-state--inline"><span class="notification-state__icon">${icons.bell}</span><h1>لا توجد إشعارات هنا</h1><p>تظهر هنا آخر التحديثات عند وصولها.</p></div>`;
   const listView = () => {
     const rows = filtered();
     const unread = unreadCount();
     return `${topbar()}<main class="notification-content">
       <p class="sr-only" aria-live="polite">${esc(state.announcement)}</p>
-      <section class="notification-intro" aria-labelledby="notifications-title"><div><h1 id="notifications-title">آخر التحديثات</h1><p>اضغط على أي إشعار لتمييزه كمقروء.</p></div><span class="notification-count" aria-label="${unread} غير مقروء">${unread} جديد</span></section>
-      ${state.notice ? notice(state.notice, 'success') : ''}
-      <div class="notification-toolbar"><div class="notification-filters" role="group" aria-label="تصفية الإشعارات">${filterTabs()}</div><button class="notification-mark-all" type="button" data-action="mark-all" ${unread ? '' : 'disabled'}>قراءة الكل</button></div>
-      ${rows.length ? `<p class="notification-day">آخر التحديثات</p><section class="notification-list" aria-label="قائمة الإشعارات">${rows.map(notificationRow).join('')}</section>` : emptyInline}
-      <aside class="notification-channel-note">${icons.settings}<span>تقدر تتحكم بقنوات الوصول وتخلي إشعارات الطلبات المهمة مفعّلة.<button type="button" data-action="settings">إعدادات القنوات</button></span></aside>
+      <section class="notification-intro" aria-labelledby="notifications-title"><h1 id="notifications-title">${store.demo?'مثال مستقل':'آخر التحديثات'}</h1><span class="notification-count" role="group" aria-label="${unreadCopy(unread)}"><span aria-hidden="true">الجديد · ${unread}</span></span></section>
+      ${state.notice ? notice(state.notice, state.notice.startsWith('تغيّرت')?'':'success') : ''}
+      ${state.notifications.length?`<div class="notification-toolbar"><p>القراءة لكل فئات ${currentRoleInfo().accountLabel}.</p><button class="notification-mark-all" aria-label="قراءة الكل ضمن ${currentRoleInfo().accountLabel} بكل الفئات" type="button" data-action="mark-all" ${unread ? '' : 'disabled'}>قراءة الكل</button></div>`:''}
+      <div class="notification-filters" role="group" aria-label="تصفية الإشعارات">${filterTabs()}</div>
+      ${rows.length ? `<section class="notification-list" aria-label="قائمة الإشعارات">${rows.map(notificationRow).join('')}</section>` : emptyInline}
+      <aside class="notification-channel-note">${icons.settings}<span>اختر قنوات وصول التنبيهات.<button type="button" data-action="settings">إعدادات القنوات</button></span></aside>
     </main>`;
   };
   const guestView = () => `${topbar()}<main class="notification-state"><span class="notification-state__icon">${icons.user}</span><h1>سجّل دخولك لتشوف إشعاراتك</h1><p>الإشعارات مرتبطة بحسابك وطلباتك، وما بنعرض أي بيانات خاصة للضيف.</p><button class="notification-primary" type="button" data-action="login">الدخول برقم الموبايل</button><button class="notification-secondary" type="button" data-action="back-account">العودة إلى حسابي</button></main>`;
   const loadingView = () => `${topbar()}<main class="notification-content"><section class="notification-intro"><div><h1>الإشعارات</h1><p>عم نجيب آخر التحديثات…</p></div></section><div class="notification-skeleton" aria-label="جارٍ تحميل الإشعارات" aria-busy="true">${[1, 2, 3].map(() => '<div class="notification-skeleton__row"><span class="notification-skeleton__icon"></span><span class="notification-skeleton__copy"><i class="notification-skeleton__line"></i><i class="notification-skeleton__line notification-skeleton__line--short"></i></span></div>').join('')}</div></main>`;
   const errorView = offline => {
     const rows = filtered();
-    const unread = unreadCount();
-    const copy = offline ? 'افحص الإنترنت وحاول مرة ثانية. آخر إشعاراتك الموثوقة تبقى ظاهرة.' : 'صار عطل مؤقت. جرّب مرة ثانية، وما بنعتبر أي تحديث مقروء قبل ما يثبت.';
     return `${topbar()}<main class="notification-content">
-      ${notice(offline ? 'الاتصال غير متاح؛ نعرض آخر إشعاراتك الموثوقة.' : 'تعذّر تحديث الإشعارات الآن؛ نعرض آخر نسخة موثوقة.', 'error')}
-      <section class="notification-intro" aria-labelledby="notifications-error-title"><div><h1 id="notifications-error-title">${offline ? 'الإشعارات تحتاج اتصالًا' : 'ما قدرنا نحدّث إشعاراتك'}</h1><p>${copy}</p></div><span class="notification-count" aria-label="${unread} غير مقروء">${unread} جديد</span></section>
-      <button class="notification-primary notification-retry" type="button" data-action="retry">${icons.retry} إعادة المحاولة</button>
-      ${rows.length ? `<p class="notification-day">آخر نسخة موثوقة</p><section class="notification-list" aria-label="آخر إشعارات موثوقة">${rows.map(notificationRow).join('')}</section>` : emptyInline}
-      <aside class="notification-channel-note">${icons.settings}<span>تقدر تغيّر قنوات الوصول حتى بعد عودة الاتصال.<button type="button" data-action="settings">إعدادات القنوات</button></span></aside>
+      <section class="notification-intro" aria-labelledby="notifications-title"><h1 id="notifications-title">آخر التحديثات</h1>
+        <span class="notification-count" aria-label="${unreadCopy(unreadCount())}">الجديد · ${unreadCount()}</span>
+      </section>
+      ${notice(offline?'دون اتصال. لن تُحتسب قراءة جديدة حتى يعود الاتصال.':'تعذّر تحديث الإشعارات. لن يتغيّر العداد قبل تأكيد القراءة.','error')}
+      <button class="notification-secondary notification-retry" type="button" data-action="retry">${icons.retry} إعادة المحاولة</button>
+      <div class="notification-filters" role="group" aria-label="تصفية الإشعارات">${filterTabs()}</div>
+      ${rows.length ? `<section class="notification-list" aria-label="آخر إشعارات موثوقة">${rows.map(notificationRow).join('')}</section>` :
+        '<p class="notification-day">لا توجد إشعارات محفوظة هنا.</p>'}
+      <aside class="notification-channel-note">${icons.settings}<span>تقدر تعدّل القنوات وتحفظها بعد الاتصال.<button type="button" data-action="settings">إعدادات القنوات</button></span></aside>
     </main>`;
   };
-  const preferenceRow = (id, icon, title, copy, kind = 'toggle') => `<div class="notification-preference"><span class="notification-preference__icon">${icons[icon]}</span><span class="notification-preference__copy"><b>${title}</b><span>${copy}</span></span><button class="notification-toggle" type="button" data-action="toggle-pref" data-value="${id}" aria-pressed="${state.prefs[id]}"><span class="sr-only">${state.prefs[id] ? 'مفعّل' : 'متوقف'}</span></button></div>`;
-  const settingsView = () => `${topbar('إعدادات الإشعارات', 'settings')}<main class="notification-settings"><header class="notification-settings__header"><h1>اختَر كيف توصلك التحديثات</h1><p class="notification-settings__intro">التفضيلات قابلة للتغيير لاحقًا. كود الدخول OTP يبقى عبر SMS، أما باقي الأنواع فتتبع القنوات المفعّلة.</p></header>${state.saveError ? notice('تعذّر حفظ التفضيلات الآن. جرّب مرة ثانية؛ اختياراتك ما زالت ظاهرة.', 'error') : ''}<section class="notification-settings__section"><h2>قنوات الوصول</h2><p>فعّل القناة المناسبة لكل إشعار.</p><div class="notification-preference-list">${preferenceRow('push', 'bell', 'إشعارات التطبيق', 'تحديثات الطلبات والعروض داخل Spary.')}${preferenceRow('browser', 'bell', 'إشعارات المتصفح', 'متاحة عندما تسمح من إعدادات جهازك.')}${preferenceRow('sms', 'user', 'رسائل SMS', 'للـ OTP وإشعارات الطلب التشغيلية عند تفعيلها.')}</div></section><section class="notification-settings__section"><h2>أنواع مهمة</h2><p>لا توقف التحديثات التي تحتاجها لإكمال الطلب.</p><div class="notification-preference-list">${preferenceRow('orders', 'order', 'الطلبات والتوصيل', 'استلام الطلب، تأكيد التاجر، والخروج للتوصيل.')}${preferenceRow('offers', 'tag', 'العروض من الإدارة', 'العروض المناسبة للمستلم، دون افتراض إرسالها عبر SMS.')}${preferenceRow('account', 'user', 'الحساب والدعم', 'رد الإدارة، الشكاوى، وتحديثات الحساب.')}</div></section><button class="notification-primary notification-save" type="button" data-action="save" ${state.saving ? 'disabled' : ''}>${state.saving ? 'جارٍ الحفظ…' : `${icons.check} حفظ التفضيلات`}</button></main>`;
+  const preferenceRow=(id,icon,title,copy)=>`<div class="notification-preference">
+    <span class="notification-preference__icon">${icons[icon]}</span>
+    <span class="notification-preference__copy"><b>${title}</b><span id="pref-${id}">${copy}</span></span>
+    <button class="notification-toggle" type="button" data-action="toggle-pref" data-value="${id}"
+      aria-label="${title}، ${state.prefs[id]?'مفعّل':'متوقف'}" aria-describedby="pref-${id}" aria-pressed="${state.prefs[id]}" ${state.saving?'disabled':''}></button></div>`;
+  const settingsView=()=>`${topbar('إعدادات الإشعارات','settings')}<main class="notification-settings">
+    <header class="notification-settings__header"><h1>كيف تصلك التحديثات؟</h1>
+    <p class="notification-settings__intro">${currentRoleInfo().accountLabel} · يبقى رمز الدخول عبر SMS حتى لو أوقفت تنبيهات الطلبات.</p></header>
+    ${offline()?notice('أنت غير متصل. تبقى اختياراتك مسودة حتى تعود وتحفظها.','error'):
+      state.saveError?notice('تعذّر حفظ التفضيلات. اختياراتك ظاهرة، حاول مجددًا.','error'):
+      state.draft?notice('لديك تغييرات لم تُحفظ بعد.') : ''}
+    <section class="notification-settings__section"><h2>قنوات الوصول</h2>
+      <div class="notification-preference-list">
+        ${preferenceRow('push','bell','إشعارات التطبيق','تنبيهات على جهازك عند السماح بها.')}
+        ${preferenceRow('browser','bell','إشعارات المتصفح','تتطلب إذن المتصفح.')}
+        ${state.activeRole==='provider'?'':preferenceRow('sms','user','رسائل الطلبات SMS','لتنبيهات الطلبات التي تفعّلها الإدارة فقط.')}
+      </div>
+    </section>
+    <section class="notification-settings__section"><h2>أنواع الإشعارات</h2>
+      <div class="notification-preference-list">
+        ${state.activeRole==='provider'?preferenceRow('listings','tag','الإعلانات والاشتراك','حالة الظهور والتجديد.'):
+          preferenceRow('orders','order','الطلبات والتوصيل','تحديثات الطلب والمهل والتسليم.')}
+        ${preferenceRow('offers','tag','العروض من الإدارة','عبر التطبيق والمتصفح فقط.')}
+        ${preferenceRow('account','user','الحساب والدعم','ردود الإدارة وتحديثات الحساب.')}
+      </div>
+    </section>
+    <button class="notification-primary notification-save" type="button" data-action="save" ${state.saving?'disabled':''}>${state.saving?'جارٍ الحفظ…':`${icons.check} حفظ التفضيلات`}</button>
+  </main>`;
+  // Reveal the selected category within its own strip, including after text scaling.
+  const revealCategory = () => {
+    const tab = app.querySelector('.notification-filter[aria-pressed="true"]');
+    if (!tab) return;
+    const strip = tab.parentElement;
+    const box = strip.getBoundingClientRect();
+    const item = tab.getBoundingClientRect();
+    strip.scrollLeft += Math.min(0, item.left - box.left - 4) + Math.max(0, item.right - box.right + 4);
+  };
+  const categoryResize = new ResizeObserver(revealCategory);
+
   const render = () => {
     const scrollTop = app.scrollTop;
     const active = app.contains(document.activeElement) ? document.activeElement : null;
@@ -205,67 +227,166 @@
     if (state.view === 'error') surface = errorView(false);
     if (state.view === 'offline') surface = errorView(true);
     if (state.view === 'settings') surface = settingsView();
-    if (state.view === 'empty') { state.notifications = []; surface = listView(); }
+
     app.innerHTML = `${sprite}<div class="notification-shell">${surface}</div>`;
     app.scrollTop = scrollTop;
+    categoryResize.disconnect();
+    const category = app.querySelector('.notification-filter[aria-pressed="true"]');
+    if (category) {
+      category.parentElement.querySelectorAll('.notification-filter').forEach(tab => categoryResize.observe(tab));
+      categoryResize.observe(category.parentElement);
+      revealCategory();
+    }
     if (focusAction) {
       const candidate = [...app.querySelectorAll('[data-action]')].find(node => node.dataset.action === focusAction && node.dataset.id === focusId && node.dataset.value === focusValue);
-      candidate?.focus({ preventScroll: true });
+      if (candidate && !candidate.disabled) candidate.focus({ preventScroll: true });
+      else if (focusAction === 'role-select') app.querySelector('[data-action="role-toggle"]')?.focus({ preventScroll: true });
+      else if (focusAction === 'mark-all') category?.focus({ preventScroll: true });
     }
   };
 
-  const navigate = (route, fallback, result = null) => {
-    const target = window.parent !== window ? window.parent : window;
-    target.dispatchEvent(new CustomEvent('spary:navigate', { detail: { route, result } }));
-    if (target === window) window.location.assign(fallback);
+  function publish(type,detail){
+    if(fromBell && parent!==window && location.protocol==='file:' && !store.demo){
+      parent.postMessage({type,role:state.activeRole,...detail},'*');
+    }
+  }
+  function repeatRead(){
+    if(!active() || offline() || state.unavailable || initialState==='all-read')return;
+    const ids=state.notifications.filter(row=>!row.unread).map(row=>row.id);
+    if(ids.length)publish('spary:bell-read',{ids});
+  }
+  const focusTop=()=>{
+    app.scrollTop=0;
+    const title=app.querySelector('.notification-notice, main h1');
+    if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
   };
-
-  app.addEventListener('click', event => {
-    const target = event.target.closest('[data-action]');
-    if (!target) return;
-    const action = target.dataset.action;
-    if (action === 'role-toggle') { state.roleMenuOpen = !state.roleMenuOpen; render(); return; }
-    if (action === 'role-select') {
-      const nextRole = target.dataset.value;
-      if (!availableRoles.includes(nextRole)) return;
-      state.activeRole = nextRole;
-      state.notifications = state.roleBuckets[nextRole] || [];
-      state.category = 'all';
-      state.roleMenuOpen = false;
-      state.notice = '';
-      state.announcement = `عم تعرض الآن إشعارات ${roleInfo[nextRole].accountLabel}. ${unreadCopy(unreadCount())}.`;
-      params.set('role', nextRole);
-      try { window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`); } catch {}
-      render();
-      return;
+  const display=()=>{render();focusTop();};
+  function back(){
+    if(state.roleMenuOpen){state.roleMenuOpen=false;render();app.querySelector('[data-action="role-toggle"]')?.focus();return;}
+    if(state.view==='settings'){
+      state.saving=false;state.view='default';state.notice='';refresh();display();return;
     }
-    if (action === 'filter') { state.category = target.dataset.value || 'all'; render(); }
-    if (action === 'read') { const item = state.notifications.find(notification => notification.id === target.dataset.id); if (item) { item.unread = false; render(); } }
-    if (action === 'mark-all') { state.notifications.forEach(item => { item.unread = false; }); state.notice = `تم تعليم كل إشعارات ${currentRoleInfo().accountLabel} كمقروءة في المعاينة.`; render(); }
-    if (action === 'settings') { state.view = 'settings'; render(); }
-    if (action === 'list') { state.view = 'default'; state.saveError = false; state.notice = ''; state.roleMenuOpen = false; render(); }
-    if (action === 'toggle-pref') { const id = target.dataset.value; if (id) { state.prefs[id] = !state.prefs[id]; render(); } }
-    if (action === 'save') {
-      state.saveError = false;
-      state.saving = true;
-      render();
-      window.setTimeout(() => {
-        state.saving = false;
-        if (initialState === 'save-error') { state.saveError = true; render(); return; }
-        state.view = 'default';
-        state.notice = 'تم حفظ تفضيلات الإشعارات في المعاينة.';
-        render();
-      }, 420);
+    if(fromBell && window.parent!==window){
+      repeatRead();
+      window.parent.postMessage({type:'spary:bell-close'},location.protocol==='file:'?'*':location.origin);return;
     }
-    if (action === 'retry') { state.view = 'default'; state.notice = 'رجعت الإشعارات للمعاينة.'; render(); }
-    if (action === 'login') { navigate('/auth/phone', '../SH-02-auth/index.html', { returnTo: '/notifications' }); state.notice = 'الوجهة التالية: تسجيل الدخول ثم العودة إلى الإشعارات.'; state.view = 'guest'; render(); }
-    if (action === 'back-account') { if (params.get('from')) { window.history.back(); return; } navigate('/account', '../SH-05-account/index.html?state=guest'); }
-    if (action === 'back') { if (params.get('from')) { window.history.back(); return; } navigate('/account', '../../index.html?from=sh07'); }
+    if(params.get('from') && history.length>1){history.back();return;}
+    const link=new URL('../SH-05-account/index.html',location.href);
+    const user=active()?persona:'guest';
+    link.search=new URLSearchParams({persona:user,state:user==='guest'?'guest':'logged',mode:'customer',role:'customer',embedded:params.get('embedded')==='1'?'1':'0'});
+    location.assign(link);
+  }
+  function destination(item){
+    if(!item.dest)return;
+    const target=new URL('../'+item.dest.path+'/index.html',location.href);
+    const role=state.activeRole;
+    const query=new URLSearchParams({persona,role,mode:role,from:'notification',...item.dest.args});
+    if(params.get('embedded')==='1'||fromBell)query.set('embedded','1');
+    if(fromBell)query.set('bell','1');
+    if(params.get('scenario'))query.set('scenario',params.get('scenario'));
+    target.search=query;
+    history.replaceState({noticeTab:state.category,noticeId:item.id,top:app.scrollTop},'');
+    location.assign(target);
+  }
+  function mark(id){
+    if(offline() || state.view==='error' || state.unavailable){
+      state.view=offline()?'offline':'error';display();return;
+    }
+    const previous=state.notifications;
+    const row=previous.find(item=>item.id===id);
+    refresh();
+    if(state.unavailable || !active()){display();return;}
+    const item=state.notifications.find(item=>item.id===id);
+    if(id && (!item || !row || row.title!==item.title || row.copy!==item.copy)){
+      state.notice='تغيّرت حالة الطلب. راجع آخر تحديث قبل المتابعة.';
+      display();return;
+    }
+    try{
+      const rows=item?[item]:previous.filter(r=>r.unread);
+      const ids=rows.map(r=>r.id);
+      store.mark(persona,state.activeRole,ids);
+      refresh();
+      publish('spary:bell-read',{ids});
+    }catch{state.view='error';display();return;}
+    state.notice=item?'':`عُلّمت كل إشعارات ${currentRoleInfo().accountLabel} كمقروءة.`;
+    render();
+    if(item)destination(item);
+  }
+  function save(){
+    if(state.saving)return;
+    if(offline()){state.saveError=true;display();return;}
+    state.saveError=false;state.saving=true;
+    const role=state.activeRole;
+    render();
+    setTimeout(()=>{
+      if(!state.saving || state.view!=='settings' || role!==state.activeRole || !active())return;
+      state.saving=false;
+      try{
+        if(state.simulateError || offline())throw Error();
+        store.edit(persona,role,state.prefs,true);state.draft=false;
+        publish('spary:bell-channels',{prefs:state.prefs,save:true});
+        state.view='default';state.notice='حُفظت تفضيلات الإشعارات في المعاينة.';refresh();
+      }catch{state.saveError=true;state.simulateError=false;}
+      display();
+    },350);
+  }
+  app.addEventListener('click',event=>{
+    const button=event.target.closest('[data-action]');
+    if(!button)return;
+    const {action,value,id}=button.dataset;
+    if(['back','back-account','list'].includes(action))return back();
+    if(action==='login')return authJourney.start('notifications');
+    if(!active()){refresh();display();return;}
+    if(action==='role-toggle'){state.roleMenuOpen=!state.roleMenuOpen;render();return;}
+    if(action==='role-select' && availableRoles.includes(value)){
+      repeatRead();
+      state.activeRole=value;state.roleMenuOpen=false;state.category='all';state.notice='';
+      params.set('role',value);params.set('mode',value);
+      const here=new URL(location.href);here.search=params;
+      try{history.replaceState({},'',here);}catch{}
+      refresh();
+      state.announcement=`${currentRoleInfo().accountLabel}. ${unreadCopy(unreadCount())}.`;
+      render();return;
+    }
+    if(action==='filter'){state.notice='';state.category=value;render();}
+    if(action==='read')return mark(id);
+    if(action==='mark-all')return mark();
+    if(action==='settings'){state.view='settings';state.saveError=false;loadPrefs();display();}
+    if(action==='toggle-pref' && Object.hasOwn(state.prefs,value) && !state.saving){
+      state.saveError=false;
+      state.prefs[value]=!state.prefs[value];
+      try{
+        store.edit(persona,state.activeRole,state.prefs);state.draft=true;
+        publish('spary:bell-channels',{prefs:state.prefs,save:false});
+      }
+      catch{state.saveError=true;}
+      render();app.querySelector('[data-action="toggle-pref"][data-value="'+value+'"]')?.scrollIntoView({block:'nearest'});
+    }
+    if(action==='save')save();
+    if(action==='retry'){
+      state.view='default';state.notice='';
+      refresh();display();
+    }
   });
-
-  app.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && state.roleMenuOpen) { state.roleMenuOpen = false; render(); }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !document.querySelector('dialog[open]')){e.preventDefault();back();}
   });
-
+  function sync(force=false){
+    if(document.hidden)return;
+    const before=JSON.stringify([state.view,state.roleBuckets,state.unavailable]);
+    refresh();
+    if(force===true || before!==JSON.stringify([state.view,state.roleBuckets,state.unavailable]))render();
+  }
+  for(const name of ['focus','storage','pageshow','visibilitychange'])window.addEventListener(name,sync);
+  for(const name of ['online','offline'])window.addEventListener(name,()=>{state.notice='';sync(true);});
+  document.addEventListener('spary:rolechange',e=>{
+    if(e.detail?.role!==persona || !e.detail?.capabilities?.includes(state.activeRole))revoked=true;
+    sync();
+  });
+  setInterval(sync,5000);
   render();
+  if(history.state?.noticeId && active()){
+    app.scrollTop=history.state.top||0;
+    [...app.querySelectorAll('[data-id]')].find(el=>el.dataset.id===history.state.noticeId)?.focus({preventScroll:true});
+  }
 })();

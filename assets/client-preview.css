@@ -1,0 +1,11 @@
+/* Keep the original device, without the internal review tools. */
+#review-panel, #review-tools, #review-stage-screen, #review-stage-title,
+.review-stage__meta:has(#review-stage-home[hidden]) { display:none }
+.review-stage { width:min(412px, 100%) }
+.review-stage__meta { justify-content:center }
+html:not(.frame-mode) .review-stage:not(:has(.is-page-preview)) .device { height:min(900px, calc(100dvh - 32px)) }
+@media (max-width:720px) {
+  .review-stage { width:100% }
+  html:not(.frame-mode) .review-stage:not(:has(.is-page-preview)) .device { height:100dvh }
+}
+button[data-action="mode"]:disabled { opacity:.4; cursor:not-allowed }

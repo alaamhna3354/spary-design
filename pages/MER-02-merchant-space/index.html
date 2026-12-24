@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-palette="volt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Spary — مساحة التاجر</title>
+  <link rel="stylesheet" href="../../assets/design-tokens.css">
+  <script src="../../assets/role-context.js?v=20261217-account"></script>
+  <script src="../preview-embed.js?v=20261217-account"></script>
+  <link rel="stylesheet" href="../preview.css?v=20261115-embed">
+</head>
+<body>
+  <main class="page-preview" aria-label="تسليم شاشة مساحة التاجر">
+    <div class="page-preview__device-wrap">
+      <div class="page-preview__device merchant-space-preview-device">
+        <iframe id="merchant-space-frame" class="merchant-space-frame" title="معاينة واجهة متجري"></iframe>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const frame=document.getElementById('merchant-space-frame');
+    const target=new URL('../../index.html?screen=merchant-space&frame=1&v=20261218-banner',location.href);
+    for(const key of ['state','orders','agency','persona','mode','from','specialty','scenario','as','account','role','merchant','example','lang']){
+      const values=params.getAll(key);
+      if(values.length)target.searchParams.set(key,values.length===1?values[0]:'invalid');
+      if(values.length>1)target.searchParams.set('state','permission');
+    }
+    frame.src=target.href;
+  </script>
+</body>
+</html>

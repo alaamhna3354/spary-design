@@ -1,0 +1,17 @@
+
+.rf-stars { display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;direction:rtl;margin-block:8px; }
+.rf-stars button { display:grid;place-items:center;min-height:48px;min-width:44px;padding:0;border-radius:12px;background:#edf2ed;color:#415b51;border:1px solid #d6e0d9;cursor:pointer; }
+.rf-stars button.is-chosen { background:#17342f;border-color:#17342f;color:#dcff61; }
+.rf-stars button.is-chosen svg { fill:currentColor; }
+.rf-stars button:focus-visible,.rf-dialog button:focus-visible { outline:3px solid #956510;outline-offset:1px; }
+.rf-value { display:block;margin-block:8px 12px;text-align:center;color:#384d46;font-size:12px; }
+.rf-dialog { width:min(360px,calc(100% - 24px));margin:auto;position:fixed;inset:0;padding:16px;border:0;border-radius:20px;max-height:calc(100dvh - 24px);overflow-wrap:anywhere;line-height:1.75;color:#172c29;background:white;font-size:13px;font-family:inherit; }
+.rf-dialog::backdrop { background:#102024a6; }
+.rf-dialog h2 {margin:0;font-size:18px;line-height:1.75;}
+.rf-dialog p { margin-block:8px; }
+.rf-dialog small {font-size:12px;color:#51655c;}
+.rf-warning {color:#89371e;}
+.rf-dialog :is(.rf-submit,.rf-back) { width:100%;min-height:46px;font:inherit;border:0;border-radius:12px;background:#16322e;color:white;font-weight:700;cursor:pointer; }
+.rf-dialog .rf-back { margin-top:7px;background:#eef3ed;color:#19332f; }
+.rf-dialog button:disabled {opacity:.5;}
+@media (max-width:304px) { .rf-stars {gap:0;} .rf-dialog {padding:10px;} }

@@ -1,0 +1,17 @@
+.spary-bell-dialog {
+  box-sizing:border-box; position:fixed; inset:auto; margin:0; padding:0;
+  max-width:none; max-height:none; background:#fff; border:0; overflow:hidden;
+}
+.spary-bell-dialog::backdrop {background:#0d171c73}
+.spary-bell-dialog iframe {width:100%;height:100%;display:block;border:0}
+body:has(.spary-bell-dialog[open]) {overflow:hidden}
+button[data-bell-role] {position:relative;min-width:44px;min-height:44px;flex-shrink:0;overflow:visible}
+button[data-bell-role]:focus-visible {outline:3px solid #99b929;outline-offset:3px}
+button[data-bell-role] span[data-bell-count].notification-badge {
+  position:absolute;display:grid;place-items:center;top:-3px;right:-3px;left:auto;
+  min-width:19px;width:auto;box-sizing:border-box;height:19px;padding:0 4px;
+  color:#142023;background:#d9ff65;border:1px solid #172025;border-radius:20px;
+  font:700 11px/1 Arial,sans-serif;direction:ltr;white-space:nowrap;pointer-events:none
+}
+button[data-bell-urgent] span[data-bell-count].notification-badge {background:#ff895e}
+@media(min-width:721px){.spary-bell-dialog {border-radius:24px}}

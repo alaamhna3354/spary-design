@@ -56,19 +56,17 @@
   </svg>`;
 
   const header = () => {
-    const roles = roleSet === 'multi'
-      ? [['customer', 'زبون', icons.cart], ['merchant', 'متجري', icons.store], ['supplier', 'مورّد', icons.box]]
-      : [['customer', 'أتسوّق لنفسي', icons.cart], ['supplier', 'المورّد', icons.box]];
+    const roles = SparyRoleContext.modesFor(persona).map(item=>[item.id,item.label,({customer:icons.cart,merchant:icons.store,supplier:icons.box,provider:icons.store})[item.id]]);
     const commercialClass = state === 'expired' ? ' supplier-commercial--review' : '';
     const commercialNote = state === 'expired'
       ? 'راجع شرائح الكمية والعروض المنشورة قبل استقبال طلبات جديدة.'
-      : 'يعمل المورد بنظام عمولة على القطع المباعة عبر Spary، بدون باقات.';
+      : 'تُحتسب العمولة على ثمن القطع المحصّل فقط دون أجرة التوصيل.';
     return `<section class="st-hero supplier-hero">
       <img class="st-cover" src="../../assets/supplier-cover.webp" alt="">
       <header class="app-header">
         <div class="app-logo" aria-label="Spary">${lockup}</div>
         <div class="header-actions">
-          <button class="icon-btn" type="button" data-action="notifications" aria-label="الإشعارات، 2 جديدة">${icons.bell}<span class="cart-badge">2</span></button>
+          ${SparyBell.button('supplier',icons.bell,'icon-btn')}
         </div>
       </header>
       <div class="capacity supplier-capacity" role="group" aria-label="بأي صفة عم تستخدم Spary" data-mode="supplier" data-count="${roles.length}">
@@ -76,45 +74,56 @@
         ${roles.map(([id, label, icon]) => `<button type="button" data-role="${id}" aria-pressed="${id === 'supplier'}">${icon}${label}</button>`).join('')}
       </div>
       <div class="st-id supplier-identity">
-        <span class="st-profile"><span class="my-seal supplier-identity__mark" aria-hidden="true"><b>أ</b><span class="supplier-identity__icon">${icons.box}</span></span></span>
-        <div><span class="st-kicker">مساحة المورّد على Spary</span><h1>شركة الوصلة لقطع الغيار بالجملة</h1><p>توريد للتجّار المقبولين · عمّان</p></div>
+        <span class="st-profile"><span class="my-seal supplier-identity__mark" aria-hidden="true"><b>${String(businessSpace.profile(persona,'supplier').name||'أ').trim().charAt(0).replace('&','&amp;').replace('<','&lt;')}</b><span class="supplier-identity__icon">${icons.box}</span></span></span>
+        <div><span class="st-kicker">مساحة المورّد على Spary</span><h1>${String(businessSpace.profile(persona,'supplier').name || 'شركة الوصلة لقطع الغيار بالجملة').replaceAll('&','&amp;').replaceAll('<','&lt;')}</h1><p>${businessSpace.profile(persona,'supplier').name?'الكتالوج والطلبات أمثلة':'توريد للتجّار المقبولين · عمّان'}</p></div>
       </div>
       <div class="st-plan supplier-commercial${commercialClass}"><span>${icons.tag}النموذج التجاري</span><b>عمولة على البيع</b><small class="st-plan-note">${commercialNote}</small></div>
+      ${businessSpace.entry(persona,'supplier')}
     </section>`;
   };
 
   const toastView = () => toast ? `<div class="supplier-toast" role="status">${icons.check}<span>${toast}</span></div>` : '';
   const primary = (label, action, icon = '') => `<button class="supplier-primary" type="button" data-action="${action}">${icon ? icons[icon] : ''}${label}</button>`;
   const secondary = (label, action) => `<button class="supplier-secondary" type="button" data-action="${action}">${label}</button>`;
-  const supplierAdSupport = () => `<aside class="supplier-ad-support" aria-label="إضافة بانر إعلاني"><span class="supplier-ad-support__mark">${icons.tag}</span><span class="supplier-ad-support__copy"><small>إعلانات المنصة</small><b>بدك تضيف بانر إعلاني؟</b><span>تواصل مع دعم المنصة حتى نراجع إعلانك وننشره للتجّار.</span></span></aside>`;
+  const supplierBannersEntry = () => `<button type="button" class="supplier-ad-support" data-action="banners">
+    <span class="supplier-ad-support__mark">${icons.tag}</span>
+    <span class="supplier-ad-support__copy"><b>بانرات الكمية</b><span>أعلن للتجّار عن أصنافك أو أوقف إعلانًا.</span></span>
+    ${icons.chevron}</button>`;
   const supplierSign = () => {
     const mark = typeof MARK_PATH === 'string' ? `<svg width="34" height="34" viewBox="8 8 84 84" fill="currentColor" aria-hidden="true"><path d="${MARK_PATH}"/><path d="${MARK_PATH}" transform="rotate(180 50 50)"/></svg>` : icons.store;
     return `<footer class="home-sign supplier-home-sign"><div class="sign-route" aria-hidden="true"><i></i><span class="sign-mark">${mark}</span><i></i></div><p class="sign-line">كل قطعة. <em>إلها وصلة.</em></p><span class="sign-word">SPARY / THE CONNECTION</span></footer>`;
   };
 
   const notice = () => state === 'ending' ? `<aside class="supplier-notice">${icons.tag}<span><strong>مراجعة عروض التجار:</strong> تأكد من شرائح الكمية والأسعار والبونص المنشور قبل استقبال طلبات جديدة.</span></aside>` : '';
-  const priority = () => ordersView === 'empty' ? `<section class="section st-orders supplier-orders supplier-orders--empty" aria-labelledby="supplier-focus-title">
+  let pendingCount=null;
+  const example=window.supplyOrders.exampleItem;
+  const livePriority = () => `<section class="section st-orders supplier-orders" aria-labelledby="supplier-focus-title">
+    <div class="st-head"><div><span class="st-label">${icons.clipboard}طلبات التجّار</span><h2 id="supplier-focus-title">${pendingCount?'بانتظار <em>ردّك</em>':'سجلّ <em>التوريد</em>'}</h2></div><span class="st-count supplier-order-count"><b>${pendingCount}</b>طلب</span></div>
+    <button type="button" class="st-first-run__body supplier-order-empty-card" data-action="orders"><span class="st-first-run__icon">${icons.bell}</span><span class="st-first-run__copy"><b>${pendingCount?'راجع الطلبات الجديدة':'عرض الطلبات السابقة'}</b><p>${pendingCount?'اقبل الطلب أو اقترح المتاح أو اعتذر خلال 60 دقيقة عمل.':'لا توجد طلبات بانتظار ردّك. يمكنك متابعة الطلبات السابقة.'}</p></span><span class="st-first-run__arrow">${icons.chevron}</span></button>
+  </section>`;
+  const priority = () => pendingCount!=null?livePriority():(ordersView === 'empty' || !!businessSpace.profile(persona,'supplier').name) ? `<section class="section st-orders supplier-orders supplier-orders--empty" aria-labelledby="supplier-focus-title">
     <div class="st-head"><div><span class="st-label">${icons.clipboard}طلبات التجّار</span><h2 id="supplier-focus-title">طابورك <em>هادئ.</em></h2></div><span class="st-count supplier-order-count supplier-order-count--quiet"><b>0</b>طلب</span></div>
     <p class="st-sub">ما في طلبات بانتظار ردّك الآن. سننبهك عند وصول طلب جديد من تاجر مقبول.</p>
     <button type="button" class="st-first-run__body supplier-order-empty-card" data-action="orders" aria-label="فتح طلبات التجّار"><span class="st-first-run__icon">${icons.bell}</span><span class="st-first-run__copy"><b>لا توجد طلبات بعد</b><p>كتالوجك جاهز لاستقبال الطلبات. سيظهر أول طلب هنا عند إرساله من تاجر مقبول.</p></span><span class="st-first-run__arrow">${icons.chevron}</span></button>
   </section>` : `<section class="section st-orders supplier-orders" aria-labelledby="supplier-focus-title">
-    <div class="st-head"><div><span class="st-label">${icons.clipboard}طلبات التجّار</span><h2 id="supplier-focus-title">هناك <em>طلب يحتاج ردّك</em></h2></div><span class="st-count supplier-order-count"><b>1</b>طلب</span></div>
-    <p class="st-sub">راجع التوفّر خلال 60 دقيقة من أوقات العمل، ثم أكّد أو اعتذر قبل ما ينتقل القرار للتاجر.</p>
+    <div class="st-head"><div><span class="st-label">${icons.clipboard}طلبات التجّار</span><h2 id="supplier-focus-title">طلب يحتاج <em>ردّك</em></h2></div><span class="st-count supplier-order-count"><b>1</b>طلب</span></div>
+    <p class="st-sub">راجع التوفّر خلال 60 دقيقة من أوقات العمل، ثم أكّد أو اقترح المتاح أو اعتذر.</p>
     <article class="so-card supplier-order-card">
-      <div class="so-top"><span class="so-ring supplier-order-ring" style="--p:1"><b>1</b><small>جديد</small></span><div class="so-copy"><span class="so-no">طلب <span class="num">2048</span> · متجر المدى</span><b>طلب قطع غيار بالجملة</b><small>عمّان · 6 أصناف · 46 قطعة</small></div><span class="so-photo supplier-order-photo"><img src="../../assets/offer-shock.webp" alt="" loading="lazy"></span></div>
-      <div class="so-foot"><span class="supplier-order-note">${icons.clock}<span>بانتظار ردّك</span></span><div class="so-acts"><button class="so-yes supplier-order-go" type="button" data-action="orders">راجع الطلب${icons.chevron}</button></div></div>
+      <div class="so-top"><span class="so-ring supplier-order-ring" style="--p:1"><b>1</b><small>جديد</small></span><div class="so-copy"><span class="so-no">مثال <span class="num">${example.id}</span> · ${example.merchant}</span><b>${example.item}</b><small>${example.qty}</small><small>الإجمالي <bdi dir="ltr">${example.total.toFixed(3)}</bdi> د.أ</small></div><span class="so-photo supplier-order-photo"><img src="${example.image}" alt="" loading="lazy"></span></div>
+      <div class="so-foot"><span class="supplier-order-note">${icons.clock}<span>بانتظار ردّك</span></span><div class="so-acts"><button class="so-yes supplier-order-go" type="button" data-action="example-order">راجع طلب المثال${icons.chevron}</button></div></div>
     </article>
   </section>`;
   const overview = () => `<section class="section st-pulse supplier-pulse" aria-labelledby="supplier-pulse-title">
     <span class="st-pulse-watermark supplier-pulse-watermark" aria-hidden="true">${icons.box}</span>
     <div class="st-pulse-head"><h2 id="supplier-pulse-title">نشاط <em>التوريد</em></h2></div>
-    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${ordersView === 'empty' ? '0' : '1'}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}عروض سارية</span><b class="num">3</b></div><div class="st-stat st-stat--sales"><span>${icons.check}المبيعات</span><b><span class="num">18</span><small>طلب مكتمل</small></b></div></div>
+    <div class="st-stats"><div class="st-stat"><span>${icons.clipboard}طلب جديد</span><b class="num">${pendingCount ?? ((ordersView === 'empty' || !!businessSpace.profile(persona,'supplier').name) ? '0' : '1')}</b></div><div class="st-stat"><span>${icons.box}أصناف منشورة</span><b class="num">24</b></div><div class="st-stat"><span>${icons.tag}عروض سارية</span><b class="num">3</b></div><div class="st-stat st-stat--sales"><span>${icons.check}المبيعات</span><b><span class="num">18</span><small>طلب مكتمل</small></b></div></div>
   </section>`;
   const dashboard = () => `<main class="supplier-main">
     ${notice()}
     ${priority()}
     ${overview()}
-    ${supplierAdSupport()}
+    ${supplierBannersEntry()}
+    <div class="supplier-sale-example">${saleCommission.example()}</div>
     ${supplierSign()}
   </main>`;
   const empty = () => `<main class="supplier-state supplier-state--good"><span class="supplier-state__icon">${icons.box}</span><h2>ابدأ بكتالوج يراه التجّار.</h2><p>لم تنشر أصنافًا بعد. أضف أول صنف وحده الأدنى وشرائح الكمية، ثم يصبح جاهزًا للتجّار المقبولين فقط.</p><p class="supplier-state__meta">لا يظهر أي صنف أو سعر في تجربة الزبون.</p><div class="supplier-state__actions">${primary('فتح الكتالوج', 'catalog', 'box')}${secondary('العودة إلى حسابي', 'account')}</div></main>`;
@@ -123,7 +132,11 @@
   const loading = () => `<main class="supplier-skeleton" aria-label="جارٍ تحميل مساحة المورد" aria-busy="true"><span class="supplier-skeleton__line supplier-skeleton__line--short"></span><span class="supplier-skeleton__line"></span><span class="supplier-skeleton__hero"></span><span class="supplier-skeleton__line supplier-skeleton__line--short"></span><span class="supplier-skeleton__row"></span><span class="supplier-skeleton__row"></span></main>`;
   const dock = () => `<nav class="dock supplier-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${icons.box}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="offers">${icons.tag}<span class="nav-label">العروض</span></button><button class="nav-item nav-home" type="button" data-action="home" aria-current="page"><span class="home-disc">${icons.store}</span><span class="nav-label">المورد</span></button><button class="nav-item" type="button" data-action="orders">${icons.clipboard}<span class="nav-label">الطلبات</span></button><button class="nav-item" type="button" data-action="account">${icons.user}<span class="nav-label">حسابي</span></button></nav>`;
 
+  window.addEventListener('pageshow',e=>{if(e.persisted)render();});
+  document.addEventListener('spary:rolechange',()=>{if(!window.supplyOrders?.supplierEligible()){state='unauthorized';render();}});
   function render() {
+    try { pendingCount=ordersView==='empty'?null:(params.has('persona')?window.supplyOrders?.supplierPendingCount() ?? null:null); }
+    catch { pendingCount=null; }
     const runtimeData = {
       error: { tone: 'error', icon: 'alert', title: 'تعذّر تحميل مساحة المورد', copy: 'حدث خلل مؤقت أثناء جلب النشاط. لم نغيّر حالة الطلبات أو الكتالوج محليًا.', meta: 'جرّب مرة ثانية، وسيعود المصدر المعتمد لتحديث الحالة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
       offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'نعرض سياقك الأخير عندما يتوفر، لكن لا نؤكد طلبًا أو نحدّث سعرًا دون اتصال.', meta: 'تحقق من الشبكة ثم أعد المحاولة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة إلى حسابي', secondaryAction: 'account' },
@@ -143,7 +156,9 @@
     toastTimer = window.setTimeout(() => { toast = ''; render(); }, 4200);
   }
 
-  function route(path) { window.location.assign(new URL(path, location.href).toString()); }
+  function route(path) {
+    window.location.assign(SparyRoleContext.link(path,persona));
+  }
   function rootFor(mode) {
     const url = new URL('../../index.html', location.href);
     url.searchParams.set('persona', persona);
@@ -165,6 +180,7 @@
       const role = roleButton.dataset.role;
       if (role === 'supplier') { say('أنت في مساحة المورد الآن.'); return; }
       if (role === 'customer') { route(rootFor('customer')); return; }
+      if (role === 'provider' && SparyRoleContext.has(persona,'provider')) { route('../PRO-02-provider-space/index.html?mode=provider'); return; }
       if (role === 'merchant') { route(merchantFor()); }
       return;
     }
@@ -175,11 +191,15 @@
     if (action === 'home') { app.querySelector('.supplier-screen')?.scrollTo?.({ top: 0, behavior: 'smooth' }); say('أنت في الصفحة الرئيسية للمورد.'); return; }
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier'); return; }
     if (action === 'shop') { route(rootFor('customer')); return; }
+    if (action === 'specialties') return businessSpace.open(persona,'supplier');
+    if (action === 'example-order') return route('../SUP-04-supplier-orders/index.html?state=example&from=supplier-space&ref='+example.token);
     if (action === 'catalog') { route(`../SUP-03-supplier-catalog/index.html?from=supplier-space${state === 'empty' ? '&state=empty' : ''}`); return; }
-    if (action === 'offers') { route('../SUP-06-supplier-offers/index.html?from=supplier-space'); return; }
-    if (action === 'orders') { route(`../SUP-04-supplier-orders/index.html?from=supplier-space${ordersView === 'empty' ? '&state=empty' : ''}`); return; }
-    const labels = { orders: 'طلبات التجّار', catalog: 'كتالوج المورد وأسعاره', offers: 'العروض', notifications: 'إشعارات المورد' };
-    if (labels[action]) say(`${labels[action]} هي الواجهة التالية ضمن المسار، وتحفظ هذه الصفحة سياق المورد.`);
+    if (action === 'offers' || action === 'banners') {
+      const query = new URLSearchParams({from:'supplier-space'});
+      if (action === 'banners') query.set('tab','banners');
+      return route('../SUP-06-supplier-offers/index.html?' + query);
+    }
+    if (action === 'orders') { route(`../SUP-04-supplier-orders/index.html?${new URLSearchParams([...params].filter(([key])=>['persona','role','mode','supplier','scenario','account','embedded','as','audience'].includes(key) || key==='state' && ['guest','permission','unauthorized','denied','locked','suspended','pending','offline'].includes(params.get(key))))}&from=supplier-space${ordersView === 'empty'?'&state=empty':''}`); return; }
   });
 
   render();

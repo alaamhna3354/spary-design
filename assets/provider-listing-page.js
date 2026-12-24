@@ -7,8 +7,6 @@
   const requestedState = params.get('state') || 'default';
   const validStates = ['default', 'preview', 'validation', 'saved', 'published', 'loading', 'offline', 'error', 'expired', 'unauthorized'];
   let state = validStates.includes(requestedState) ? requestedState : 'default';
-  let toast = '';
-  let announcement = '';
   let toastTimer;
 
   const icon = (name, className = 'provider-icon') => {
@@ -33,71 +31,278 @@
 
   const topbar = () => `<header class="provider-topbar"><button class="provider-icon-button provider-topbar__back" type="button" data-action="back" aria-label="رجوع">${icon('back')}</button><h1 class="provider-topbar__title">${mode === 'edit' ? 'تعديل إعلان الخدمة' : 'إعلان خدمة جديد'}</h1><span class="provider-topbar__spacer" aria-hidden="true"></span></header>`;
 
-  const preview = () => `<section class="provider-preview" aria-labelledby="provider-preview-title"><div class="provider-preview__heading"><h2 id="provider-preview-title">كيف سيظهر للزبون</h2><span>مطابقة لدليل الخدمات</span></div><article class="provider-customer-card"><button type="button" class="provider-customer-card__open" data-action="details" aria-label="معاينة إعلان ورشة الأمان لخدمات السيارات"><span class="provider-customer-card__image"><img src="../../assets/roadside-garage-bg.webp" alt="" loading="lazy"><i class="provider-customer-card__badge">${icon('service')}</i></span><span class="provider-customer-card__body"><span class="provider-customer-card__type" data-preview-type>كهربائي سيارات</span><b class="provider-customer-card__name">ورشة الأمان لخدمات السيارات</b><span class="provider-customer-card__copy" data-preview-copy>خدمة كهرباء سيارات وبطاريات داخل عمّان، مع إمكانية الوصول إلى موقع الزبون.</span><span class="provider-customer-card__meta">${icon('pin')} عمّان · شارع الجامعة</span></span></button><div class="provider-customer-card__actions"><button type="button" class="provider-customer-card__call" data-action="call">${icon('phone')} اتصال</button><button type="button" class="provider-customer-card__whatsapp" data-action="whatsapp">${icon('whatsapp')} واتساب</button><button type="button" class="provider-customer-card__location" data-action="location">${icon('pin')} الموقع</button></div></article><p class="provider-field__hint">التواصل يتم خارج التطبيق؛ لا يوجد حجز أو دفع للخدمة داخل Spary.</p></section>`;
+
+  const listings = window.providerListings;
+  const id = params.get('id');
+  const types = serviceDirectory.types.map(t=>t.label);
+  const areas = serviceDirectory.areas.map(a=>a.label);
+  const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const options = (items, value) => items.map(label => `<option${value === label ? ' selected' : ''}>${escape(label)}</option>`).join('');
+  const initial = () => {
+    const saved=listings.profile();
+    const profile=saved?.status==='submitted'?saved.data:{};
+    return {title:profile.title || 'ورشة الأمان لخدمات السيارات', type:profile.type || '', area:profile.area || areas[0],
+      image:profile.image || '', info:profile.info || '', note:profile.note || '', location:profile.location || '', status:'draft'};
+  };
+  let data, original, loadingImage = false, saving = false;
+  const hidden = () => data.originalStatus === 'hidden';
+  const editing = () => Boolean(data.originalStatus);
+  const visibility = () => hidden() ? 'سيبقى الإعلان مخفيًا بعد حفظ التعديلات.' :
+    editing() ? 'ستحلّ التعديلات محل الإعلان الظاهر عند حفظها.' : 'يظهر الإعلان في الدليل خلال اشتراك الظهور الفعّال.';
+  const image = () => data.image ? `<img src="${escape(data.image)}" alt="">` : icon('service');
+
+  const preview = () => `<section class="provider-preview" aria-labelledby="provider-preview-title">
+    <div class="provider-preview__heading"><h2 id="provider-preview-title">بطاقة الإعلان</h2><span>معاينة للزبون</span></div>
+    <article class="provider-customer-card">
+      <div class="provider-customer-card__open">
+        <span class="provider-customer-card__image">${image()}${data.image ? `<i class="provider-customer-card__badge">${icon('service')}</i>` : ''}</span>
+        <span class="provider-customer-card__body">
+          <span class="provider-customer-card__type" data-preview-type>${escape(data.type || 'نوع الخدمة غير محدد')}</span>
+          <b class="provider-customer-card__name">${escape(data.title)}</b>
+          <span class="provider-customer-card__meta">${icon('pin')} <span data-preview-area>${escape(data.area)}</span></span>
+          <span class="provider-customer-card__copy" data-preview-location>${escape(data.location)}</span>
+        </span>
+        <span class="provider-customer-card__copy" data-preview-copy>${escape(data.info)}</span>
+        <span class="provider-customer-card__copy" data-preview-note>${escape(data.note)}</span>
+      </div>
+      <div class="provider-customer-card__actions">
+        <button type="button" class="provider-customer-card__call" data-action="call">${icon('phone')} اتصال</button>
+        <button type="button" class="provider-customer-card__whatsapp" data-action="whatsapp">${icon('whatsapp')} واتساب</button>
+        <button type="button" class="provider-customer-card__location" data-action="location">${icon('pin')} الموقع</button>
+      </div>
+    </article>
+    <p class="provider-field__hint">في الدليل يتواصل الزبون معك مباشرة. أزرار المعاينة لا تفتح اتصالًا أو محادثة.</p>
+  </section>`;
 
   const form = () => `<main class="provider-content">
-    <div class="provider-intro"><h2>${mode === 'edit' ? 'حدّث الإعلان بدون إعادة بناء صفحتك.' : 'عرّف الزبون بخدمتك خلال دقيقة.'}</h2><p>اختر النوع والموقع، أضف معلومات واضحة، ثم راجع البطاقة قبل النشر.</p></div>
-    ${state === 'saved' ? `<aside class="provider-note"><span>${icon('check')}</span><span><b>المسودة محفوظة.</b><br>يمكنك متابعة التعديل أو الرجوع إلى مساحة المزود دون فقدان السياق.</span></aside>` : ''}
+    <div class="provider-intro"><h2>${editing() ? (hidden() ? 'تعديل إعلان مخفي' : 'تعديل إعلان ظاهر') : 'عرّف الزبون بخدمتك'}</h2>
+      <p>${data.id && data.status === 'draft' ? 'تتابع الآن مسودتك المحفوظة. ' : ''}${editing() ? visibility() : 'اختر الخدمة والمنطقة وراجع البطاقة قبل نشرها.'}</p></div>
     <section class="provider-panel provider-panel--form" aria-labelledby="provider-editor-title">
-      <div class="provider-panel__head"><div><h2 id="provider-editor-title">معلومات الإعلان</h2><p class="provider-panel__helper">الحقول التي يحتاجها دليل الخدمات لعرض مزودك.</p></div><span class="provider-panel__meta">${mode === 'edit' ? 'تعديل' : 'مسودة'}</span></div>
-      <div class="provider-field"><label>صورة الإعلان</label><div class="provider-media"><span class="provider-media__image"><img src="../../assets/roadside-garage-bg.webp" alt="" loading="lazy"></span><span class="provider-media__copy"><b>صورة الورشة أو الخدمة</b><span>استخدم صورة واضحة بدل صورة عامة عند التنفيذ.</span></span><button class="provider-media__button" type="button" data-action="media">تبديل</button></div></div>
-      <div class="provider-field${state === 'validation' ? ' provider-field--error' : ''}"><label for="listing-type">نوع الخدمة</label><select id="listing-type"><option>كهربائي سيارات</option><option>بطاريات وتشغيل على الطريق</option><option>كراج ميكانيك</option><option>ونش وسحب سيارات</option><option>بنشر وإطارات وبلانص</option><option>تكييف سيارات</option></select><span class="provider-field__hint">${state === 'validation' ? 'اختر نوع الخدمة قبل النشر.' : 'الأنواع تأتي من قائمة تديرها الإدارة.'}</span></div>
-      <div class="provider-field"><label for="listing-area">المنطقة</label><select id="listing-area"><option>عمّان · شارع الجامعة</option><option>عمّان · الجبيهة</option><option>الزرقاء · وسط البلد</option><option>إربد · الحي الشرقي</option></select></div>
-      <div class="provider-field"><label>الموقع على الخريطة</label><button class="provider-location" type="button" data-action="location"><span class="provider-location__icon">${icon('pin')}</span><span class="provider-location__copy"><b>موقع الورشة أو نقطة الخدمة</b><span>عمّان · شارع الجامعة · الموقع محفوظ للمعاينة</span></span><span class="provider-location__arrow">${icon('arrow')}</span></button></div>
-      <div class="provider-field"><label for="listing-info">معلومات مختصرة</label><textarea id="listing-info">خدمة كهرباء سيارات وبطاريات داخل عمّان، مع إمكانية الوصول إلى موقع الزبون.</textarea></div>
-      <div class="provider-field"><label for="listing-note">نص إضافي</label><textarea id="listing-note" placeholder="أوقات العمل أو تفاصيل تساعد الزبون…">نفحص العطل ونوضح الخطوة التالية قبل بدء العمل.</textarea><span class="provider-field__hint">لا تضع وعودًا أو أسعارًا غير معتمدة؛ هذا نص تعريفي فقط.</span></div>
-      <aside class="provider-note"><span>${icon('info')}</span><span><b>الإعلان ليس طلب خدمة</b><br>سيظهر للزبون مع زر واتساب واتصال، والاتفاق يتم مباشرة مع المزود.</span></aside>
+      <div class="provider-panel__head"><div><h2 id="provider-editor-title">معلومات الإعلان</h2><p class="provider-panel__helper">${escape(data.title)}</p></div>
+        <span class="provider-panel__meta">${data.status === 'draft' ? 'مسودة' : hidden() ? 'مخفي' : 'ظاهر'}</span></div>
+      <div class="provider-field"><label for="listing-image">صورة الإعلان</label>
+        <div class="provider-media"><span class="provider-media__image">${image()}</span>
+          <span class="provider-media__copy"><b>صورة الورشة أو الخدمة</b><span>صورة واضحة تساعد الزبون على التعرّف عليك.</span></span>
+          <input hidden type="file" id="listing-image" accept="image/jpeg,image/png,image/webp">
+          <button class="provider-media__button" type="button" data-action="media">${data.image ? 'تبديل' : 'اختيار صورة'}</button></div></div>
+      <div class="provider-field${state === 'validation' ? ' provider-field--error' : ''}"><label for="listing-type">نوع الخدمة</label>
+        <select id="listing-type" required aria-invalid="${state === 'validation'}" aria-describedby="type-hint"><option value="">اختر نوع الخدمة</option>${options(types, data.type)}</select>
+        <span class="provider-field__hint" id="type-hint">${state === 'validation' ? 'اختر نوع الخدمة قبل النشر.' : ''}</span></div>
+      <div class="provider-field"><label for="listing-area">المنطقة</label><select id="listing-area">${options(areas, data.area)}</select></div>
+      <div class="provider-field"><label for="listing-location">الموقع الدقيق (اختياري)</label>
+        <input id="listing-location" value="${escape(data.location)}" placeholder="الشارع أو أقرب معلم"></div>
+      <div class="provider-field"><label for="listing-info">معلومات مختصرة</label><textarea id="listing-info" placeholder="صف الخدمة التي تقدمها…">${escape(data.info)}</textarea></div>
+      <div class="provider-field"><label for="listing-note">نص إضافي</label><textarea id="listing-note" placeholder="أوقات العمل أو تفاصيل تساعد الزبون…">${escape(data.note)}</textarea></div>
     </section>
     ${preview()}
-    <div class="provider-actions"><button class="provider-secondary" type="button" data-action="save">حفظ كمسودة</button><button class="provider-primary" type="button" data-action="${state === 'preview' ? 'publish' : 'preview'}">${state === 'preview' ? 'نشر الإعلان' : 'معاينة الإعلان'} ${icon(state === 'preview' ? 'check' : 'eye')}</button></div>
+    <p class="provider-field__hint">تحفظ المسودة في هذا التبويب فقط حتى إغلاقه.${editing() ? ' يبقى الإعلان الحالي كما هو.' : ''}</p>
+    <div class="provider-actions"><button class="provider-secondary" type="button" data-action="save">حفظ كمسودة</button>
+      <button class="provider-primary" type="button" data-action="preview">معاينة الإعلان ${icon('eye')}</button></div>
   </main>`;
 
-  const runtime = data => `<main class="provider-content"><section class="provider-state-panel provider-state-panel--${data.tone}"><span class="provider-state-icon">${icon(data.icon)}</span><h2>${data.title}</h2><p>${data.copy}</p><p class="provider-state-panel__meta">${data.meta}</p><div class="provider-state-panel__actions"><button class="provider-primary" type="button" data-action="${data.action}">${data.primary}</button><button class="provider-secondary" type="button" data-action="${data.secondaryAction}">${data.secondary}</button></div></section></main>`;
+  const review = () => `<main class="provider-content">
+    <div class="provider-intro"><h2>${editing() ? 'مراجعة التعديلات' : 'مراجعة قبل النشر'}</h2><p>${visibility()}</p></div>
+    ${preview()}
+    <p class="provider-field__hint">تُحفظ التغييرات في هذا التبويب فقط حتى إغلاقه.</p>
+    <div class="provider-actions"><button class="provider-secondary" type="button" data-action="edit">تعديل البيانات</button>
+      <button class="provider-primary" type="button" data-action="publish">${editing() ? 'حفظ التعديلات' : 'نشر الإعلان'} ${icon('check')}</button></div>
+  </main>`;
 
-  const render = () => {
-    if (state === 'loading') {
-      app.innerHTML = `<div class="provider-shell provider-shell--child">${topbar()}<div class="provider-skeleton" aria-busy="true" aria-label="جارٍ تحميل محرر الإعلان"><span class="provider-skeleton__line provider-skeleton__line--short"></span><span class="provider-skeleton__line"></span><span class="provider-skeleton__row"></span><span class="provider-skeleton__row"></span></div></div>`;
-      return;
-    }
-    const states = {
-      offline: { tone: 'warm', icon: 'wifi', title: 'أنت غير متصل الآن', copy: 'لا نؤكد حفظ الإعلان أو نشره دون اتصال. بقيت البيانات في سياق المعاينة.', meta: 'أعد المحاولة عند عودة الشبكة.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للمزود', secondaryAction: 'space' },
-      error: { tone: 'error', icon: 'alert', title: 'تعذّر حفظ الإعلان', copy: 'حدث خلل مؤقت. لم نغيّر الإعلان المنشور ولم نعلن نجاحًا زائفًا.', meta: 'جرّب مرة ثانية أو احفظ المسودة محليًا في التطبيق الفعلي.', primary: 'إعادة المحاولة', action: 'retry', secondary: 'العودة للمزود', secondaryAction: 'space' },
-      published: { tone: 'good', icon: 'check', title: 'الإعلان جاهز للظهور', copy: 'حُفظ الإعلان بنجاح، وسيظهر للزبائن عندما يكون اشتراك الظهور فعّالًا.', meta: 'المعاينة لا تعني أن الاتصال الخارجي أو النشر في API اكتمل.', primary: 'العودة لمساحة المزود', action: 'space', secondary: 'معاينة الخدمات', secondaryAction: 'directory' },
-      expired: { tone: 'warm', icon: 'lock', title: 'النشر متوقف مؤقتًا', copy: 'انتهت مهلة الاشتراك، لذلك لا يمكن نشر الإعلان الآن. الإعلان محفوظ حتى التجديد.', meta: 'يمكنك مراجعة البيانات، لكن إجراء النشر يبقى مقفلًا.', primary: 'مراجعة الاشتراك', action: 'subscription', secondary: 'العودة للمزود', secondaryAction: 'space' },
-      unauthorized: { tone: 'error', icon: 'lock', title: 'لا تملك صلاحية تعديل الإعلان', copy: 'محرر الإعلان متاح لمزود الخدمة صاحب الإعلان فقط.', meta: 'الخادم هو مصدر قرار الوصول والملكية.', primary: 'العودة للمزود', action: 'space', secondary: 'فتح حسابي', secondaryAction: 'account' }
-    };
-    if (states[state]) {
-      app.innerHTML = `<div class="provider-shell provider-shell--child">${topbar()}${runtime(states[state])}<p class="provider-sr-only" aria-live="polite">${announcement}</p>${toast ? `<div class="provider-toast" role="status">${icon('check')}<span>${toast}</span></div>` : ''}</div>`;
-      return;
-    }
-    app.innerHTML = `<div class="provider-shell provider-shell--child">${topbar()}${form()}<p class="provider-sr-only" aria-live="polite">${announcement}</p>${toast ? `<div class="provider-toast" role="status">${icon('check')}<span>${toast}</span></div>` : ''}</div>`;
-    const type = app.querySelector('#listing-type');
-    const typePreview = app.querySelector('[data-preview-type]');
-    type?.addEventListener('change', () => { if (typePreview) typePreview.textContent = type.value; });
+  const notices = {
+    unauthorized:['lock', 'لا تملك صلاحية تعديل الإعلان', 'محرّر الإعلان متاح لصاحب الإعلان فقط.', 'حسابي', 'account'],
+    expired:['lock', 'النشر متوقف مؤقتًا', 'انتهى اشتراك الظهور. راجع اشتراكك قبل المتابعة.', 'مراجعة الاشتراك', 'subscription'],
+    offline:['wifi', 'أنت غير متصل الآن', 'أعد المحاولة عند عودة الشبكة.', 'إعادة المحاولة', 'retry'],
+    error:['alert', 'تعذّر فتح الإعلان', 'أعد المحاولة أو ارجع إلى إعلاناتك.', 'إعادة المحاولة', 'retry'],
+    missing:['alert', 'تعذّر العثور على الإعلان', 'افتح الإعلان المطلوب من قائمة إعلاناتك.'],
+    leave:['info', 'توجد تعديلات غير محفوظة', 'احفظ مسودة لمتابعتها لاحقًا أو ارجع إلى التحرير.', 'حفظ كمسودة', 'save']
   };
+  function notice() {
+    const [symbol, title, copy, primary, action] = notices[state];
+    return `<main class="provider-content"><section class="provider-state-panel">
+      <span class="provider-state-icon">${icon(symbol)}</span><h2>${title}</h2><p>${copy}</p>
+      <div class="provider-state-panel__actions">
+        ${primary ? `<button class="provider-primary" type="button" data-action="${action}">${primary}</button>` : ''}
+        ${state === 'leave' ? '<button class="provider-secondary" type="button" data-action="edit">متابعة التحرير</button>' : ''}
+        <button class="provider-secondary" type="button" data-action="space">${state === 'leave' ? 'مغادرة دون حفظ' : 'العودة لمساحة المزوّد'}</button>
+      </div>
+    </section></main>`;
+  }
 
-  const route = path => window.location.assign(new URL(path, location.href).toString());
-  const say = message => { toast = message; announcement = message; clearTimeout(toastTimer); render(); toastTimer = window.setTimeout(() => { toast = ''; render(); }, 3600); };
+  const focus = selector => {
+    const el = app.querySelector(selector);
+    el?.focus({preventScroll:true});
+    el?.scrollIntoView({block:'center'});
+  };
+  function render(target = '') {
+    clearTimeout(toastTimer);
+    const content = state === 'loading' ? '<div class="provider-skeleton" aria-busy="true" aria-label="جارٍ تحميل محرر الإعلان"><span class="provider-skeleton__line"></span><span class="provider-skeleton__row"></span></div>'
+      : notices[state] ? notice() : state === 'preview' ? review() : form();
+    app.innerHTML = `<div class="provider-shell provider-shell--child">${topbar()}${content}<div class="provider-toast" role="status" hidden></div></div>`;
+    if (target) focus(target);
+    else {
+      const heading = app.querySelector('h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+      }
+      app.scrollTop = 0;
+    }
+  }
+  function say(message) {
+    const box = app.querySelector('.provider-toast');
+    clearTimeout(toastTimer);
+    box.hidden = false;
+    box.textContent = message;
+    toastTimer = setTimeout(() => { box.hidden = true; }, 4200);
+  }
 
-  app.addEventListener('click', event => {
-    const button = event.target.closest('[data-action]');
-    if (!button) return;
-    const action = button.dataset.action;
-    if (action === 'preview') { state = 'preview'; announcement = 'معاينة الإعلان قبل النشر'; render(); return; }
-    if (action === 'publish') { state = 'published'; render(); say('تم تجهيز الإعلان للنشر في هذه المعاينة.'); return; }
-    if (action === 'save') { state = 'saved'; render(); say('حُفظ الإعلان كمسودة في هذه المعاينة.'); return; }
-    if (action === 'retry') { state = 'loading'; render(); window.setTimeout(() => { state = 'default'; announcement = 'عاد الاتصال؛ يمكنك متابعة التعديل'; render(); }, 650); return; }
-    if (action === 'media') { say('يمكن تبديل الصورة عند ربط رفع الملفات.'); return; }
-    if (action === 'location') { say('سيُفتح اختيار الموقع على الخريطة عند التنفيذ.'); return; }
-    if (action === 'call') { say('سيفتح الاتصال برقم المزود من دليل الخدمات.'); return; }
-    if (action === 'whatsapp') { say('سيفتح واتساب برسالة جاهزة من دليل الخدمات.'); return; }
-    if (action === 'details') { say('هذه معاينة لتفاصيل المزود من دليل الخدمات.'); return; }
-    if (action === 'space') { route('../PRO-02-provider-space/index.html'); return; }
-    if (action === 'directory') { route('../CUS-12-services/index.html'); return; }
-    if (action === 'subscription') { route('../PRO-01-provider-application/index.html?state=active&from=listing'); return; }
-    if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=provider-listing'); return; }
-    if (action === 'back') { if (params.get('from')) { window.history.back(); } else { route('../PRO-02-provider-space/index.html'); } }
+  function open() {
+    if (!listings?.eligible()) state = 'unauthorized';
+    else if (!['offline','error','loading'].includes(state)) {
+      try { if (listings.plan().state==='expired') {state='expired';return render();} }
+      catch {state='error';return render();}
+      if (['listing','title','name'].some(field => params.has(field)) || (mode === 'edit' ? !id || params.getAll('id').length !== 1 : params.has('id'))) state = 'missing';
+      else {
+        try {
+          data = id ? listings.read(id) : initial();
+          if (!data) state = 'missing';
+          else {
+            original = JSON.stringify(data);
+            if (!types.includes(data.type) || state === 'validation') data.type = '';
+            if (state === 'preview' && !data.type) state = 'validation';
+            if (state === 'published' || state === 'saved') state = 'default';
+          }
+        } catch { state = 'error'; }
+      }
+    }
+    render();
+  }
+
+  app.addEventListener('error', event => {
+    if (!event.target.matches?.('.provider-media__image img, .provider-customer-card__image img')) return;
+    const slot = event.target.parentElement;
+    slot.classList.add('listing-photo-fallback');
+    slot.textContent = 'الصورة غير متاحة';
+  }, true);
+
+  function update(event) {
+    const field = event.target.id.replace('listing-', '');
+    if (!['type','area','location','info','note'].includes(field)) return;
+    if (field==='area' && data.area!==event.target.value) {
+      data.location='';
+      app.querySelector('#listing-location').value='';
+      app.querySelector('[data-preview-location]').textContent='';
+    }
+    data[field] = event.target.value;
+    if (field === 'type' && types.includes(data.type)) {
+      state = 'default';
+      event.target.closest('.provider-field').classList.remove('provider-field--error');
+      event.target.setAttribute('aria-invalid','false');
+      app.querySelector('#type-hint').textContent = '';
+    }
+    app.querySelector(`[data-preview-${field === 'info' ? 'copy' : field}]`).textContent = field === 'type' && !data.type ? 'نوع الخدمة غير محدد' : data[field];
+  }
+  app.addEventListener('input', update);
+  app.addEventListener('change', async event => {
+    if (event.target.id !== 'listing-image') return update(event);
+    const file = event.target.files[0];
+    if (!file) return;
+    loadingImage = true;
+    try {
+      const src=await listings.photo(file);
+      if (!data) return;
+      data.image = src;
+      render('[data-action=media]');
+    } catch { say('تعذّر قراءة الصورة. اختر صورة أخرى.'); }
+    finally { loadingImage = false; }
   });
 
-  render();
+  function valid() {
+    if (types.includes(data.type)) {
+      if (!areas.includes(data.area)) {
+        state='default'; render('#listing-area'); say('اختر منطقة الخدمة.'); return false;
+      }
+      if (state==='preview' && (!data.image || !data.info.trim())) {
+        state='default'; render(data.image?'#listing-info':'[data-action=media]');
+        say(data.image?'أضف معلومات مختصرة عن خدمتك.':'اختر صورة للورشة أو الخدمة.');
+        return false;
+      }
+      return true;
+    }
+    state = 'validation';
+    render('#listing-type');
+    return false;
+  }
+  function save(draft) {
+    if (!data || !listings.eligible() || saving || (!draft && (state !== 'preview' || !valid()))) return;
+    saving = true;
+    try {
+      if (data.id && JSON.stringify(listings.read(data.id)) !== original) throw Error('تغيّر الإعلان منذ فتحه. راجع آخر تعديل في مساحة المزوّد.');
+      const record = listings.save({...data, status:draft ? 'draft' : hidden() ? 'hidden' : 'published'});
+      listings.finish(record.id);
+    } catch (error) {
+      saving = false;
+      refreshSubscription();
+      say(error.message);
+    }
+  }
+  function space() {
+    if (listings?.eligible() && !['unauthorized','expired','offline','loading','error'].includes(state)) return listings.finish(data?.id);
+    const url = new URL('../PRO-02-provider-space/index.html', location.href);
+    url.search = params.toString();
+    url.searchParams.delete('id');
+    url.searchParams.delete('listing');
+    if (params.getAll('mode').length <= 1) url.searchParams.set('mode','provider');
+    if (state === 'unauthorized') url.searchParams.set('state','unauthorized');
+    if (state === 'expired') {
+      url.searchParams.delete('state');
+      url.searchParams.delete('plan');
+    }
+    location.replace(url);
+  }
+  app.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button || saving) return;
+    if (loadingImage) return say('انتظر حتى يكتمل تحميل الصورة.');
+    switch (button.dataset.action) {
+      case 'back':
+        if (state === 'preview' || state === 'leave') { state = 'default'; return render(); }
+        if (data && original !== JSON.stringify(data)) { state = 'leave'; return render(); }
+        return space();
+      case 'space': return space();
+      case 'edit': state = 'default'; return render('#listing-type');
+      case 'preview': if (valid()) { state = 'preview'; render(); } return;
+      case 'publish': return save(false);
+      case 'save': return save(true);
+      case 'media': return app.querySelector('#listing-image').click();
+      case 'location': return say([data.area,data.location].filter(Boolean).join(' · '));
+      case 'call': return say('في دليل الخدمات يمكن للزبون الاتصال بك مباشرة.');
+      case 'whatsapp': return say('في دليل الخدمات يمكن للزبون مراسلتك على واتساب.');
+      case 'retry': {
+        if (!navigator.onLine) return say('لا يوجد اتصال الآن.');
+        const url = new URL(location.href);
+        url.searchParams.delete('state');
+        return location.replace(url);
+      }
+      case 'subscription': return location.assign(SparyRoleContext.link('../PRO-01-provider-application/index.html?from=listing'));
+      case 'account': return location.assign('../SH-05-account/index.html?state=logged&from=provider-listing');
+    }
+  });
+  document.addEventListener('spary:rolechange', event => {
+    if (SparyRoleContext.has(event.detail?.role,'provider') && event.detail?.capabilities?.includes('provider')) return;
+    data = original = null;
+    state = 'unauthorized';
+    render();
+  });
+  function refreshSubscription() {
+    if (!data || !navigator.onLine || !listings.eligible()) return;
+    try {
+      if (listings.plan().state==='expired') {state='expired';render();}
+    } catch { state='error';render(); }
+  }
+  window.addEventListener('provider-visibility-changed',refreshSubscription);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refreshSubscription();});
+  window.addEventListener('storage',event=>{if(!event.key || event.key.startsWith('spary-provider-plan-'))refreshSubscription();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSubscription();});
+  open();
 })();

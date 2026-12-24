@@ -21,6 +21,14 @@
   display:grid;
   place-items:center;
 }
+.merchant-parts-header.merchant-surface-header{
+  grid-template-columns:44px minmax(0,1fr) 44px;
+}
+.merchant-parts-header .merchant-parts-header__back,
+.merchant-parts-header .merchant-surface-header__actions button{
+  min-width:44px;
+  min-height:44px;
+}
 .merchant-parts-header__back{
   border:1px solid var(--sp-color-line);
   border-radius:var(--sp-radius-md);
@@ -328,7 +336,7 @@
 .merchant-parts-search input{
   width:100%;
   min-width:0;
-  height:40px;
+  height:44px;
   border:0;
   outline:0;
   background:none;
@@ -368,7 +376,7 @@
   display:inline-flex;
   align-items:center;
   gap:6px;
-  min-height:42px;
+  min-height:44px;
   padding:6px 14px;
   border:1px solid var(--sp-color-line);
   border-radius:var(--sp-radius-full);
@@ -416,9 +424,10 @@
   transition:transform .15s ease,box-shadow .15s ease;
 }
 .merchant-part-card__open{
-  display:flex;
-  align-items:stretch;
-  gap:14px;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:start;
+  gap:10px 14px;
   width:100%;
   padding:14px;
   text-align:right;
@@ -427,7 +436,26 @@
   cursor:pointer;
   direction:rtl;
 }
+.merchant-part-no-photo{
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  height:100%;
+  gap:5px;
+  color:var(--sp-color-muted);
+  font-size:11px;
+}
+.merchant-parts-storage{
+  margin:0 0 12px;
+  padding:10px 12px;
+  background:var(--sp-color-soft-surface);
+  border-radius:12px;
+  font-size:11px;
+  line-height:1.8;
+}
+.merchant-parts-storage[role="alert"]{color:var(--sp-color-error)}
 .merchant-part-card__media{
+  display:block;
   position:relative;
   width:96px;
   height:96px;
@@ -507,9 +535,8 @@
   font-weight:700;
   line-height:1.45;
   color:var(--sp-color-text);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 .merchant-part-card__copy>small{
   display:block;
@@ -517,12 +544,12 @@
   color:var(--sp-color-muted);
   font-size:12px;
   line-height:1.5;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 
 .merchant-part-meta{
+  flex-wrap:wrap;
   display:flex;
   align-items:baseline;
   justify-content:space-between;
@@ -540,13 +567,13 @@
   min-width:0;
   color:var(--sp-color-muted);
   font-size:11px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 
 /* Card Actions Footer */
 .merchant-part-card__footer{
+  flex-wrap:wrap;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -571,7 +598,8 @@
   display:inline-flex;
   align-items:center;
   gap:5px;
-  min-height:38px;
+  min-height:44px;
+  min-width:44px;
   padding:4px 12px;
   border-radius:var(--sp-radius-md);
   background:var(--sp-color-surface);
@@ -581,6 +609,16 @@
   border:1px solid var(--sp-color-line);
   cursor:pointer;
   transition:all .15s ease;
+}
+.merchant-part-action,.merchant-part-card__open{scroll-margin-block:6px calc(128px + env(safe-area-inset-bottom))}
+.merchant-parts-filters button:focus-visible{outline:3px solid var(--sp-color-brand-charcoal);outline-offset:1px}
+.merchant-part-action:focus-visible,.merchant-part-card__open:focus-visible{
+  outline:3px solid var(--sp-color-brand-charcoal);
+  outline-offset:2px;
+}
+.merchant-part-card__open:focus-visible{
+  outline-offset:-4px;
+  border-radius:var(--sp-radius-lg);
 }
 .merchant-part-action--edit{
   background:var(--sp-color-brand-charcoal);
@@ -757,7 +795,7 @@
   .merchant-parts-intro h2{font-size:19px}
   .merchant-parts-tools{grid-template-columns:1fr 94px}
   .merchant-part-card__media{width:80px;height:80px}
-  .merchant-part-action{min-height:36px;padding-inline:8px;font-size:10px}
+  .merchant-part-action{padding-inline:8px}
 }
 @media(prefers-reduced-motion:reduce){
   .merchant-parts-intro:after{display:none}
@@ -802,7 +840,7 @@
   line-height:1.7;
 }
 .merchant-parts-plan__link{
-  min-height:40px;
+  min-height:44px;
   margin-top:8px;
   padding-inline:4px;
 }
@@ -833,10 +871,10 @@
 }
 
 /* Part metadata: keep all add-form states visible without crowding the copy. */
-.merchant-part-card__visual{display:block;flex:0 0 96px;min-width:0}
-.merchant-part-card__visual .merchant-part-card__media{width:96px}
-.merchant-part-card__tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;direction:rtl}
-.merchant-part-card__tags .media-tag{position:relative;display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:4px 5px;border:1px solid var(--sp-color-line);border-radius:7px;background:var(--sp-color-soft-surface);color:var(--sp-color-text);font-size:8px;font-weight:700;line-height:1.2;white-space:nowrap}
+.merchant-part-card__visual{display:block;min-width:0}
+.merchant-part-card__tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;min-width:0;direction:rtl}
+.merchant-part-card__tags:empty{display:none}
+.merchant-part-card__tags .media-tag{position:relative;display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:4px 5px;border:1px solid var(--sp-color-line);border-radius:7px;background:var(--sp-color-soft-surface);color:var(--sp-color-text);font-size:10px;font-weight:700;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
 .merchant-part-card__tags .media-tag>svg{width:10px;height:10px;flex:none}
 .merchant-part-card__tags .media-tag--new{background:var(--sp-color-tag-new-bg);color:var(--sp-color-tag-new-ink)}
 .merchant-part-card__tags .media-tag--used{background:var(--sp-color-tag-used-bg);color:var(--sp-color-tag-used-ink)}
@@ -847,4 +885,7 @@
 .merchant-part-card__tags .media-tag--warranty{background:color-mix(in srgb,var(--sp-color-brand-charcoal) 8%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
 .merchant-part-card__tags .media-tag--universal{background:color-mix(in srgb,#1e4354 9%,var(--sp-color-surface));color:var(--sp-color-brand-charcoal)}
 .merchant-part-card__tags .media-tag--special{background:var(--sp-color-brand-charcoal);color:var(--sp-color-hero-text)}
-@media(max-width:360px){.merchant-part-card__visual,.merchant-part-card__visual .merchant-part-card__media{flex-basis:80px;width:80px}.merchant-part-card__tags .media-tag{font-size:7px;padding-inline:4px}}
+
+.merchant-part-card__footer:has([data-action=merchant-part-offer]) { flex-direction:column; align-items:stretch; }
+.merchant-part-card__footer:has([data-action=merchant-part-offer])>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.merchant-part-card__footer:has([data-action=merchant-part-offer]) button { width:100%; min-width:0; min-height:44px; height:auto; padding:7px 4px; line-height:1.5; white-space:normal; justify-content:center; }

@@ -1,96 +1,68 @@
 (() => {
   'use strict';
-
-  const params = new URLSearchParams(location.search);
-  let state = ['default', 'address', 'guest', 'loading', 'error', 'offline', 'empty', 'success'].includes(params.get('state'))
-    ? params.get('state')
-    : 'default';
-
-  const app = document.querySelector('#checkout-app');
-  const cartItems = ((state === 'success' ? window.SparyShopping?.read('order')?.items : window.SparyShopping?.basket(null)) || [
-    { id: 1, qty: 1 },
-    { id: 2, qty: 1 },
-    { id: 13, qty: 1 },
-  ]).filter(entry => L.some(item => item.id === entry.id));
-  if (!cartItems.length) state = 'empty';
-  const selectedAddress = window.SparyShopping?.read('address') || {label:'البيت',governorate:'عمّان',area:'الجبيهة',details:'شارع الجامعة، بناية 14، الطابق 3'};
-
-  const safe = value => String(value).replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[char]));
-  const format = value => Number(value).toFixed(3);
-  const product = id => L.find(item => item.id === id);
-  const productTitle = item => nm(item.n).name;
-  const productPrice = item => lp(item);
-  const productImage = item => item.pic
-    ? `../../assets/${item.pic}`
-    : img(nm(item.n).img, item.bg, item.id);
-  const icon = (name, size = 20) => ic(name, size);
-  const totalUnits = cartItems.reduce((sum, entry) => sum + entry.qty, 0);
-  const cartTotal = cartItems.reduce((sum, entry) => {
-    const item = product(entry.id);
-    return sum + (item ? productPrice(item) * entry.qty : 0);
-  }, 0);
-  const deliveryShare = 2.750;
-  const cartGroups = (() => {
-    const grouped = new Map();
-    cartItems.forEach(entry => {
-      const item = product(entry.id);
-      if (!item) return;
-      if (!grouped.has(item.tr)) grouped.set(item.tr, []);
-      grouped.get(item.tr).push(entry);
-    });
-    return [...grouped.entries()];
-  })();
-
-  const updateUrl = nextState => {
-    const next = new URL(location.href);
-    next.searchParams.set('state', nextState);
-    history.replaceState({}, '', next);
-  };
-
-  const setState = nextState => {
-    state = nextState;
-    updateUrl(nextState);
-    render();
-    app.scrollTop = 0;
-  };
-
-  const go = path => window.SparyShopping.go('pages/' + path.replace(/^\.\.\//, ''));
-
-  function progress(current = 'address') {
-    const confirm = current === 'confirm';
-    return `<ol class="checkout-progress" aria-label="تقدم الطلب">
-      <li class="is-complete"><span>${icon('check', 13)}</span><small>السلة</small></li>
-      <li class="${confirm ? 'is-complete' : 'is-active'}" ${confirm ? '' : 'aria-current="step"'}><span>${confirm ? icon('check', 13) : '2'}</span><small>العنوان</small></li>
-      <li class="${confirm ? 'is-active' : ''}" ${confirm ? 'aria-current="step"' : ''}><span>3</span><small>التأكيد</small></li>
-    </ol>`;
+  const app=document.querySelector('#checkout-app');
+  if(!app)return;
+  const params=new URLSearchParams(location.search);
+  const api=window.retailOrders,book=window.retailAddresses,flow=window.SparyShopping;
+  const safe=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;'}[char]));
+  const icon=(name,size=20)=>ic(name,size);
+  const format=n=>Number(n).toFixed(3);
+  const money=n=>`<bdi class="co-money" dir="ltr">${format(n)} د.أ</bdi>`;
+  const offline=()=>params.get('state')==='offline' || !navigator.onLine;
+  const guest=()=>flow.retailScope()==='guest' || params.get('state')==='guest';
+  let state,plan,selectedAddress,receipt,pending='',warning='',locked=false;
+  const pageState=()=>new URLSearchParams(location.search);
+  function refresh() {
+    state=pageState().get('state') || 'default';
+    receipt=null;plan=null;pending='';selectedAddress=null;warning='';
+    if(guest()){state='guest';return;}
+    if(!api.eligible() || !book.allowed()){state='denied';return;}
+    try {
+      if(state==='success'){
+        const q=pageState();
+        if(q.getAll('order').length===1 && q.getAll('ref').length<=1){
+          const found=api.get(q.get('order'));
+          if(found && (!q.has('ref')||found.token===q.get('ref')))receipt=found;
+        } else if(!q.has('order')&&!q.has('ref'))receipt=api.latest();
+        if(!receipt){state='not-found';return;}
+        plan=receipt;selectedAddress=receipt.address;return;
+      }
+      pending=api.pending();
+      if(pending){state='pending';return;}
+      if(['loading','error','empty'].includes(state))return;
+      selectedAddress=state==='address'?null:book.selected();
+      plan=api.review(selectedAddress);
+      if(!plan.groups.length && !plan.missing.length){
+        state=plan.reason?.includes('السلة فارغة')?'empty':'error';
+        warning=state==='error'?plan.reason:'';
+        return;
+      }
+      state=selectedAddress?'default':'address';
+    } catch {state='error';warning='تعذّر فتح البيانات المحلية. لم يتغيّر طلبك.';}
   }
-
+  function progress(stage) {
+    return `<ol class="checkout-progress" aria-label="تقدم الطلب">${['السلة','العنوان','المراجعة','التأكيد'].map((label,i)=>
+      `<li class="${i<stage?'is-complete':i===stage?'is-active':''}" ${stage===i?'aria-current="step"':''}>${i<stage?`<span>${icon('check',14)}</span>`:`<span>${i+1}</span>`}<small>${label}</small></li>`).join('')}</ol>`;
+  }
   function topbar() {
-    const confirm = state === 'success';
+    const current={
+      success:['تم إرسال الطلب','بانتظار تأكيد التجّار.',3],
+      pending:['نتيجة الإرسال','مراجعة حالة العملية السابقة.',3],
+      address:['عنوان التوصيل','اختر وجهة الطلب للانتقال إلى المراجعة.',1],
+      default:['مراجعة الطلب','راجع العنوان وحصّة كل متجر قبل التأكيد.',2]
+    }[state];
     return `<header class="checkout-topbar">
-      <div class="checkout-topbar__row">
-        <div class="checkout-topbar__brand" aria-label="Spary">${LOCKUP}</div>
-        <div class="checkout-topbar__actions">
-          <button class="checkout-topbar__action" type="button" data-action="back" aria-label="رجوع">${icon('back', 20)}</button>
-          <button class="checkout-topbar__action checkout-topbar__notification" type="button" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${icon('bell', 19)}<span>3</span></button>
-        </div>
-      </div>
-      <div class="checkout-topbar__copy">
-        <h1>${confirm ? 'تم حفظ طلبك.' : 'كمّل طلبك.'}</h1>
-        <p>${confirm ? 'ملخص واضح لما تم حفظه وما سيحدث بعده.' : 'عنوان واضح، مراجعة سريعة، ودفع عند الاستلام.'}</p>
-        <span class="checkout-topbar__context">طلب واحد · ${totalUnits} قطع · ${cartGroups.length} متاجر</span>
-      </div>
-      ${progress(confirm ? 'confirm' : 'address')}
-    </header>`;
+      <div class="checkout-topbar__row"><div class="checkout-topbar__brand" aria-label="Spary">${LOCKUP}</div><div class="checkout-topbar__actions">
+        <button class="checkout-topbar__action" type="button" data-action="back" aria-label="رجوع">${icon('back',20)}</button>
+        ${api.eligible()?`${SparyBell.button('customer',icon('bell',19),'checkout-topbar__action')}`:''}</div></div>
+      <div class="checkout-topbar__copy"><h1>${current?.[0]||'إتمام الطلب'}</h1>${current?`<p>${current[1]}</p>`:''}</div>${current?progress(current[2]):''}
+      </header>`;
   }
-
   function addressSection(selected = state !== 'address') {
     return `<section class="checkout-section checkout-address-section" aria-labelledby="checkout-address-title">
       <div class="checkout-section__head">
         <div><h2 id="checkout-address-title">عنوان التوصيل</h2><p>وين تحب يوصل طلبك؟</p></div>
-        <button class="checkout-text-button" type="button" data-action="address">${selected ? 'تغيير' : 'اختيار'}</button>
+        ${selected?'<button class="checkout-text-button" type="button" data-action="address">تغيير</button>':''}
       </div>
       ${selected
         ? `<button class="checkout-address-card" type="button" data-action="address" aria-label="العنوان المحدد: ${safe(selectedAddress.label)}، ${safe(selectedAddress.area)}">
@@ -103,205 +75,184 @@
     </section>`;
   }
 
-  function deliverySection() {
-    return `<section class="checkout-delivery-note" aria-label="معلومة التوصيل">
-      <span class="checkout-delivery-note__icon">${icon('truck', 18)}</span>
-      <div><b>التوصيل لبابك</b><small>أجرة التوصيل تظهر كبند مستقل حسب المنطقة وعدد نقاط الاستلام.</small></div>
-      <strong>حسب المنطقة</strong>
-    </section>`;
+  const years=text=>safe(text).replace(/\d{4}[–-]\d{4}/g,'<bdi dir="ltr">$&</bdi>');
+  const imageSrc=item=>item.pic?'../../assets/'+item.pic:item.n==='pads_f'?'../../assets/offer-placeholder.webp':img(nm(item.n).img,item.bg,item.id);
+  function needsCheck(item){
+    if(item.universal===true || /كل السيارات|مقاس عام/.test(item.cars))return false;
+    const car=carPreference.read(flow.retailScope());
+    const span=item.cars?.match(/(\d{4})[–-](\d{4})/);
+    return item.cond==='used' || !car || !span || car.mk!==item.mk || car.md!==item.md || Number(car.yr)<Number(span[1]) || Number(car.yr)>Number(span[2]);
   }
-
-  function merchantDelivery(storeId, sum) {
-    const store = TR[storeId];
-    if (!store?.free) return `<span class="checkout-merchant__delivery">${icon('truck', 14)}أجرة هذا الجزء تُحسب حسب المنطقة</span>`;
-    const remaining = Math.max(0, store.free - sum);
-    return remaining
-      ? `<span class="checkout-merchant__delivery">${icon('truck', 14)}باقي ${format(remaining)} د.أ للتوصيل المجاني</span>`
-      : `<span class="checkout-merchant__delivery is-free">${icon('check', 14)}التوصيل مجاني من هذا المتجر</span>`;
-  }
-
-  function reviewSection() {
-    return `<section class="checkout-section checkout-review-section" aria-labelledby="checkout-review-title">
-      <div class="checkout-section__head">
-        <div><h2 id="checkout-review-title">مراجعة القطع</h2><p>${totalUnits} قطع من ${cartGroups.length} متاجر</p></div>
-        <button class="checkout-text-button" type="button" data-action="cart">تعديل السلة</button>
+  function lineView(line) {
+    const p=line.product;
+    return `<div class="checkout-item co-line" data-item="${p.id}">
+      <img loading="lazy" src="${safe(imageSrc(p))}" alt="">
+      <div class="checkout-item__copy"><b>${safe(p.name)}</b><small>${years(p.cars)}</small>
+        <small>${p.cond==='used'?'مستعملة':'جديدة'}${p.oem?` · <bdi dir="ltr">${safe(p.oem)}</bdi>`:''}</small>
       </div>
-      <div class="checkout-merchant-list">
-        ${cartGroups.map(([storeId, entries]) => {
-          const store = TR[storeId];
-          const sum = entries.reduce((total, entry) => {
-            const item = product(entry.id);
-            return total + (item ? productPrice(item) * entry.qty : 0);
-          }, 0);
-          return `<section class="checkout-merchant-group" aria-labelledby="checkout-store-${storeId}">
-            <header><span class="checkout-merchant-group__icon">${icon('store', 16)}</span><div><h3 id="checkout-store-${storeId}">${safe(store.name)}</h3><small>${safe(store.area)}</small></div><b>${entries.length} قطع</b></header>
-            <div class="checkout-items">
-              ${entries.map(entry => {
-                const item = product(entry.id);
-                return `<div class="checkout-item">
-                  <img src="${productImage(item)}" alt="${safe(productTitle(item))}">
-                  <div class="checkout-item__copy"><b>${safe(productTitle(item))}</b><small>${safe(item.cars)}</small><span>الكمية: <strong dir="ltr">${entry.qty}</strong></span></div>
-                  <strong class="checkout-item__price" dir="ltr"><small>السعر النهائي</small>${format(productPrice(item) * entry.qty)} <small>د.أ</small></strong>
-                </div>`;
-              }).join('')}
-            </div>
-            <footer><span>مجموع هذا المتجر</span><strong dir="ltr">${format(sum)} د.أ</strong></footer>
-            ${merchantDelivery(storeId, sum)}
-          </section>`;
-        }).join('')}
-      </div>
-    </section>`;
+      <div class="co-line-price"><span>${money(line.unit)} × ${line.qty}</span><strong>${money(line.total)}</strong></div>
+      ${needsCheck(p)?`<div class="co-check">${icon('alert',17)}<span>${p.cond==='used'?'توافق هذه القطعة المستعملة غير مؤكّد.':'تحقّق من ملاءمة القطعة لسيارتك.'}</span>
+      <button class="checkout-text-button" type="button" data-id="${p.id}" data-action="verify-fit" aria-label="التحقّق من ${safe(p.name)}">راجع القطعة</button></div>`:''}
+    </div>`;
   }
-
-  function paymentSection() {
-    return `<section class="checkout-section checkout-payment-section" aria-labelledby="checkout-payment-title">
-      <div class="checkout-section__head"><div><h2 id="checkout-payment-title">طريقة الدفع</h2><p>الدفع عند الاستلام فقط في هذه المرحلة.</p></div></div>
-      <div class="checkout-payment-option" aria-label="الدفع عند الاستلام، محدد">
-        <span class="checkout-payment-option__icon">${icon('cash', 19)}</span>
-        <span><b>الدفع عند الاستلام</b><small>لا تدفع داخل التطبيق. تُحصّل شركة التوصيل المبلغ عند التسليم.</small></span>
-        <span class="checkout-payment-option__check">${icon('check', 15)}</span>
-      </div>
-    </section>`;
+  function reviewSection(){
+    return `<section class="checkout-section checkout-review-section" aria-labelledby="review-title">
+      <div class="checkout-section__head"><div><h2 id="review-title">قطع الطلب</h2><p>${SparyCount.text(plan.groups.length,'store')} · سعر الوحدة والكمية</p></div><button class="checkout-text-button" type="button" data-action="cart">تعديل السلة</button></div>
+      ${plan.missing.length?`<div class="co-alert" role="alert">${plan.missing.map(row=>`<b>قطعة غير متاحة × ${row.qty}</b>`).join('')}<p>لم تُحتسب في الملخّص. أزلها من السلة قبل تأكيد الطلب.</p><button class="checkout-secondary" type="button" data-action="fix-cart">مراجعة غير المتاح</button></div>`:''}
+      <div class="checkout-merchant-list">${plan.groups.map(g=>`<section class="checkout-merchant-group" data-store="${safe(g.tr)}">
+        <header><span class="checkout-merchant-group__icon">${icon('store',16)}</span><div><h3>${safe(g.name)}</h3><small>${safe(TR[g.tr]?.area)}</small></div></header>
+        <div class="checkout-items">${g.items.map(lineView).join('')}</div>
+        <footer><span>قطع هذا المتجر</span><strong>${money(g.subtotal)}</strong></footer>
+        <span class="checkout-merchant__delivery${g.free?' is-free':''}">${icon('truck',15)}<span>${g.free?'التوصيل على المتجر':`حصّتك من التوصيل ${money(g.customer)}`}${g.enabled && g.threshold>0?` · حدّ المجانية ${money(g.threshold)}`:''}</span></span>
+        </section>`).join('')}</div></section>`;
   }
-
-  function fitmentNotice() {
-    return `<div class="journey-fitment-alert" role="note">${icon('alert', 16)}<div><b>بيانات الملاءمة غير كافية</b><span>راجع بيانات السيارة أو أكّد الملاءمة قبل تثبيت الطلب. لا نعتبر السعر تأكيدًا للتوافق.</span></div></div>`;
-  }
-
-  function summary(readonly = false, selected = state !== 'address') {
-    const locked = readonly || !selected;
-    const deliveryLabel = selected ? `${format(deliveryShare)} د.أ` : 'عند تحديد العنوان';
-    const codLabel = selected ? `${format(cartTotal + deliveryShare)} د.أ` : 'بانتظار العنوان';
-    const freeStoreNames = cartGroups.filter(([storeId, entries]) => {
-      const store = TR[storeId];
-      const storeTotal = entries.reduce((sum, entry) => {
-        const item = product(entry.id);
-        return sum + (item ? productPrice(item) * entry.qty : 0);
-      }, 0);
-      return store?.free && storeTotal >= store.free;
-    }).map(([storeId]) => TR[storeId].name);
-    const freeShippingMessage = freeStoreNames.length
-      ? `التوصيل مجاني من ${freeStoreNames.join(' و')}.`
-      : 'لم يتحقق الحد المجاني ضمن السلة الحالية؛ رسوم التوصيل الظاهرة أعلاه هي المبلغ المعتمد في المعاينة.';
-    return `<section class="checkout-summary" aria-labelledby="checkout-summary-title">
-      <div class="checkout-summary__head"><h2 id="checkout-summary-title">ملخص المبلغ</h2><span>بالدينار الأردني</span></div>
-      <div class="journey-price-breakdown checkout-summary__rows">
-        <div class="journey-price-row"><span>إجمالي أسعار القطع</span><strong dir="ltr">${format(cartTotal)} د.أ</strong></div>
-        <div class="journey-price-row"><span>رسوم التوصيل</span><b dir="ltr">${deliveryLabel}</b></div>
-        <div class="journey-price-row journey-price-row--total"><span>إجمالي الدفع عند الاستلام<small>الإجمالي الذي يرسله النظام للتسليم</small></span><strong dir="ltr">${codLabel}</strong></div>
-      </div>
-      ${selected ? `<p class="journey-free-shipping">${icon('truck', 16)}<span><b>حالة التوصيل المجاني</b>${freeShippingMessage}</span></p>` : ''}
-      <p class="checkout-summary__note">${icon('info', 16)}لا يُرسل الطلب للتوصيل إلا بعد تأكيد جميع التجار. إذا تغيّر عرض، نرجع لك لاعتماد الإجمالي النهائي.</p>
-      <button class="checkout-primary" type="button" data-action="confirm" ${locked ? 'disabled' : ''}>${icon(locked ? 'shield' : 'check', 17)}${locked ? (readonly ? 'المتابعة متوقفة دون اتصال' : 'اختَر عنوانًا للمتابعة') : 'أكّد الطلب'}</button>
-      <button class="checkout-secondary" type="button" data-action="cart">تعديل السلة</button>
-    </section>`;
-  }
-
-  function inlineState() {
-    if (state === 'offline') return `<div class="checkout-inline-alert checkout-inline-alert--offline" role="status">${icon('info', 17)}آخر نسخة موثوقة معروضة. لا يمكن تأكيد الطلب دون اتصال.</div>`;
-    return '';
-  }
-
-  function defaultSurface() {
-    const selected = state !== 'address';
-    return `${topbar()}<main class="checkout-main">
-      ${inlineState()}
-      <section class="checkout-intro"><div><h2>مراجعة أخيرة قبل الإرسال</h2><p>كل جزء من طلبك واضح قبل ما يوصل للتجار.</p></div><span>${totalUnits} قطع</span></section>
-      ${addressSection(selected)}
-      ${deliverySection()}
-      ${fitmentNotice()}
-      ${summary(state === 'offline', selected)}
-    </main>`;
-  }
-
-  function statePanel(kind) {
-    const content = {
-      guest: ['سجّل دخولك حتى تكمل', 'سلتك جاهزة، لكن حفظ العنوان وتأكيد الطلب يحتاجان حسابًا مسجّلًا.', 'login', 'الدخول برقم الموبايل'],
-      empty: ['السلة فاضية حاليًا', 'أضف قطعة واحدة على الأقل حتى نقدر نجهّز عنوان التوصيل والإجمالي.', 'cart', 'العودة إلى السلة'],
-      loading: ['نحضّر مراجعة طلبك', 'نرتّب العنوان والقطع ونراجع آخر نسخة محفوظة.', 'loading', ''],
-      error: ['ما قدرنا نجهّز الطلب', 'صار عطل مؤقت. جرّب مرة ثانية، ولن نفقد سلتك.', 'retry', 'إعادة المحاولة'],
-    }[kind];
-    if (kind === 'loading') return `${topbar()}<main class="checkout-state checkout-state--loading" aria-busy="true"><span class="checkout-state__icon">${icon('clock', 29)}</span><h2>${content[0]}</h2><p>${content[1]}</p><div class="checkout-skeleton"><i></i><i></i><i></i></div></main>`;
-    return `${topbar()}<main class="checkout-state checkout-state--${kind}" role="${kind === 'error' ? 'alert' : 'status'}"><span class="checkout-state__icon">${icon(kind === 'guest' ? 'user' : kind === 'empty' ? 'cart' : 'alert', 29)}</span><h2>${content[0]}</h2><p>${content[1]}</p><button class="checkout-primary" type="button" data-action="${content[2]}">${icon(kind === 'error' ? 'ret' : kind === 'guest' ? 'user' : 'cart', 17)}${content[3]}</button><button class="checkout-secondary" type="button" data-action="back">رجوع</button></main>`;
-  }
-
-  function successSurface() {
-    return `${topbar()}<main class="checkout-confirmation" role="status">
-      <section class="checkout-confirmation__hero" aria-labelledby="confirmation-title">
-        <span class="checkout-confirmation__mark">${icon('check', 28)}</span>
-        <div>
-          <h2 id="confirmation-title">تم حفظ طلبك للمتابعة</h2>
-          <p>المعاينة لا ترسل طلبًا خارجيًا بعد. ستتابع حالة تأكيد التجار والتوصيل من داخل Spary.</p>
-        </div>
-      </section>
-
-      <section class="checkout-confirmation__money" aria-labelledby="confirmation-money-title">
-        <header class="checkout-confirmation__section-head">
-          <div><h3 id="confirmation-money-title">المبلغ المعتمد في المعاينة</h3><p>بالدينار الأردني · الدفع عند الاستلام</p></div>
-          <span class="checkout-confirmation__section-icon">${icon('cash', 17)}</span>
-        </header>
-        <div class="checkout-confirmation__total">
-          <span>إجمالي الدفع عند الاستلام</span>
-          <strong dir="ltr">${format(cartTotal + deliveryShare)} <small>د.أ</small></strong>
-          <em>الإجمالي الذي يرسله النظام للتسليم</em>
-        </div>
-        <div class="checkout-confirmation__breakdown">
-          <div><span>إجمالي أسعار القطع</span><strong dir="ltr">${format(cartTotal)} د.أ</strong></div>
-          <div><span>رسوم التوصيل</span><strong dir="ltr">${format(deliveryShare)} د.أ</strong></div>
-        </div>
-        <p class="journey-price-note">${icon('info', 16)}تُحصّل شركة التوصيل المبلغ عند التسليم، وليس داخل تطبيق Spary.</p>
-      </section>
-
-      <section class="checkout-confirmation__status" aria-labelledby="confirmation-status-title">
-        <header class="checkout-confirmation__section-head">
-          <div><h3 id="confirmation-status-title">ماذا يحدث بعد ذلك؟</h3><p>حالة تسليم الطلب منفصلة عن حالة التحصيل المالي.</p></div>
-          <span class="checkout-confirmation__section-icon">${icon('truck', 17)}</span>
-        </header>
-        <div class="checkout-confirmation__status-list">
-          <div class="checkout-confirmation__status-item">
-            <span class="checkout-confirmation__status-icon">${icon('store', 17)}</span>
-            <div><small>تسليم الطلب</small><b>بانتظار تأكيد التجار</b><p>بعد اعتماد كل قطعة، ننسّق الشحن عبر شركات التوصيل الموجودة داخل Spary.</p></div>
-          </div>
-          <div class="checkout-confirmation__status-item">
-            <span class="checkout-confirmation__status-icon checkout-confirmation__status-icon--cash">${icon('cash', 17)}</span>
-            <div><small>تأكيد التحصيل</small><b>يتم عند التسليم</b><p>تُحدّث حالة التحصيل بعد استلام شركة التوصيل للمبلغ.</p></div>
-          </div>
-        </div>
-      </section>
-
-      <div class="checkout-confirmation__actions">
-        <button class="checkout-primary" type="button" data-action="orders">شوف حالة الطلب</button>
-        <button class="checkout-secondary" type="button" data-action="cart">العودة للسلة</button>
-      </div>
-    </main>`;
-  }
-
-  function render() {
-    if (!app) return;
-    if (state === 'success') app.innerHTML = successSurface();
-    else if (['guest', 'empty', 'loading', 'error'].includes(state)) app.innerHTML = statePanel(state);
-    else app.innerHTML = defaultSurface();
-  }
-
-  app?.addEventListener('click', event => {
-    const target = event.target.closest('[data-action]');
-    if (!target) return;
-    const action = target.dataset.action;
-    if (action === 'back') {
-      if (history.length > 1) history.back();
-      else go('../CUS-05-cart/index.html?state=default');
+  function changes(){
+    const old=plan.before;
+    if(!plan.changed || !old)return '';
+    const details=[];
+    for(const group of plan.groups){
+      const prev=old.groups.find(g=>g.tr===group.tr);
+      if(!prev)continue;
+      const label=safe(group.name);
+      for(const line of group.items){
+        const last=prev.items.find(l=>line.id===l.id);
+        if(!last)continue;
+        if(line.unit!==last.unit)details.push(`${safe(line.product.name)} · ${safe(group.name)}<br>سعر الوحدة من ${money(last.unit)} إلى ${money(line.unit)}`);
+        else if(JSON.stringify(line.product.offer)!==JSON.stringify(last.product.offer)){
+          const duration=l=>!l.product.offer?'لا عرض':l.product.offer.endsAt?'ينتهي '+safe(l.product.offer.endsAt):'لا ينتهي';
+          details.push(`تغيّر العرض على ${safe(line.product.name)} من ${label}.${duration(last)!==duration(line)?`<br>سابقًا ${duration(last)}، والآن ${duration(line)}`:''}`);
+        }
+      }
+      if(prev.customer!==group.customer || prev.threshold!==group.threshold || prev.enabled!==group.enabled || prev.fee!==group.fee){
+        const rule=g=>!g.enabled?'متوقّف':g.threshold===0?'دون حدّ أدنى':money(g.threshold);
+        const limitChanged=prev.threshold!==group.threshold || prev.enabled!==group.enabled;
+        const limit=limitChanged?`<br>حدّ المجانية من ${rule(prev)} إلى ${rule(group)}`:'';
+        const charge=prev.customer!==group.customer?`<br>حصّتك من ${money(prev.customer)} إلى ${money(group.customer)}`:'';
+        details.push(`تغيّر توصيل ${label}${limit}${charge}`);
+      }
     }
-    if (action === 'address') go('../SH-06-addresses/index.html?state=checkout&from=CUS-06');
-    if (action === 'cart') go('../CUS-05-cart/index.html?state=default');
-    if (action === 'login') go('../SH-02-auth/index.html?from=checkout');
-    if (action === 'orders') go('../CUS-07-orders/index.html?state=default');
-    if (action === 'retry') setState('default');
-    if (action === 'confirm' && state === 'default' && cartItems.length) {
-      window.SparyShopping.save('order', {items:cartItems});
-      window.SparyShopping.save('basket', []);
-      setState('success');
+    if(old.subtotal!==plan.subtotal)details.push(`القطع من ${money(old.subtotal)} إلى ${money(plan.subtotal)}`);
+    if(old.delivery!==plan.delivery && plan.missing.length)details.push(`التوصيل من ${money(old.delivery)} إلى ${money(plan.delivery)}`);
+    return `<div class="rc-change" role="status" tabindex="-1"><h3>راجع التغييرات قبل التأكيد</h3>
+      ${details.map(d=>`<p>${d}</p>`).join('')}<p>${old.total===plan.total?`<b>الإجمالي دون تغيير ${money(plan.total)}</b>`:`الإجمالي السابق ${money(old.total)}<br><b>الإجمالي الآن ${money(plan.total)}</b>`}</p>
+      ${plan.missing.length?'':'<label><input type="checkbox" name="approved">أوافق على التغييرات والمبلغ الحالي</label>'}</div>`;
+  }
+  function amounts(bill){
+    return `<div class="journey-price-breakdown checkout-summary__rows">
+      <div class="journey-price-row"><span>إجمالي أسعار القطع</span><strong>${money(bill.subtotal)}</strong></div>
+      <div class="journey-price-row"><span>رسوم التوصيل</span><strong>${money(bill.delivery)}</strong></div>
+      <div class="journey-price-row journey-price-row--total"><span>الدفع عند الاستلام</span><strong>${money(bill.total)}</strong></div></div>`;
+  }
+  function summary(){
+    const blocked=!plan.ok || offline() || plan.changed;
+    return `<section class="checkout-summary">
+      <div class="checkout-summary__head"><h2>ملخّص المبلغ</h2></div>
+      ${amounts(plan)}
+      <p class="checkout-summary__note">${icon('cash',18)}تُحصّل شركة التوصيل المبلغ عند الاستلام. يؤكّد كل تاجر توفّر حصّته أولًا.</p>
+      ${changes()}${problem(warning || (offline()?'أنت دون اتصال. لم نرسل الطلب.':plan.missing.length?'':plan.reason))}
+      <button type="button" class="checkout-primary" data-action="confirm" ${blocked?'disabled':''}>${icon('check',17)}أكّد الطلب</button>
+      <button type="button" class="checkout-secondary" data-action="cart">تعديل السلة</button>
+    </section>`;
+  }
+  const problem=message=>message?`<p class="co-alert" role="alert" tabindex="-1">${safe(message)}</p>`:'';
+  function success(){
+    const receiptTime=new Date(receipt.createdAt);
+    return `<main class="checkout-confirmation" role="status">
+      <section class="checkout-confirmation__hero"><span class="checkout-confirmation__mark">${icon('check',28)}</span>
+      <div><h2>طلب رقم <bdi>${receipt.id}</bdi></h2><p><bdi dir="ltr">${receiptTime.toLocaleDateString('sv-SE')} · ${receiptTime.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</bdi></p></div></section>
+      <section class="checkout-summary"><h2>${safe(receipt.address.label)} · ${safe(receipt.address.area)}</h2>
+      <p>${safe(receipt.address.governorate)} · ${safe(receipt.address.details)}</p>
+      ${amounts(receipt)}
+      <button type="button" class="checkout-primary" data-action="orders">متابعة الطلب</button>
+      <button type="button" class="checkout-secondary" data-action="cart">العودة إلى السلة</button></section>
+      </main>`;
+  }
+  function panel(){
+    const [title,text,action,label]={
+      pending:['لم يصل تأكيد الإرسال','تحقّق من نتيجة المحاولة السابقة. لن يُرسل طلب ثانٍ.','recover','التحقّق من نتيجة الطلب'],
+      denied:['الطلب غير متاح','افتح المراجعة من حساب الزبون.','back','رجوع'],
+      guest:['سجّل دخولك حتى تكمل','اختر عنوانك وراجع الطلب بعد تسجيل الدخول.','login','الدخول برقم الموبايل'],
+      empty:['سلتك فارغة','لم تعد هناك قطع بانتظار التأكيد.','cart','العودة إلى السلة'],
+      error:['تعذّر تحميل المراجعة','لم نغيّر حالة الطلب.','retry','إعادة المحاولة'],
+      loading:['نحضّر مراجعة الطلب','جارٍ تحميل القطع والعنوان…'],
+      'not-found':['لم نجد هذا الطلب','راجع سجلّك للتأكد من رقم الطلب وحالته.','orders','فتح طلباتي']
+    }[state];
+    return `<main class="checkout-state checkout-state--${state}"><span class="checkout-state__icon">${icon(state==='guest'?'user':state==='empty'?'cart':'alert',28)}</span>
+      <h2>${title}</h2><p>${text}</p>${problem(warning || (state==='pending'&&offline()?'عُد إلى الاتصال للتحقّق من الطلب.':''))}
+      ${action?`<button type="button" class="checkout-primary" data-action="${action}" ${action==='recover'&&offline()?'disabled':''}>${label}</button>`:''}</main>`;
+  }
+  function render(focus=false){
+    let content;
+    if(state==='success')content=success();
+    else if(state==='default'||state==='address'){
+      content=`<main class="checkout-main">${addressSection(!!selectedAddress)}
+        ${state==='address'?`<button class="checkout-secondary" type="button" data-action="cart">العودة إلى السلة</button>`:reviewSection()+summary()}</main>`;
+    }else content=panel();
+    app.innerHTML=topbar()+content;
+    if(focus){
+      const target=app.querySelector('.rc-change,[role=alert],.checkout-state h2,.checkout-confirmation__hero');
+      if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
     }
+  }
+  function process(result){
+    locked=false;
+    if(result.ok && result.order){
+      receipt=result.order;
+      history.replaceState({},'',flow.url('pages/CUS-06-checkout/index.html',{state:'success',order:receipt.id,ref:receipt.token,mode:'customer',role:'customer'}));
+      state='success';plan=receipt;warning='';pending='';render();app.scrollTop=0;
+      const heading=app.querySelector('.checkout-confirmation__hero h2');
+      heading.tabIndex=-1;heading.focus({preventScroll:true});
+      return;
+    }
+    warning=result.reason || 'تعذّر التحقّق. حاول مجددًا.';
+    if(result.pending){state='pending';pending=result.token;warning='';}
+    else if(result.review){plan=result.review;if(plan.changed||plan.missing.length)warning='';selectedAddress=plan.address;state=selectedAddress?'default':'address';}
+    render(true);
+  }
+  const cart=()=>flow.go('pages/CUS-05-cart/index.html',{role:'customer',mode:'customer',state:guest()?'guest':'default'});
+  app.addEventListener('click',event=>{
+    const control=event.target.closest('[data-action]');
+    if(!control || locked || event.detail>1)return;
+    const action=control.dataset.action;
+    if(action==='back'){
+      if(state==='denied'){if(history.length>1)history.back();return;}
+      return cart();
+    }
+    if(action==='login')return flow.go('index.html',{persona:'guest',screen:'auth',frame:1,state:'phone',from:'checkout',mode:'customer',role:'customer'});
+    if(!api.eligible() || !book.allowed()){refresh();render();return;}
+    if(action==='retry'){history.replaceState({},'',flow.url('pages/CUS-06-checkout/index.html',{state:'default',role:'customer',mode:'customer'}));refresh();render();return;}
+    if(action==='orders')return flow.go('pages/CUS-07-orders/index.html',{order:receipt?.id,from:receipt?'checkout':undefined,mode:'customer',role:'customer'});
+    if(action==='cart'|| action==='fix-cart')return cart();
+    if(action==='address')return flow.go('pages/SH-06-addresses/index.html',{state:'checkout',from:'CUS-06',returnTo:state==='address'?'address':undefined,role:'customer',mode:'customer'});
+    if(action==='verify-fit'){
+      const row=plan.groups.flatMap(g=>g.items).find(l=>l.id===Number(control.dataset.id));
+      if(row)return flow.go('index.html',{screen:'detail',item:row.id,store:row.merchant,frame:1,from:'review',role:'customer',mode:'customer',scenario:flow.retailScenario || undefined});
+    }
+    if(action==='recover'&&pending && !offline()){locked=true;return process(api.recover(pending));}
+    if(action!=='confirm'||state!=='default'||!plan.ok || offline())return;
+    const shown=plan,approved=!!app.querySelector('[name=approved]')?.checked;
+    if(shown.changed && !approved)return;
+    listingInquiry.guard(shown.groups.flatMap(g=>g.items),()=>{
+      if(locked || !api.eligible() || state!=='default')return;
+      locked=true;
+      process(api.confirm(shown,{approved,loseResponse:flow.retailScenario==='lost'}));
+    });
   });
-
-  render();
+  app.addEventListener('change',event=>{
+    if(event.target.name==='approved')app.querySelector('[data-action=confirm]').disabled=offline() || !event.target.checked || !plan.ok;
+  });
+  function sync(){
+    if(locked)return;
+    const prior=JSON.stringify([state,plan,pending,warning]);
+    refresh();
+    if(JSON.stringify([state,plan,pending,warning])!==prior)render(state==='default' && plan.changed);
+  }
+  window.addEventListener('pageshow',event=>{if(event.persisted)sync();});
+  for(const name of ['offline','online'])window.addEventListener(name,()=>{refresh();render();});
+  window.addEventListener('focus',sync);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+  document.addEventListener('spary:rolechange',()=>{refresh();render();});
+  retailDelivery.watch(sync);
+  retailCatalog.watch(sync);
+  refresh();render();
 })();

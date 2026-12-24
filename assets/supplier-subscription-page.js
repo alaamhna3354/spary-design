@@ -42,8 +42,8 @@
 
   const header = () => `<header class="supplier-subscription-topbar supplier-surface-header">
     <button type="button" class="supplier-subscription-back supplier-surface-header__back" data-action="back" aria-label="العودة إلى مساحة المورد">${ico('arrowRight', 21)}</button>
-    <div class="supplier-surface-header__brand" aria-label="Spary">${typeof LOCKUP === 'string' ? LOCKUP : '<span class="supplier-surface-header__brand--word">Spary</span>'}</div>
-    <div class="supplier-surface-header__actions"><button type="button" class="surface-top-action surface-top-action--accent surface-top-action--notification" data-action="notifications" aria-label="الإشعارات، 3 جديدة">${ico('bell', 19)}<span class="cart-badge notification-badge">3</span></button></div>
+    <strong class="supplier-surface-header__brand">أرشيف الاشتراك</strong>
+    <div class="supplier-surface-header__actions">${SparyBell.button('supplier',ico('bell', 19),'surface-top-action surface-top-action--accent surface-top-action--notification')}</div>
   </header>`;
 
   const heroCopy = {
@@ -73,7 +73,7 @@
     return `<section class="supplier-subscription-current supplier-subscription-current--${expired ? 'expired' : review ? 'review' : ending ? 'ending' : 'active'}" aria-labelledby="supplier-current-title">
       <div class="supplier-subscription-current-head"><span>${ico(review ? 'clock' : expired ? 'alert' : transfer ? 'upload' : 'shield', 17)}<span><small>الباقة الحالية</small><b id="supplier-current-title">الباقة المميّزة</b></span></span><strong>${status}</strong></div>
       <div class="supplier-subscription-current-stats"><span><b>24</b><small>صنف منشور</small></span><i aria-hidden="true"></i><span><b>200</b><small>حد الباقة</small></span><i aria-hidden="true"></i><span><b>${offersValue}</b><small>${offersLabel}</small></span></div>
-      <p>${expired ? 'توقفت العروض والطلبات الجديدة بعد انتهاء المهلة، لكن الكتالوج والطلبات السابقة لا تُحذف.' : ending ? 'أرسل طلب التجديد قبل الانتهاء حتى تستمر المزايا والظهور دون انقطاع.' : review ? 'راجع خطوات الطلب أدناه؛ لا نغيّر المزايا قبل مطابقة التحويل وتأكيد الخطة من الإدارة.' : transfer ? 'بيانات التحويل والنموذج موجودان أدناه. ابدأ من المرجع أو الإيصال ثم أرسل الطلب للمراجعة.' : offline ? 'نعرض آخر نسخة محفوظة فقط. لا نرسل طلب تجديد أو نغيّر حالة الاشتراك دون اتصال.' : 'تستمر الطلبات والعروض ضمن الباقة الحالية حتى انتهاء المدة. يظهر زر التجديد عند اقتراب الانتهاء.'}</p>
+      <p>${expired ? 'خلال المهلة تبقى العروض مخفية والطلبات الجديدة متوقفة. الكتالوج والطلبات السابقة محفوظة.' : ending ? 'أرسل طلب التجديد قبل الانتهاء حتى تستمر المزايا والظهور دون انقطاع.' : review ? 'راجع خطوات الطلب أدناه؛ لا نغيّر المزايا قبل مطابقة التحويل وتأكيد الخطة من الإدارة.' : transfer ? 'بيانات التحويل والنموذج موجودان أدناه. ابدأ من المرجع أو الإيصال ثم أرسل الطلب للمراجعة.' : offline ? 'نعرض آخر نسخة محفوظة فقط. لا نرسل طلب تجديد أو نغيّر حالة الاشتراك دون اتصال.' : 'تستمر الطلبات والعروض ضمن الباقة الحالية حتى انتهاء المدة. يظهر زر التجديد عند اقتراب الانتهاء.'}</p>
       ${action ? `<button type="button" class="supplier-subscription-primary supplier-subscription-current-action" data-action="${action}">${label}${ico('chevron', 15)}</button>` : ''}
     </section>`;
   };
@@ -112,7 +112,7 @@
 
   const privacy = () => `<p class="supplier-subscription-privacy">${ico('shield', 15)}<span>الإدارة وحدها تفعّل الاشتراك وتعدّل حدوده. بيانات التحويل لا تظهر إلا للحسابات المخوّلة.</span></p>`;
 
-  const dock = () => `<nav class="dock supplier-subscription-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${ico('box', 22)}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="orders">${ico('clipboard', 22)}<span class="nav-label">الطلبات</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${ico('store', 40)}</span><span class="nav-label">المورّد</span></button><button class="nav-item" type="button" data-action="subscription" aria-current="page">${ico('shield', 22)}<span class="nav-label">الباقة</span></button><button class="nav-item" type="button" data-action="account">${ico('user', 22)}<span class="nav-label">حسابي</span></button></nav>`;
+  const dock = () => `<nav class="dock supplier-subscription-dock" aria-label="تنقل المورد"><button class="nav-item" type="button" data-action="catalog">${ico('box', 22)}<span class="nav-label">الكتالوج</span></button><button class="nav-item" type="button" data-action="orders">${ico('clipboard', 22)}<span class="nav-label">الطلبات</span></button><button class="nav-item nav-home" type="button" data-action="home"><span class="home-disc">${ico('store', 40)}</span><span class="nav-label">المورّد</span></button><button class="nav-item" type="button" data-action="subscription" aria-current="page">${ico('shield', 22)}<span class="nav-label">الأرشيف</span></button><button class="nav-item" type="button" data-action="account">${ico('user', 22)}<span class="nav-label">حسابي</span></button></nav>`;
 
   const content = () => {
     const bodyState = state === 'active' || state === 'ending' || state === 'expired' || state === 'transfer' || state === 'review' ? state : 'active';
@@ -162,14 +162,13 @@
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'back' || action === 'home') { route(backPath()); return; }
-    if (action === 'notifications') { route('../SH-07-notifications/index.html?from=header&role=supplier'); return; }
     if (action === 'renew') { transferReturnState = ['active', 'ending', 'expired', 'review'].includes(state) ? state : transferReturnState; state = 'transfer'; toast = ''; announcement = 'فتحنا نموذج طلب تجديد الاشتراك'; render(); focusSection('.supplier-subscription-transfer'); return; }
     if (action === 'focus-transfer') { document.querySelector('.supplier-subscription-transfer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.setTimeout(() => document.querySelector('#supplier-subscription-reference')?.focus(), 250); return; }
     if (action === 'focus-review' || action === 'review') { document.querySelector('.supplier-subscription-timeline')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (action === 'back-plan') { state = transferReturnState; render(); app.querySelector('.supplier-subscription-scroll').scrollTop = 0; return; }
     if (action === 'retry') { state = 'loading'; announcement = 'جارٍ إعادة تحميل الاشتراك'; render(); window.setTimeout(() => { state = 'active'; render(); say('رجعنا آخر حالة محفوظة للاشتراك.'); }, 700); return; }
     if (action === 'catalog') { route('../SUP-03-supplier-catalog/index.html?from=supplier-subscription' + (state === 'expired' ? '&state=expired' : '')); return; }
-    if (action === 'orders') { route('../SUP-04-supplier-orders/index.html?from=supplier-subscription'); return; }
+    if (action === 'orders') { route(`../SUP-04-supplier-orders/index.html?${new URLSearchParams([...params].filter(([key])=>['persona','role','mode','supplier','scenario','account','embedded','as','audience'].includes(key) || key==='state' && ['guest','permission','unauthorized','denied','locked','suspended','pending','offline'].includes(params.get(key))))}&from=supplier-subscription`); return; }
     if (action === 'account') { route('../SH-05-account/index.html?state=logged&from=supplier-subscription'); return; }
     if (action === 'shop') { route('../../index.html#as=customer'); return; }
     if (action === 'discounts') { route(`../SUP-03-supplier-catalog/index.html?from=supplier-subscription&filter=discounted${state === 'expired' ? '&state=expired' : ''}`); return; }

@@ -19,10 +19,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 .alternative-app { position: relative; height: 100%; min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; background: var(--alternative-paper); color: var(--alternative-text); overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
 .alternative-app::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .alternative-topbar { padding: 18px 18px 20px; color: #f6f7f2; background: var(--alternative-brand); }
-.alternative-topbar__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.alternative-topbar__brand { display: inline-flex; width: 92px; color: var(--alternative-signal); }
+.alternative-topbar__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 10px; }
+.alternative-topbar__brand { justify-self: center; display: inline-flex; width: 92px; color: var(--alternative-signal); }
 .alternative-topbar__brand svg { display: block; width: 100%; height: auto; }
-.alternative-topbar__actions { display: flex; gap: 7px; }
+.alternative-topbar__actions { order: -1; display: flex; gap: 7px; }
 .alternative-topbar__action { position: relative; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #ffffff28; border-radius: 14px; color: #f6f7f2; background: #ffffff0b; cursor: pointer; }
 .alternative-topbar__action:hover, .alternative-topbar__action:focus-visible { border-color: var(--alternative-signal); outline: none; }
 .alternative-topbar__copy { display: grid; gap: 6px; margin-top: 22px; }
@@ -140,7 +140,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 .alternative-app *, .alternative-app *::before, .alternative-app *::after { box-sizing: border-box; }
 .alternative-app button { -webkit-tap-highlight-color: transparent; }
 .alternative-topbar {
-  padding: max(15px, env(safe-area-inset-top)) 16px 21px;
+  padding: max(14px, env(safe-area-inset-top)) 16px 21px;
   overflow: hidden;
   border-radius: 0 0 30px 30px;
   background: var(--alternative-brand);
@@ -208,7 +208,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 .alternative-terminal p, .alternative-state p { font-size: 12px; line-height: 1.9; }
 
 @media (max-width: 360px) {
+  .page-preview__notes { width: 100%; overflow-wrap: anywhere; }
   .alternative-topbar { padding-inline: 12px; }
+  .alternative-topbar__row { margin-inline: 4px; }
   .alternative-main { padding-inline: 12px; }
   .alternative-topbar__brand, .alternative-topbar__brand svg { width: 88px; }
   .alternative-topbar__copy h1 { font-size: 22px; }

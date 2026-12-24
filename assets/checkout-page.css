@@ -43,7 +43,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 .checkout-topbar {
   position: relative;
   min-height: 0;
-  padding: max(15px, env(safe-area-inset-top)) 16px 20px;
+  padding: max(16px, env(safe-area-inset-top)) 16px 20px;
   overflow: hidden;
   border-radius: 0 0 30px 30px;
   background: var(--checkout-brand);
@@ -184,6 +184,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 
 @media (max-width: 360px) {
   .checkout-topbar { padding-inline: 12px; }
+  .checkout-topbar__row { margin-inline: 4px; }
   .checkout-main { padding-inline: 12px; }
   .checkout-topbar__brand, .checkout-topbar__brand svg { width: 88px; }
   .checkout-topbar__copy h1 { font-size: 22px; }
@@ -434,3 +435,51 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
 @media (prefers-reduced-motion: reduce) {
   .checkout-confirmation__mark { animation: none; }
 }
+
+/* Four checkout steps with a line-specific fitment review. */
+#checkout-app button {min-width:44px;min-height:44px}
+#checkout-app button:focus-visible,#checkout-app input:focus-visible {outline:3px solid #367db6;outline-offset:2px}
+#checkout-app .checkout-main {padding:14px 12px 48px}
+#checkout-app .checkout-progress small{font-size:11px}
+#checkout-app .checkout-text-button {padding:5px 8px;line-height:1.7;white-space:normal;background:#f0f3ec;border-radius:12px;font-size:12px}
+#checkout-app .checkout-section__head {align-items:center}
+#checkout-app .checkout-section__head p,#checkout-app .checkout-merchant-group header small {font-size:11px;line-height:1.9}
+#checkout-app .checkout-address-card__copy :is(b,small,em),#checkout-app .checkout-merchant-group h3,#checkout-app .checkout-item__copy :is(b,small) {white-space:normal;overflow:visible;text-overflow:clip;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+#checkout-app .checkout-address-card__copy :is(small,em),#checkout-app .checkout-item__copy small {font-size:12px}
+#checkout-app .checkout-merchant-list {gap:18px}
+#checkout-app .checkout-merchant-group {padding-block-start:18px}
+#checkout-app .checkout-merchant-group:first-child {padding-top:0}
+#checkout-app .checkout-merchant-group>header {grid-template-columns:36px minmax(0,1fr)}
+#checkout-app .checkout-merchant-group h3 {font-size:15px}
+#checkout-app .co-line {grid-template-columns:56px minmax(0,1fr);gap:10px;padding:12px 0;align-items:start}
+#checkout-app .co-line img {width:56px;height:56px}
+#checkout-app .co-line-price,#checkout-app .checkout-merchant-group footer {grid-column:1/-1;display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px;line-height:1.8}
+#checkout-app .checkout-merchant-group footer strong,#checkout-app .co-line-price strong {font-size:15px}
+#checkout-app .checkout-merchant__delivery {display:flex;align-items:flex-start;gap:6px;white-space:normal;line-height:1.85;font-size:12px;padding-block:7px}
+#checkout-app .checkout-merchant__delivery svg {margin-top:4px;flex-shrink:0}
+#checkout-app .co-check {display:flex;grid-column:1/-1;background:#fff3d5;color:#5b4614;font-size:11px;line-height:1.9;align-items:center;gap:7px;padding:7px 9px;border-radius:13px}
+#checkout-app .co-check svg {flex-shrink:0}
+#checkout-app .co-check button {background:white;flex-shrink:0}
+#checkout-app .checkout-summary {padding:16px 14px}
+#checkout-app .checkout-summary h2 {font-size:17px;line-height:1.8}
+#checkout-app .checkout-summary p {font-size:12px;line-height:1.9;overflow-wrap:anywhere}
+#checkout-app .journey-price-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;min-height:44px}
+#checkout-app .journey-price-row span {font-size:13px}
+#checkout-app .journey-price-row strong {font-size:16px}
+#checkout-app .co-money{font-variant-numeric:tabular-nums;white-space:nowrap}
+#checkout-app .rc-change,#checkout-app .co-alert {margin-block:12px;padding:13px 12px;background:#fff3d5;color:#533609;border-radius:14px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+#checkout-app .co-alert {background:#fff1ee;color:#8a3124}
+#checkout-app .rc-change h3 {font-size:14px}
+#checkout-app .rc-change label {display:flex;align-items:center;gap:12px;font-weight:600;min-height:48px;font-size:13px;border-top:1px solid #d4bb8a;padding-top:8px;cursor:pointer}
+#checkout-app .rc-change input {width:22px;height:22px;accent-color:#192528;flex-shrink:0}
+#checkout-app .checkout-state :is(p,h2),#checkout-app .checkout-confirmation :is(p,h2) {white-space:normal;line-height:1.85;overflow-wrap:anywhere}
+#checkout-app .checkout-state p,#checkout-app .checkout-confirmation p {font-size:13px}
+#checkout-app .checkout-confirmation {padding-inline:13px}
+#checkout-app .checkout-confirmation .checkout-summary {margin-top:14px}
+#checkout-app .checkout-state button {height:auto;padding:10px 12px;white-space:normal;line-height:1.8}
+#checkout-app .checkout-address-empty {grid-template-columns:38px minmax(0,1fr)}
+#checkout-app .checkout-address-empty button {grid-column:1/-1;font-size:13px}
+#checkout-app .checkout-address-empty b {font-size:14px}
+#checkout-app .checkout-address-empty small {font-size:12px;line-height:1.8}
+#checkout-app .checkout-confirmation__hero h2:focus {outline:none}
+#checkout-app .rc-change:focus,#checkout-app .co-alert:focus {outline:2px solid #ac7b17;outline-offset:3px}
